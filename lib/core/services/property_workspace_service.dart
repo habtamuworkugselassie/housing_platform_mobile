@@ -1,0 +1,83 @@
+import 'package:dio/dio.dart';
+
+import '../models/building_model.dart';
+import '../models/property_model.dart';
+import '../models/property_workspace_model.dart';
+import '../network/api_client.dart';
+import '../network/api_exceptions.dart';
+import 'seller_service.dart' show UploadFile;
+
+Map<String, dynamic> _json(dynamic v) => v is Map<String, dynamic> ? v : Map<String, dynamic>.from(v as Map);
+List<T> _list<T>(dynamic data, T Function(Map<String, dynamic>) parse) =>
+    data is List ? data.map((e) => parse(_json(e))).toList() : <T>[];
+
+/// A property company's own listings, buildings and buyer conversations, through the endpoints
+/// the website's workspace uses.
+class PropertyWorkspaceService {
+  final ApiClient _api;
+  PropertyWorkspaceService(this._api);
+
+  PropertyModel _property(Response r) => PropertyModel.fromJson(_json(r.data));
+
+  /// The company this agent works for: the agent profile's organization, or (for a company
+  /// account with no agent profile) `GET /organizations/my-company`. Null when there is none.
+  Future<String?> companyId() async {
+    try {
+      final agent = _json((await _api.get('/real-estate-agents/me')).data);
+      final id = agent['organizationId'] ?? (agent['organization'] is Map ? agent['organization']['id'] : null);
+      if (id != null) return id.toString();
+    } on NotFoundException {
+      // No agent profile: fall through to the company account.
+    }
+    try {
+      final org = (await _api.get('/organizations/my-company')).data;
+      return org is Map && org['id'] != null ? org['id'].toString() : null;
+    } on NotFoundException {
+      return null;
+    }
+  }
+
+  // ---------------------------------------------------------------- properties
+
+  /// Every listing of the agent's company, whoever created it.
+  Future<List<PropertyModel>> myProperties() async => _list((await _api.get('/properties/my-organization')).data, PropertyModel.fromJson);
+
+  Future<PropertyModel> createProperty(PropertyRequest body) async => _property(await _api.post('/properties', data: body.toCreateJson()));
+
+  Future<PropertyModel> updateProperty(String id, PropertyRequest body) async =>
+      _property(await _api.put('/properties/$id', data: body.toUpdateJson()));
+
+  Future<PropertyModel> addImages(String id, List<UploadFile> files) async {
+    final form = FormData();
+    for (final f in files) {
+      form.files.add(MapEntry('files', MultipartFile.fromBytes(f.bytes, filename: f.name)));
+    }
+    return _property(await _api.postForm('/properties/$id/images', data: form));
+  }
+
+  Future<PropertyModel> removeImage(String id, String imageId) async => _property(await _api.delete('/properties/$id/images/$imageId'));
+
+  // ---------------------------------------------------------------- buildings
+
+  Future<List<BuildingModel>> buildings(String companyId) async =>
+      _list((await _api.get('/buildings/companies/$companyId')).data, BuildingModel.fromJson);
+
+  Future<BuildingModel> createBuilding(String companyId, BuildingRequest body) async =>
+      BuildingModel.fromJson(_json((await _api.post('/buildings/companies/$companyId', data: body.toJson())).data));
+
+  Future<BuildingModel> updateBuilding(String id, String companyId, BuildingRequest body) async =>
+      BuildingModel.fromJson(_json((await _api.put('/buildings/$id/companies/$companyId', data: body.toJson())).data));
+
+  Future<void> deleteBuilding(String id, String companyId) async => _api.delete('/buildings/$id/companies/$companyId');
+
+  // ---------------------------------------------------------------- buyer conversations
+
+  Future<List<PropertyConversation>> conversations() async =>
+      _list((await _api.get('/property-conversations')).data, PropertyConversation.fromJson);
+
+  Future<List<ConversationMessage>> messages(String conversationId) async =>
+      _list((await _api.get('/property-conversations/$conversationId/messages')).data, ConversationMessage.fromJson);
+
+  Future<ConversationMessage> send(String conversationId, String message) async => ConversationMessage.fromJson(
+      _json((await _api.post('/property-conversations/$conversationId/messages', data: {'message': message.trim()})).data));
+}

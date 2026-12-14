@@ -15,6 +15,10 @@ class BuildingModel {
   final String? address;
   final String? city;
   final String? country;
+
+  /// Region and postal code, kept so editing a building does not blank them.
+  final String? state;
+  final String? zipCode;
   final double? latitude;
   final double? longitude;
   final int? totalFloors;
@@ -40,6 +44,8 @@ class BuildingModel {
     this.address,
     this.city,
     this.country,
+    this.state,
+    this.zipCode,
     this.latitude,
     this.longitude,
     this.totalFloors,
@@ -66,6 +72,8 @@ class BuildingModel {
         address: _str(json['address']),
         city: _str(json['city']),
         country: _str(json['country']),
+        state: _str(json['state']),
+        zipCode: _str(json['zipCode']),
         latitude: _num(json['latitude']),
         longitude: _num(json['longitude']),
         totalFloors: _int(json['totalFloors']),

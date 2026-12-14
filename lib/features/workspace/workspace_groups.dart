@@ -4,6 +4,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../orders/screens/my_orders_screen.dart';
 import '../orders/screens/my_quotes_screen.dart';
 import '../purchase/screens/my_purchase_orders_screen.dart';
+import 'properties/agent_messages_screen.dart';
+import 'properties/company_buildings_screen.dart';
+import 'properties/my_properties_screen.dart';
+import 'properties/property_form_screen.dart';
+import 'properties/received_purchase_orders_screen.dart';
 import 'screens/seller_listings_screen.dart';
 import 'screens/seller_orders_screen.dart';
 import 'screens/seller_quotes_screen.dart';
@@ -60,8 +65,44 @@ final List<WorkspaceGroup> workspaceGroups = [
     title: (_) => 'Properties',
     icon: LucideIcons.house,
     visible: (a) => a.showProperties,
-    // To build: properties and agents, submit a property, buildings, messages, purchase orders received.
-    items: const [],
+    // Not built: agents, sponsorship applications, credit offers and property documents (website).
+    items: [
+      WorkspaceItem(
+        id: 'propertiesHome',
+        title: 'My properties',
+        description: "Your company's listed properties.",
+        icon: LucideIcons.house,
+        builder: (_) => const MyPropertiesScreen(),
+      ),
+      WorkspaceItem(
+        id: 'submitProperty',
+        title: 'Submit a property',
+        description: 'List a new property.',
+        icon: LucideIcons.housePlus,
+        builder: (_) => const PropertyFormScreen(),
+      ),
+      WorkspaceItem(
+        id: 'buildings',
+        title: 'Buildings',
+        description: 'Buildings and projects you manage.',
+        icon: LucideIcons.building2,
+        builder: (_) => const CompanyBuildingsScreen(),
+      ),
+      WorkspaceItem(
+        id: 'messages',
+        title: 'Messages',
+        description: 'Conversations with buyers.',
+        icon: LucideIcons.messageCircle,
+        builder: (_) => const AgentMessagesScreen(),
+      ),
+      WorkspaceItem(
+        id: 'purchaseOrdersReceived',
+        title: 'Purchase orders received',
+        description: "Buyers' reservations and purchase orders on your properties.",
+        icon: LucideIcons.receiptText,
+        builder: (_) => const ReceivedPurchaseOrdersScreen(),
+      ),
+    ],
   ),
   WorkspaceGroup(
     id: 'sell',
