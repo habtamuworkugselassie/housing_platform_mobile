@@ -49,4 +49,16 @@ void main() {
       expect(find.text(label), findsOneWidget);
     }
   });
+
+  testWidgets('on a short phone the menu scrolls instead of being cut off', (tester) async {
+    await pump(tester, signedIn: true);
+    tester.view.physicalSize = const Size(320 * 2.5, 568 * 2.5); // iPhone SE (1st gen) size
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('account-button')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.scrollUntilVisible(find.text('My purchase orders'), 80, scrollable: find.byType(Scrollable).last);
+    expect(find.text('My purchase orders'), findsOneWidget);
+  });
 }
+

@@ -76,6 +76,9 @@ Future<void> showAccountMenu(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
+    // The menu grows with what the account can do; on a short phone it scrolls instead of being cut.
+    isScrollControlled: true,
+    constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
     backgroundColor: AppTheme.surfaceColor,
     builder: (sheet) => Consumer(
       builder: (context, ref, _) {
@@ -86,22 +89,24 @@ Future<void> showAccountMenu(BuildContext context) {
         }
 
         return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (user != null && (user.fullName.isNotEmpty || user.email.isNotEmpty))
-                ListTile(
-                  title: Text(user.fullName.isEmpty ? 'My account' : user.fullName, style: const TextStyle(fontWeight: FontWeight.w800)),
-                  subtitle: user.email.isEmpty ? null : Text(user.email),
-                ),
-              _item(const Key('menu-profile'), LucideIcons.user, 'Profile', () => open(const ProfileScreen())),
-              _item(const Key('menu-orders'), LucideIcons.package, 'My orders', () => open(const MyOrdersScreen())),
-              _item(const Key('menu-quotes'), LucideIcons.fileText, 'My quotes', () => open(const MyQuotesScreen())),
-              _item(const Key('menu-bids'), LucideIcons.gavel, 'My bids', () => open(const MyBidsScreen())),
-              _item(const Key('menu-purchase-orders'), LucideIcons.fileSignature, 'My purchase orders',
-                  () => open(const MyPurchaseOrdersScreen())),
-              const SizedBox(height: 8),
-            ],
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (user != null && (user.fullName.isNotEmpty || user.email.isNotEmpty))
+                  ListTile(
+                    title: Text(user.fullName.isEmpty ? 'My account' : user.fullName, style: const TextStyle(fontWeight: FontWeight.w800)),
+                    subtitle: user.email.isEmpty ? null : Text(user.email),
+                  ),
+                _item(const Key('menu-profile'), LucideIcons.user, 'Profile', () => open(const ProfileScreen())),
+                _item(const Key('menu-orders'), LucideIcons.package, 'My orders', () => open(const MyOrdersScreen())),
+                _item(const Key('menu-quotes'), LucideIcons.fileText, 'My quotes', () => open(const MyQuotesScreen())),
+                _item(const Key('menu-bids'), LucideIcons.gavel, 'My bids', () => open(const MyBidsScreen())),
+                _item(const Key('menu-purchase-orders'), LucideIcons.fileSignature, 'My purchase orders',
+                    () => open(const MyPurchaseOrdersScreen())),
+                const SizedBox(height: 8),
+              ],
+            ),
           ),
         );
       },
