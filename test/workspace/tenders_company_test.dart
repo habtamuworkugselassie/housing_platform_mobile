@@ -1,0 +1,424 @@
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:housing_platform_mobile/core/network/api_exceptions.dart';
+import 'package:housing_platform_mobile/features/bids/screens/my_bids_screen.dart';
+import 'package:housing_platform_mobile/features/exhibition/screens/reservation_status_screen.dart';
+import 'package:housing_platform_mobile/features/workspace/company/company_profile_screen.dart';
+import 'package:housing_platform_mobile/features/workspace/tenders/developer_tender_detail_screen.dart';
+import 'package:housing_platform_mobile/features/workspace/tenders/developer_tender_form_screen.dart';
+import 'package:housing_platform_mobile/features/workspace/tenders/developer_tenders_screen.dart';
+import 'package:housing_platform_mobile/features/workspace/tenders/tender_alerts_screen.dart';
+import 'package:housing_platform_mobile/features/workspace/workspace_access.dart';
+import 'package:housing_platform_mobile/features/workspace/workspace_groups.dart';
+import 'package:image_picker/image_picker.dart';
+
+import 'seller_fakes.dart';
+import 'tenders_company_fakes.dart';
+
+Future<void> tap(WidgetTester tester, String key) async {
+  await tester.ensureVisible(find.byKey(Key(key)));
+  await tester.tap(find.byKey(Key(key)));
+  await settle(tester);
+}
+
+Future<void> enter(WidgetTester tester, String key, String text) async {
+  await tester.ensureVisible(find.byKey(Key(key)));
+  await tester.enterText(find.byKey(Key(key)), text);
+  await tester.pump();
+}
+
+Future<void> choose(WidgetTester tester, String key, String option) async {
+  await tap(tester, key);
+  await tester.tap(find.text(option).last);
+  await settle(tester);
+}
+
+Set<String> itemsOf(WorkspaceAccess a, String group) =>
+    {for (final g in visibleWorkspaceGroups(a)) if (g.id == group) ...g.items.map((i) => i.id)};
+
+void main() {
+  group('workspace registry', () {
+    test('a developer company gets My tenders, My bids, Tender alerts and Company profile', () {
+      final a = WorkspaceAccess(roles: ['REALTOR'], hasOrganization: true, orgType: 'REAL_ESTATE_COMPANY');
+      expect(itemsOf(a, 'tenders'), {'myTenders', 'myBids', 'tenderAlerts'});
+      expect(itemsOf(a, 'company'), {'companyProfile'});
+    });
+
+    test('a contractor bids but posts no tenders', () {
+      final a = WorkspaceAccess(roles: ['SUPPLIER'], hasOrganization: true, orgType: 'CONTRACTOR');
+      expect(itemsOf(a, 'tenders'), {'myBids', 'tenderAlerts'});
+      expect(itemsOf(a, 'company'), {'companyProfile'});
+    });
+
+    test('a realtor without a company only has My tenders; a bank neither bids nor posts', () {
+      expect(itemsOf(WorkspaceAccess(roles: ['REALTOR']), 'tenders'), {'myTenders'});
+      expect(itemsOf(WorkspaceAccess(roles: ['REALTOR']), 'company'), isEmpty);
+      final bank = WorkspaceAccess(roles: ['BANKER'], hasOrganization: true, orgType: 'BANK');
+      expect(itemsOf(bank, 'tenders'), isEmpty);
+      expect(itemsOf(bank, 'company'), {'companyProfile'});
+    });
+
+    test('My bids opens the existing bid screen', () {
+      final item = workspaceGroups.firstWhere((g) => g.id == 'tenders').items.firstWhere((i) => i.id == 'myBids');
+      expect(item.builder(_FakeContext()), isA<MyBidsScreen>());
+    });
+  });
+
+  group('my tenders', () {
+    testWidgets('lists the tenders and opens one', (tester) async {
+      final tenders = FakeDeveloperTenderService();
+      await pumpWorkspaceScreen(tester, const DeveloperTendersScreen(), tenders: tenders);
+      expect(find.text('Block B structural works'), findsOneWidget);
+      expect(find.text('TND-2026-00t1'), findsOneWidget);
+      expect(find.text('Open'), findsOneWidget);
+      await tap(tester, 'tender-t1');
+      expect(find.byType(DeveloperTenderDetailScreen), findsOneWidget);
+    });
+
+    testWidgets('a company that may not post tenders is told why', (tester) async {
+      final tenders = FakeDeveloperTenderService()..loadFailure = const ApiException('Only real-estate developers can post tenders');
+      await pumpWorkspaceScreen(tester, const DeveloperTendersScreen(), tenders: tenders);
+      expect(find.text('Only real-estate developers can post tenders'), findsOneWidget);
+    });
+
+    testWidgets('no tenders yet', (tester) async {
+      await pumpWorkspaceScreen(tester, const DeveloperTendersScreen(), tenders: FakeDeveloperTenderService()..rows = []);
+      expect(find.textContaining('No tenders yet.'), findsOneWidget);
+      await tap(tester, 'tender-new');
+      expect(find.byType(DeveloperTenderFormScreen), findsOneWidget);
+    });
+  });
+
+  group('tender form', () {
+    testWidgets('says what is missing and sends nothing', (tester) async {
+      final tenders = FakeDeveloperTenderService();
+      await pumpWorkspaceScreen(tester, const DeveloperTenderFormScreen(), tenders: tenders);
+      await tap(tester, 'tender-publish');
+      expect(find.text('Some fields need your attention.'), findsOneWidget);
+      expect(find.text('A title is required.'), findsOneWidget);
+      expect(find.text('Set a submission deadline.'), findsOneWidget);
+      expect(tenders.calls, isEmpty);
+    });
+
+    testWidgets('posts and publishes a weighted tender, then opens it', (tester) async {
+      final tenders = FakeDeveloperTenderService();
+      await pumpWorkspaceScreen(tester, const DeveloperTenderFormScreen(), tenders: tenders);
+      expect(find.byKey(const Key('tender-docs-after-save')), findsOneWidget);
+      await enter(tester, 'tender-title', 'Block C finishing');
+      await choose(tester, 'tender-group', 'Construction works');
+      await choose(tester, 'tender-category-g-works', 'Finishing works');
+      await enter(tester, 'tender-scopeEn', 'Plaster and paint');
+      await tap(tester, 'tender-eligible-FINISHING_CONTRACTOR');
+      await enter(tester, 'tender-requiredDocs', 'Licence, Tax clearance');
+      await enter(tester, 'tender-budgetMax', '2,500,000');
+      await choose(tester, 'tender-method', 'Weighted scoring');
+      expect(find.text('Weights add up to 100% (must be 100)'), findsOneWidget);
+      await enter(tester, 'tender-weightQuality', '20');
+      expect(find.text('Weights add up to 110% (must be 100)'), findsOneWidget);
+      await enter(tester, 'tender-weightPrice', '50');
+      // The deadline through the date and time pickers.
+      await tap(tester, 'tender-submissionDeadline');
+      await tester.tap(find.text('OK'));
+      await settle(tester);
+      await tester.tap(find.text('OK'));
+      await settle(tester);
+
+      await tap(tester, 'tender-publish');
+      expect(tenders.calls, ['create']);
+      final body = tenders.bodies.single;
+      expect(body['title'], 'Block C finishing');
+      expect(body['categoryId'], 'cat-finish');
+      expect(body['scopeEn'], 'Plaster and paint');
+      expect(body['eligibleOrgTypes'], ['CONTRACTOR', 'FINISHING_CONTRACTOR']);
+      expect(body['requiredDocuments'], ['Licence', 'Tax clearance']);
+      expect(body['budgetMax'], 2500000);
+      expect(body['evaluationMethod'], 'WEIGHTED');
+      expect([body['weightPrice'], body['weightExperience'], body['weightDuration'], body['weightQuality']], [50, 20, 10, 20]);
+      expect(body['submissionDeadline'], matches(RegExp(r'^\d{4}-\d\d-\d\dT17:00$')));
+      expect(body['visibility'], 'PUBLIC');
+      expect(body['minVerification'], 'HALF');
+      expect(body['publish'], true);
+      expect(find.byType(DeveloperTenderDetailScreen), findsOneWidget);
+    });
+
+    testWidgets('a failure stays on the form with what was typed', (tester) async {
+      final tenders = FakeDeveloperTenderService()..failure = const ApiException('The submission deadline must be at least 24 hours away');
+      await pumpWorkspaceScreen(tester, const DeveloperTenderFormScreen(tenderId: 'd1'),
+          tenders: tenders..rows = [devTender(id: 'd1', status: 'DRAFT', openedAt: null)]);
+      await enter(tester, 'tender-title', 'New title');
+      await tap(tester, 'tender-save-draft');
+      expect(find.text('The submission deadline must be at least 24 hours away'), findsOneWidget);
+      expect(find.text('New title'), findsOneWidget);
+      expect(find.byType(DeveloperTenderFormScreen), findsOneWidget);
+    });
+
+    testWidgets('an open tender keeps its eligibility and evaluation; it is saved, not published', (tester) async {
+      final tenders = FakeDeveloperTenderService();
+      await pumpWorkspaceScreen(tester, const DeveloperTenderFormScreen(tenderId: 't1'), tenders: tenders);
+      expect(find.byKey(const Key('tender-locked-note')), findsOneWidget);
+      expect(find.byKey(const Key('tender-publish')), findsNothing);
+      expect(tester.widget<FilterChip>(find.byKey(const Key('tender-eligible-SUPPLIER'))).onSelected, isNull);
+      expect(tester.widget<TextField>(find.byKey(const Key('tender-weightPrice'))).enabled, isFalse);
+      await enter(tester, 'tender-title', 'Block B frame and slabs');
+      await tap(tester, 'tender-save');
+      expect(tenders.calls, ['update:t1']);
+      expect(tenders.bodies.single['publish'], false);
+      expect(tenders.bodies.single['categoryId'], 'cat-civil');
+      expect(tenders.bodies.single['eligibleOrgTypes'], ['CONTRACTOR']);
+    });
+
+    testWidgets('pictures are added as documents and a document is removed after confirming', (tester) async {
+      final tenders = FakeDeveloperTenderService();
+      await pumpWorkspaceScreen(
+        tester,
+        DeveloperTenderFormScreen(tenderId: 't1', pickImages: () async => [XFile.fromData(Uint8List.fromList([1, 2]), name: 'plan.jpg', path: 'plan.jpg')]),
+        tenders: tenders,
+      );
+      await tap(tester, 'tender-add-docs');
+      expect(tenders.calls, ['docs:t1:plan.jpg']);
+      await tap(tester, 'tender-doc-remove-d1');
+      expect(find.text('Remove this document?'), findsOneWidget);
+      await tap(tester, 'action-sheet-submit');
+      expect(tenders.calls.last, 'removeDoc:t1:d1');
+      expect(find.text('Document removed.'), findsOneWidget);
+    });
+  });
+
+  group('tender detail', () {
+    testWidgets('bids are sealed until the opening: only the bidder names', (tester) async {
+      final tenders = FakeDeveloperTenderService()..rows = [devTender(openedAt: null)];
+      await pumpWorkspaceScreen(tester, const DeveloperTenderDetailScreen(tenderId: 't1'), tenders: tenders);
+      expect(find.text('2 sealed bids'), findsOneWidget);
+      expect(find.text('Selam Builders'), findsOneWidget);
+      expect(find.text('ETB 12,000,000'), findsNothing);
+      expect(find.byKey(const Key('bid-award-b1')), findsNothing);
+    });
+
+    testWidgets('scores a bid, shortlists it and rejects another', (tester) async {
+      final tenders = FakeDeveloperTenderService();
+      await pumpWorkspaceScreen(tester, const DeveloperTenderDetailScreen(tenderId: 't1'), tenders: tenders);
+      expect(find.text('ETB 12,000,000'), findsOneWidget);
+      expect(find.text('Experience / duration / quality: 70 / — / —'), findsNWidgets(2));
+
+      await tap(tester, 'bid-score-b1');
+      await enter(tester, 'sheet-duration', '150');
+      await tap(tester, 'sheet-submit');
+      expect(find.text('Enter 0 to 100.'), findsOneWidget);
+      expect(tenders.calls, isEmpty);
+      await enter(tester, 'sheet-duration', '80');
+      await enter(tester, 'sheet-quality', '65');
+      await tap(tester, 'sheet-submit');
+      expect(tenders.calls, ['score:b1:70.0:80.0:65.0:']);
+      expect(find.text('Scores saved.'), findsOneWidget);
+
+      await tap(tester, 'bid-shortlist-b1');
+      expect(tenders.calls.last, 'shortlist:b1:true');
+      expect(find.text('Remove from shortlist'), findsOneWidget);
+
+      await tap(tester, 'bid-reject-b2');
+      await enter(tester, 'action-sheet-text', 'Over budget');
+      await tap(tester, 'action-sheet-submit');
+      expect(tenders.calls.last, 'reject:b2:Over budget');
+      // A rejected bid can no longer be awarded or shortlisted.
+      expect(find.byKey(const Key('bid-award-b2')), findsNothing);
+      expect(find.byKey(const Key('bid-award-b1')), findsOneWidget);
+    });
+
+    testWidgets('award: a failure stays in the sheet; then the tender is awarded and the decisions go', (tester) async {
+      final tenders = FakeDeveloperTenderService()..failure = const ApiException('The tender was already awarded');
+      await pumpWorkspaceScreen(tester, const DeveloperTenderDetailScreen(tenderId: 't1'), tenders: tenders);
+      await tap(tester, 'bid-award-b1');
+      expect(find.text('Award to Selam Builders?'), findsOneWidget);
+      await enter(tester, 'sheet-reason', 'Best value');
+      await enter(tester, 'sheet-message', 'Thank you all');
+      await tap(tester, 'sheet-submit');
+      expect(find.text('The tender was already awarded'), findsOneWidget);
+      expect(find.text('Best value'), findsOneWidget);
+
+      tenders.failure = null;
+      await tap(tester, 'sheet-submit');
+      expect(tenders.calls, ['award:b1:Best value:Thank you all']);
+      expect(find.byKey(const Key('tender-awarded')), findsOneWidget);
+      expect(find.text('Awarded to Selam Builders · Best value'), findsOneWidget);
+      expect(find.byKey(const Key('bid-award-b2')), findsNothing);
+      expect(find.byKey(const Key('bid-shortlist-b2')), findsNothing);
+      expect(find.byKey(const Key('tender-cancel')), findsNothing);
+    });
+
+    testWidgets('closing asks first; cancelling sends the reason', (tester) async {
+      final tenders = FakeDeveloperTenderService();
+      await pumpWorkspaceScreen(tester, const DeveloperTenderDetailScreen(tenderId: 't1'), tenders: tenders);
+      await tap(tester, 'tender-close');
+      expect(find.text('Close submissions now?'), findsOneWidget);
+      expect(tenders.calls, isEmpty);
+      await tap(tester, 'action-sheet-submit');
+      expect(tenders.calls, ['close:t1']);
+      expect(find.text('Submissions are closed.'), findsOneWidget);
+      expect(find.byKey(const Key('tender-close')), findsNothing);
+
+      await tap(tester, 'tender-cancel');
+      await enter(tester, 'action-sheet-text', 'Project postponed');
+      await tap(tester, 'action-sheet-submit');
+      expect(tenders.calls.last, 'cancel:t1:Project postponed');
+      expect(find.text('Cancelled: Project postponed'), findsOneWidget);
+    });
+
+    testWidgets('a draft is published from its page', (tester) async {
+      final tenders = FakeDeveloperTenderService()..rows = [devTender(status: 'DRAFT', openedAt: null)];
+      await pumpWorkspaceScreen(tester, const DeveloperTenderDetailScreen(tenderId: 't1'), tenders: tenders);
+      expect(find.byKey(const Key('tender-close')), findsNothing);
+      await tap(tester, 'tender-publish-now');
+      expect(tenders.calls, ['publish:t1']);
+      expect(find.text('Published. Eligible companies are invited.'), findsOneWidget);
+    });
+
+    testWidgets('invites a company found by name, not itself', (tester) async {
+      final tenders = FakeDeveloperTenderService();
+      await pumpWorkspaceScreen(tester, const DeveloperTenderDetailScreen(tenderId: 't1'), tenders: tenders);
+      await tester.tap(find.text('Invitations'));
+      await settle(tester);
+      expect(find.byKey(const Key('invitation-i1')), findsOneWidget);
+      expect(find.text('Auto-matched'), findsOneWidget);
+      await enter(tester, 'invite-search', 'tana');
+      await tap(tester, 'invite-search-go');
+      expect(tenders.calls, ['search:tana:CONTRACTOR']);
+      expect(find.textContaining('Tana Engineering'), findsOneWidget);
+      expect(find.byKey(const Key('invite-dev-org')), findsNothing);
+      await tap(tester, 'invite-org-new');
+      expect(tenders.calls.last, 'invite:t1:org-new');
+      expect(find.text('Tana Engineering is invited.'), findsOneWidget);
+    });
+
+    testWidgets('answers a question; an empty answer is not sent', (tester) async {
+      final tenders = FakeDeveloperTenderService();
+      await pumpWorkspaceScreen(tester, const DeveloperTenderDetailScreen(tenderId: 't1'), tenders: tenders);
+      await tester.tap(find.text('Questions'));
+      await settle(tester);
+      expect(find.text('Monday at 10 (published)'), findsOneWidget);
+      await tap(tester, 'answer-send-qa');
+      expect(find.text('Write the answer first.'), findsOneWidget);
+      await enter(tester, 'answer-qa', 'Yes, a tower crane');
+      await tap(tester, 'answer-send-qa');
+      expect(tenders.calls, ['answer:qa:Yes, a tower crane']);
+      expect(find.text('Yes, a tower crane (published)'), findsOneWidget);
+    });
+  });
+
+  group('tender alerts', () {
+    testWidgets('loads and saves the automatic invitations and categories', (tester) async {
+      final alerts = FakeBidSettingsService();
+      await pumpWorkspaceScreen(tester, const TenderAlertsScreen(), alerts: alerts);
+      expect(tester.widget<FilterChip>(find.byKey(const Key('alerts-category-cat-civil'))).selected, isTrue);
+      await tap(tester, 'alerts-category-cat-finish');
+      await tap(tester, 'alerts-auto-invite');
+      await tap(tester, 'alerts-save');
+      expect(alerts.saved.single, {
+        'autoInvite': false,
+        'categoryIds': ['cat-civil', 'cat-finish']
+      });
+      expect(find.text('Preferences saved.'), findsOneWidget);
+    });
+
+    testWidgets('a failure is shown where it happened and the choices stay', (tester) async {
+      final alerts = FakeBidSettingsService()..failure = const ApiException('Your account is not linked to a company');
+      await pumpWorkspaceScreen(tester, const TenderAlertsScreen(), alerts: alerts);
+      await tap(tester, 'alerts-category-cat-finish');
+      await tap(tester, 'alerts-save');
+      expect(find.text('Your account is not linked to a company'), findsOneWidget);
+      expect(tester.widget<FilterChip>(find.byKey(const Key('alerts-category-cat-finish'))).selected, isTrue);
+    });
+  });
+
+  group('company profile', () {
+    testWidgets('shows the status, sponsorship, reservations and each upload\'s review', (tester) async {
+      final reservations = NoReservations();
+      await pumpWorkspaceScreen(tester, const CompanyProfileScreen(), reservations: reservations);
+      expect(find.text('Abay Cement PLC'), findsWidgets);
+      expect(find.text('Profile under review'), findsOneWidget);
+      expect(find.text('Gold sponsor'), findsOneWidget);
+      expect(find.byKey(const Key('sponsorship-s2')), findsNothing);
+      expect(find.text('Booths: A104'), findsOneWidget);
+      expect(find.text('Paid ETB 200,000 of ETB 500,000'), findsOneWidget);
+      expect(find.byKey(const Key('reservation-open-EBC-OLD1')), findsNothing);
+      expect(find.text('Live'), findsOneWidget);
+      expect(find.text('Not approved'), findsOneWidget);
+      expect(find.text('Blurry picture'), findsOneWidget);
+      expect(find.text('Awaiting review'), findsOneWidget);
+      expect(find.text('Upload a new logo'), findsOneWidget);
+
+      await tap(tester, 'reservation-open-EBC-7KQ2');
+      final screen = tester.widget<ReservationStatusScreen>(find.byType(ReservationStatusScreen));
+      expect([screen.reference, screen.email], ['EBC-7KQ2', 'owner@abay.et']);
+      expect(reservations.lookups, ['EBC-7KQ2:owner@abay.et']);
+    });
+
+    testWidgets('edits the profile in a sheet; a failure stays there with what was typed', (tester) async {
+      final company = FakeCompanyProfileService()..failure = const ApiException('Email should be valid');
+      await pumpWorkspaceScreen(tester, const CompanyProfileScreen(), company: company);
+      await tap(tester, 'company-edit');
+      expect(tester.widget<TextField>(find.byKey(const Key('company-phone'))).controller!.text, '0911000000');
+      await enter(tester, 'company-email', 'not-an-email');
+      await enter(tester, 'company-phone', '0922 333 444');
+      await tap(tester, 'company-save');
+      expect(find.text('Email should be valid'), findsOneWidget);
+      expect(find.text('not-an-email'), findsOneWidget);
+
+      company.failure = null;
+      await enter(tester, 'company-email', 'sales@abay.et');
+      await tap(tester, 'company-save');
+      final body = company.bodies.single;
+      expect(body['name'], 'Abay Cement PLC');
+      expect(body['type'], 'SUPPLIER');
+      expect(body['email'], 'sales@abay.et');
+      expect(body['phoneNumbers'], [
+        {'countryCode': '+251', 'number': '0922 333 444'}
+      ]);
+      expect(body.containsKey('twitterUrl'), isFalse);
+      expect(find.text('Profile saved.'), findsOneWidget);
+    });
+
+    testWidgets('uploads a logo and photos, and removes a file after confirming', (tester) async {
+      final company = FakeCompanyProfileService();
+      final asked = <bool>[];
+      await pumpWorkspaceScreen(
+        tester,
+        CompanyProfileScreen(pickImages: (multiple) async {
+          asked.add(multiple);
+          return [XFile.fromData(Uint8List.fromList([1]), name: multiple ? 'site.jpg' : 'logo.png', path: multiple ? 'site.jpg' : 'logo.png')];
+        }),
+        company: company,
+      );
+      await tap(tester, 'media-remove-m-photo');
+      expect(find.text('Remove this file?'), findsOneWidget);
+      await tap(tester, 'action-sheet-submit');
+      expect(company.calls, ['remove:m-photo']);
+      expect(find.text('Removed.'), findsOneWidget);
+
+      await tap(tester, 'company-upload-logo');
+      await tap(tester, 'company-add-photos');
+      expect(asked, [false, true]);
+      expect(company.calls.sublist(1), ['upload:LOGO:logo.png', 'upload:IMAGE:site.jpg']);
+      expect(find.text('1 file(s) uploaded and sent for review.'), findsOneWidget);
+    });
+
+    testWidgets('an upload that fails says so on the page', (tester) async {
+      final company = FakeCompanyProfileService()..failure = const ApiException('File too large');
+      await pumpWorkspaceScreen(
+        tester,
+        CompanyProfileScreen(pickImages: (_) async => [XFile.fromData(Uint8List.fromList([1]), name: 'big.jpg')]),
+        company: company,
+      );
+      await tap(tester, 'company-add-photos');
+      expect(find.text('File too large'), findsOneWidget);
+    });
+
+    testWidgets('no company: says so', (tester) async {
+      await pumpWorkspaceScreen(tester, const CompanyProfileScreen(), company: FakeCompanyProfileService()..org = null);
+      expect(find.byKey(const Key('company-none')), findsOneWidget);
+    });
+  });
+}
+
+class _FakeContext extends Fake implements BuildContext {}

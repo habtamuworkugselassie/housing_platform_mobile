@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../bids/screens/my_bids_screen.dart';
 import '../orders/screens/my_orders_screen.dart';
 import '../orders/screens/my_quotes_screen.dart';
 import '../purchase/screens/my_purchase_orders_screen.dart';
 import 'screens/seller_listings_screen.dart';
 import 'screens/seller_orders_screen.dart';
 import 'screens/seller_quotes_screen.dart';
+import 'company/company_profile_screen.dart';
+import 'tenders/developer_tenders_screen.dart';
+import 'tenders/tender_alerts_screen.dart';
 import 'workspace_access.dart';
 
 /// One screen of the company workspace, as a tile on its home.
@@ -98,8 +102,32 @@ final List<WorkspaceGroup> workspaceGroups = [
     title: (_) => 'Tenders',
     icon: LucideIcons.gavel,
     visible: (a) => a.showTenders,
-    // To build: "My tenders" (visible: realtor), "Bids" (visible: org && !banker).
-    items: const [],
+    items: [
+      WorkspaceItem(
+        id: 'myTenders',
+        title: 'My tenders',
+        description: 'Post tenders, follow invitations and bids, evaluate and award.',
+        icon: LucideIcons.gavel,
+        visible: (a) => a.realtor,
+        builder: (_) => const DeveloperTendersScreen(),
+      ),
+      WorkspaceItem(
+        id: 'myBids',
+        title: 'My bids',
+        description: 'Tenders you were invited to and the bids you made.',
+        icon: LucideIcons.fileSignature,
+        visible: (a) => a.bidder,
+        builder: (_) => const MyBidsScreen(),
+      ),
+      WorkspaceItem(
+        id: 'tenderAlerts',
+        title: 'Tender alerts',
+        description: 'Which tenders you are invited to automatically.',
+        icon: LucideIcons.bellRing,
+        visible: (a) => a.bidder,
+        builder: (_) => const TenderAlertsScreen(),
+      ),
+    ],
   ),
   WorkspaceGroup(
     id: 'construction',
@@ -161,8 +189,15 @@ final List<WorkspaceGroup> workspaceGroups = [
     title: (_) => 'Company',
     icon: LucideIcons.badgeCheck,
     visible: (a) => a.showCompany,
-    // To build: company profile (logo, description, media, expo reservations).
-    items: const [],
+    items: [
+      WorkspaceItem(
+        id: 'companyProfile',
+        title: 'Company profile',
+        description: 'Logo, description, photos and expo reservations.',
+        icon: LucideIcons.building2,
+        builder: (_) => const CompanyProfileScreen(),
+      ),
+    ],
   ),
 ];
 
