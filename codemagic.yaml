@@ -31,11 +31,12 @@ workflows:
         BUNDLE_ID: "com.ethiobuildconnect.housingplatformapp"
         APP_APPLE_ID: "0000000000"          # ← replace with your App Store Connect numeric app id
         API_BASE_URL: "https://ethiobuildconnect.et/api/v1"  # production API
-        # iPhone "Sign in with Google": the iOS OAuth client id (Google Cloud > Credentials >
-        # Create credentials > OAuth client ID > iOS, bundle id com.ethiobuildconnect.housingplatformapp,
-        # in the same project as the web client). It is public, not a secret. While empty the
-        # Google button is hidden on iPhone; everything else builds as before.
-        GOOGLE_IOS_CLIENT_ID: ""
+        # iPhone "Sign in with Google": the iOS OAuth client (Google Cloud project ethio-build-connect >
+        # Credentials > iOS, bundle id com.ethiobuildconnect.housingplatformapp). It is public, not a
+        # secret. The build writes it and its URL scheme into Info.plist (tool/ios_google_client.py)
+        # and the app then shows the Google button on iPhone. Codemagic refuses an empty value: to
+        # turn it off, remove the line rather than emptying it.
+        GOOGLE_IOS_CLIENT_ID: "206754264893-df0f27vjpftv148gogddfcdu32lncf45.apps.googleusercontent.com"
       flutter: 3.47.9   # the version the APKs are built and tested with; "stable" moved to a Flutter that needs Gradle 9
       xcode: latest
       cocoapods: default
@@ -50,10 +51,10 @@ workflows:
         script: find . -name "Podfile" -execdir pod install \;
       - name: iPhone Google sign-in settings
         script: |
-          if [ -n "$GOOGLE_IOS_CLIENT_ID" ]; then
+          if [ -n "${GOOGLE_IOS_CLIENT_ID:-}" ]; then
             python3 tool/ios_google_client.py "$GOOGLE_IOS_CLIENT_ID"
           else
-            echo "GOOGLE_IOS_CLIENT_ID is empty: the Google button stays hidden on iPhone."
+            echo "GOOGLE_IOS_CLIENT_ID is not set: the Google button stays hidden on iPhone."
           fi
       - name: Build IPA
         script: |
@@ -68,7 +69,7 @@ workflows:
             --build-name="$BUILD_NAME" \
             --build-number=$BUILD_NUMBER \
             --dart-define=API_BASE_URL="$API_BASE_URL" \
-            --dart-define=GOOGLE_IOS_CLIENT_ID="$GOOGLE_IOS_CLIENT_ID" \
+            --dart-define=GOOGLE_IOS_CLIENT_ID="${GOOGLE_IOS_CLIENT_ID:-}" \
             --export-options-plist=/Users/builder/export_options.plist
     artifacts:
       - build/ios/ipa/*.ipa

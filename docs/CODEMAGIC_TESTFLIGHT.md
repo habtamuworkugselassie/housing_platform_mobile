@@ -35,7 +35,7 @@ Android and the website already use Google sign-in. iPhone needs its own OAuth c
 1. console.cloud.google.com → the project that holds the web client `206754264893-5a744d6…` → **APIs & Services → Credentials**.
 2. **Create credentials → OAuth client ID → iOS**. Bundle ID **`com.ethiobuildconnect.housingplatformapp`**; App Store ID and Team ID can be added later.
 3. Copy the **Client ID** (`<number>-<hash>.apps.googleusercontent.com`). It is public, not a secret.
-4. Put it in `GOOGLE_IOS_CLIENT_ID` in `codemagic.yaml` (ios-testflight) and run the workflow.
+4. Put it in `GOOGLE_IOS_CLIENT_ID` under `vars` of ios-testflight in `codemagic.yaml` (set to the ethio-build-connect iOS client) and run the workflow. Codemagic rejects an empty value: to turn it off, remove the line.
 
 The build then writes `GIDClientID` and the reversed-client-id URL scheme into `Info.plist` (`tool/ios_google_client.py`) and shows the Google button on iPhone. The backend needs no change: the app still asks for a token for the web client, which the server already accepts. While the value is empty the button is hidden on iPhone and the build is otherwise the same.
 
