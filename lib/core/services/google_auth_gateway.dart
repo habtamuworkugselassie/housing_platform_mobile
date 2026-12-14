@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../config/google_config.dart';
@@ -9,7 +10,10 @@ import '../config/google_config.dart';
 class GoogleAuthGateway {
   GoogleSignIn? _client;
 
-  bool get isAvailable => GoogleConfig.isConfigured;
+  /// Android only for now: iOS has no OAuth client (`GIDClientID`) yet, and the plugin fails
+  /// without one. Add the iOS client to Info.plist, then drop the platform check.
+  bool get isAvailable =>
+      GoogleConfig.isConfigured && !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   GoogleSignIn _signIn() => _client ??= GoogleSignIn(
         scopes: const ['email', 'profile'],

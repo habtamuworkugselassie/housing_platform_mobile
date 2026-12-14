@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import '../../../core/providers/root_tab_provider.dart';
+import '../screens/enquiry_screen.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/brand.dart';
 
 /// The expo hero, mirroring the web landing hero: a deep-violet panel with the eyebrow
 /// pill, the extrabold headline with the gold accent word, the date pill, a gold
-/// "Register interest" call to action that opens the Enquiry tab, and the stat row.
+/// "Register interest" call to action that opens the interest form, and the stat row.
 class ExhibitionInfoSection extends ConsumerWidget {
   const ExhibitionInfoSection({Key? key}) : super(key: key);
 
@@ -61,7 +61,7 @@ class ExhibitionInfoSection extends ConsumerWidget {
             const SizedBox(height: 18),
             GoldButton(
               label: 'Register your interest',
-              onPressed: () => ref.read(rootTabIndexProvider.notifier).state = 2,
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const EnquiryScreen())),
             ),
             const SizedBox(height: 20),
             Container(height: 1, color: Colors.white.withValues(alpha: 0.12)),

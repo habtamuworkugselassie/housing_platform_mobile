@@ -10,6 +10,7 @@ import '../../../core/theme/theme.dart';
 import '../../../core/utils/phone_number.dart';
 import '../../auth/screens/auth_screen.dart';
 import '../../auth/widgets/country_code_phone_input.dart';
+import '../../auth/widgets/google_sign_in_button.dart';
 
 class AccountDetails {
   final String? fullName;
@@ -152,26 +153,8 @@ class _PurchaseAccountStepState extends ConsumerState<PurchaseAccountStep> {
     }
   }
 
-  Future<void> _google() async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      final idToken = await ref.read(googleAuthGatewayProvider).obtainIdToken();
-      if (idToken == null) return; // dismissed
-      final auth = await ref.read(authProvider.notifier).loginWithGoogle(idToken);
-      widget.onAuthenticated(AccountDetails(fullName: auth.fullName, email: auth.email.isEmpty ? null : auth.email, phone: auth.phoneNumber));
-    } catch (e) {
-      _fail(e, 'Google sign-in did not complete. Please try again.');
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final googleAvailable = ref.read(googleAuthGatewayProvider).isAvailable;
     final errors = _registerErrors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -181,27 +164,11 @@ class _PurchaseAccountStepState extends ConsumerState<PurchaseAccountStep> {
         const Text('Create an account in seconds or sign in. Your order and the agreements you sign are kept under it.',
             style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
         const SizedBox(height: 20),
-        if (googleAvailable) ...[
-          OutlinedButton.icon(
-            key: const Key('google-button'),
-            onPressed: _busy ? null : _google,
-            icon: const Icon(Icons.g_mobiledata, size: 26),
-            label: const Text('Continue with Google'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppTheme.textPrimary,
-              side: const BorderSide(color: AppTheme.borderColor),
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-            ),
-          ),
-          const SizedBox(height: 16),
-          const Row(children: [
-            Expanded(child: Divider()),
-            Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text('OR', style: TextStyle(fontSize: 11, color: AppTheme.textMuted))),
-            Expanded(child: Divider()),
-          ]),
-          const SizedBox(height: 16),
-        ],
+        GoogleSignInButton(
+          enabled: !_busy,
+          onSignedIn: (auth) => widget.onAuthenticated(
+              AccountDetails(fullName: auth.fullName, email: auth.email.isEmpty ? null : auth.email, phone: auth.phoneNumber)),
+        ),
         Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(color: const Color(0xFFF3F4F6), borderRadius: BorderRadius.circular(14)),

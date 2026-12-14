@@ -217,9 +217,7 @@ class PropertyDetailScreen extends ConsumerWidget {
                   ),
                 ),
                 Text(
-                  property.priceETB > 0
-                      ? 'ETB ${property.price.toStringAsFixed(0)}'
-                      : '\$${property.price.toStringAsFixed(0)}',
+                  property.priceLabel,
                   style: Theme.of(context).textTheme.displayMedium?.copyWith(
                         color: AppTheme.primaryColor,
                       ),
@@ -373,7 +371,7 @@ class PropertyDetailScreen extends ConsumerWidget {
         const SizedBox(width: 8),
         Expanded(
           child: _buildSpecItem(
-              context, LucideIcons.maximize, '${property.area} Sqft'),
+              context, LucideIcons.maximize, '${property.area} m²'),
         ),
       ],
     );
