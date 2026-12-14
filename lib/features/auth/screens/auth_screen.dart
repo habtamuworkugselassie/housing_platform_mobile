@@ -7,6 +7,7 @@ import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/custom_back_button.dart';
 import '../widgets/country_code_phone_input.dart';
+import '../widgets/google_sign_in_button.dart';
 import '../../marketplace/screens/root_screen.dart';
 import '../../../core/widgets/brand.dart';
 
@@ -61,6 +62,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     _regPhoneController.dispose();
     _regPasswordController.dispose();
     super.dispose();
+  }
+
+  void _enterApp() {
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const RootScreen()),
+      (route) => false,
+    );
   }
 
   Future<void> _submitLogin() async {
@@ -211,6 +219,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
       child: _FormCard(
         children: [
+          GoogleSignInButton(enabled: !loading, onSignedIn: (_) => _enterApp()),
           _SegmentedPill(
             labels: const ['Email', 'Phone number'],
             selected: _loginWithEmail ? 0 : 1,
@@ -288,6 +297,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
       child: _FormCard(
         children: [
+          GoogleSignInButton(enabled: !loading, onSignedIn: (_) => _enterApp()),
           Row(
             children: [
               Expanded(
