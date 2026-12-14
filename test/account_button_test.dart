@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:housing_platform_mobile/core/providers/auth_provider.dart';
+import 'package:housing_platform_mobile/core/providers/seller_provider.dart';
 import 'package:housing_platform_mobile/core/services/auth_service.dart';
 import 'package:housing_platform_mobile/core/services/user_service.dart';
 import 'package:housing_platform_mobile/core/widgets/account_button.dart';
+
+import 'workspace/seller_fakes.dart' show FakeMyOrganizationService;
 
 class _Auth implements AuthService {
   final bool signedIn;
@@ -22,7 +25,11 @@ class _Me implements UserService {
 
 Future<void> pump(WidgetTester tester, {required bool signedIn}) async {
   await tester.pumpWidget(ProviderScope(
-    overrides: [authProvider.overrideWith((ref) => AuthNotifier(_Auth(signedIn), _Me()))],
+    overrides: [
+      authProvider.overrideWith((ref) => AuthNotifier(_Auth(signedIn), _Me())),
+      // No company: the menu has no workspace entry.
+      myOrganizationServiceProvider.overrideWithValue(FakeMyOrganizationService(null)),
+    ],
     child: const MaterialApp(home: Scaffold(body: Align(alignment: Alignment.topRight, child: AccountButton()))),
   ));
   await tester.pumpAndSettle();
@@ -43,5 +50,6 @@ void main() {
     for (final label in ['Profile', 'My orders', 'My quotes', 'My purchase orders']) {
       expect(find.text(label), findsOneWidget);
     }
+    expect(find.text('Company workspace'), findsNothing);
   });
 }

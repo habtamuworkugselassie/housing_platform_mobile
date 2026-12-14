@@ -24,6 +24,21 @@ const paymentMethodLabels = <String, String>{
   'ON_DELIVERY': 'Pay on delivery',
 };
 
+/// Who placed an order or asked for a quote, as the seller sees them.
+class BuyerSummary {
+  final String? name;
+  final String? email;
+  final String? phone;
+  final String? organizationName;
+  const BuyerSummary({this.name, this.email, this.phone, this.organizationName});
+
+  factory BuyerSummary.fromJson(Map<String, dynamic> j) =>
+      BuyerSummary(name: _s(j['name']), email: _s(j['email']), phone: _s(j['phone']), organizationName: _s(j['organizationName']));
+
+  /// The name, or the email when there is no name.
+  String get display => name ?? email ?? 'Buyer';
+}
+
 class OrderItem {
   final String title;
   final String? unit;
@@ -99,6 +114,17 @@ class ProductOrder {
   final double? refundAmount;
   final DateTime? createdAt;
 
+  // What the seller's side reads (`/seller/orders`); absent on the buyer's own orders.
+  final BuyerSummary? buyer;
+  final String? slipFileName;
+  final String? paymentReference;
+  final String? returnStatus; // REQUESTED APPROVED DECLINED RECEIVED
+  final String? returnReason;
+  final String? returnDecisionNote;
+  final String? disputeStatus; // OPEN RESOLVED
+  final String? disputeReason;
+  final String? disputeResolution;
+
   const ProductOrder({
     required this.id,
     required this.orderNumber,
@@ -128,6 +154,15 @@ class ProductOrder {
     this.refundStatus,
     this.refundAmount,
     this.createdAt,
+    this.buyer,
+    this.slipFileName,
+    this.paymentReference,
+    this.returnStatus,
+    this.returnReason,
+    this.returnDecisionNote,
+    this.disputeStatus,
+    this.disputeReason,
+    this.disputeResolution,
   });
 
   factory ProductOrder.fromJson(Map<String, dynamic> j) => ProductOrder(
@@ -159,6 +194,15 @@ class ProductOrder {
         refundStatus: _s(j['refundStatus']),
         refundAmount: _dn(j['refundAmount']),
         createdAt: _t(j['createdAt']),
+        buyer: j['buyer'] is Map ? BuyerSummary.fromJson(_m(j['buyer'])) : null,
+        slipFileName: _s(j['slipFileName']),
+        paymentReference: _s(j['paymentReference']),
+        returnStatus: _s(j['returnStatus']),
+        returnReason: _s(j['returnReason']),
+        returnDecisionNote: _s(j['returnDecisionNote']),
+        disputeStatus: _s(j['disputeStatus']),
+        disputeReason: _s(j['disputeReason']),
+        disputeResolution: _s(j['disputeResolution']),
       );
 
   bool can(String action) => actions.contains(action);
@@ -262,6 +306,14 @@ class QuoteRequest {
   final List<Quote> quotes;
   final DateTime? createdAt;
 
+  // What the seller's inbox reads (`/seller/quotes`).
+  final BuyerSummary? buyer;
+  final String? neededBy;
+  final String? listingId;
+  final double? listingUnitPrice;
+  final String listingCurrency;
+  final bool listingVatInclusive;
+
   const QuoteRequest({
     required this.id,
     required this.listingTitle,
@@ -275,6 +327,12 @@ class QuoteRequest {
     this.declineReason,
     this.quotes = const [],
     this.createdAt,
+    this.buyer,
+    this.neededBy,
+    this.listingId,
+    this.listingUnitPrice,
+    this.listingCurrency = 'ETB',
+    this.listingVatInclusive = true,
   });
 
   factory QuoteRequest.fromJson(Map<String, dynamic> j) {
@@ -292,6 +350,12 @@ class QuoteRequest {
       declineReason: _s(j['declineReason']),
       quotes: _l(j['quotes']).map(Quote.fromJson).toList(),
       createdAt: _t(j['createdAt']),
+      buyer: j['buyer'] is Map ? BuyerSummary.fromJson(_m(j['buyer'])) : null,
+      neededBy: _s(j['neededBy']),
+      listingId: _s(listing['id']),
+      listingUnitPrice: _dn(listing['unitPrice']),
+      listingCurrency: _s(listing['currency']) ?? 'ETB',
+      listingVatInclusive: listing['vatInclusive'] != false,
     );
   }
 

@@ -8,6 +8,8 @@ import '../../features/orders/screens/my_quotes_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
 import '../../features/purchase/screens/my_purchase_orders_screen.dart';
 import '../../features/saved/saved_properties_screen.dart';
+import '../../features/workspace/screens/workspace_screen.dart';
+import '../../features/workspace/workspace_providers.dart';
 import '../providers/auth_provider.dart';
 import '../providers/saved_properties_provider.dart';
 import '../theme/theme.dart';
@@ -79,6 +81,7 @@ Future<void> showAccountMenu(BuildContext context) {
     builder: (sheet) => Consumer(
       builder: (context, ref, _) {
         final user = ref.watch(authProvider).user;
+        final workspace = ref.watch(workspaceAccessProvider)?.canOpenWorkspace ?? false;
         void open(Widget screen) {
           Navigator.pop(sheet);
           Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
@@ -93,6 +96,8 @@ Future<void> showAccountMenu(BuildContext context) {
                   title: Text(user.fullName.isEmpty ? 'My account' : user.fullName, style: const TextStyle(fontWeight: FontWeight.w800)),
                   subtitle: user.email.isEmpty ? null : Text(user.email),
                 ),
+              if (workspace)
+                _item(const Key('menu-workspace'), LucideIcons.building2, 'Company workspace', () => open(const WorkspaceScreen())),
               _item(const Key('menu-profile'), LucideIcons.user, 'Profile', () => open(const ProfileScreen())),
               _item(const Key('menu-orders'), LucideIcons.package, 'My orders', () => open(const MyOrdersScreen())),
               _item(const Key('menu-quotes'), LucideIcons.fileText, 'My quotes', () => open(const MyQuotesScreen())),
