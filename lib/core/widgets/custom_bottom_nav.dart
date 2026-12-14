@@ -1,18 +1,20 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../theme/theme.dart';
 
 /// Floating pill navigation, the counterpart of the web's pill nav bar: a deep-violet
 /// capsule lifted off the page, white items, the active one in gold with a soft well.
+///
+/// The same four tabs for everyone: signing in adds nothing here. The account lives in the
+/// floating button at the top right ([AccountButton]).
 class CustomBottomNavBar extends StatelessWidget {
   final int currentIndex;
-  final bool isAuthenticated;
   final Function(int) onTap;
 
   const CustomBottomNavBar({
     Key? key,
     required this.currentIndex,
-    required this.isAuthenticated,
     required this.onTap,
   }) : super(key: key);
 
@@ -23,7 +25,6 @@ class CustomBottomNavBar extends StatelessWidget {
       const _NavItem(LucideIcons.store, 'Marketplace'),
       const _NavItem(LucideIcons.building2, 'Directory'),
       const _NavItem(LucideIcons.radio, 'Live'),
-      if (isAuthenticated) const _NavItem(LucideIcons.user, 'Profile'),
     ];
 
     return SafeArea(

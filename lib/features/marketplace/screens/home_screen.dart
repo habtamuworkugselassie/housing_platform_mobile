@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/theme/theme.dart';
@@ -11,10 +13,11 @@ import '../widgets/sponsor_carousel_widget.dart';
 import '../widgets/filter_bottom_sheet.dart';
 import '../../../core/providers/market_provider.dart';
 import '../../property/screens/property_detail_screen.dart';
-import '../../auth/screens/auth_screen.dart';
+import '../../exhibition/screens/exhibitors_screen.dart';
+import '../../exhibition/screens/reservation_entry_screen.dart';
+import '../../exhibition/screens/visitor_badge_screen.dart';
 import '../../exhibition/widgets/exhibition_info_section.dart';
 
-import '../../../core/providers/auth_provider.dart';
 import '../../../core/widgets/brand.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -58,39 +61,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
-  void _performSearch(String query) {
-    ref.read(propertyProvider.notifier).loadInitial(
-      searchTerm: query.isEmpty ? null : query,
-      category: selectedCategory,
-    );
-  }
+  PropertyNotifier get _properties => ref.read(propertyProvider.notifier);
+  PropertyFilters get _filters => ref.read(propertyProvider).filters;
 
-  void _showFilterBottomSheet() {
-    final currentState = ref.read(propertyProvider);
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-        child: FilterBottomSheet(
-          initialMinPrice: currentState.minPrice,
-          initialMaxPrice: currentState.maxPrice,
-          initialBedrooms: currentState.bedrooms,
-          initialBathrooms: currentState.bathrooms,
-          onApply: (minPrice, maxPrice, bedrooms, bathrooms) {
-            ref.read(propertyProvider.notifier).loadInitial(
-              searchTerm: _searchController.text.trim().isEmpty ? null : _searchController.text,
-              category: selectedCategory,
-              minPrice: minPrice,
-              maxPrice: maxPrice,
-              bedrooms: bedrooms,
-              bathrooms: bathrooms,
-            );
-          },
-        ),
-      ),
-    );
+  void _performSearch(String query) => _properties.applyFilters(_filters.withSearch(query.trim().isEmpty ? null : query.trim()));
+
+  Future<void> _showFilterBottomSheet() async {
+    final chosen = await showPropertyFilters(context, _filters);
+    if (chosen != null) _properties.applyFilters(chosen);
   }
 
   /// "See all": the Properties section of the Marketplace tab.
@@ -109,10 +87,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       backgroundColor: AppTheme.scaffoldBackgroundColor,
       body: SafeArea(
         child: RefreshIndicator(
-          onRefresh: () => ref.read(propertyProvider.notifier).loadInitial(
-            searchTerm: _searchController.text.trim().isEmpty ? null : _searchController.text,
-            category: selectedCategory,
-          ),
+          onRefresh: () => _properties.applyFilters(_filters),
           child: SingleChildScrollView(
             controller: _scrollController,
             physics: const AlwaysScrollableScrollPhysics(),
@@ -122,6 +97,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 _buildHeader(context),
                 const SizedBox(height: 4),
                 const ExhibitionInfoSection(),
+                const SizedBox(height: 12),
+                _buildExpoEntries(context),
                 const SizedBox(height: 20),
                 const SponsorCarouselWidget(height: 236, autoplaySeconds: 5),
                 const SizedBox(height: 20),
@@ -135,10 +112,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     setState(() {
                       selectedCategory = category;
                     });
-                    ref.read(propertyProvider.notifier).loadInitial(
-                      searchTerm: _searchController.text.trim().isEmpty ? null : _searchController.text,
-                      category: category,
-                    );
+                    _properties.applyFilters(_filters.withType(category));
                   },
                 ),
                 const SizedBox(height: 24),
@@ -236,7 +210,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildHeader(BuildContext context) {
-    final auth = ref.watch(authProvider);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
       child: Row(
@@ -257,40 +230,43 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               semanticLabel: 'Ethio Build Connect',
             ),
           ),
-          const Spacer(),
-          if (auth.isAuthenticated)
-            GestureDetector(
-              onTap: () => ref.read(rootTabIndexProvider.notifier).state = RootTab.profile,
-              child: Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppTheme.goldBright, width: 2),
-                ),
-                child: CircleAvatar(
-                  radius: 19,
-                  backgroundColor: AppTheme.brandPanel,
-                  child: Text(
-                    (auth.user?.firstName ?? 'U').isNotEmpty ? auth.user!.firstName[0].toUpperCase() : 'U',
-                    style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.white),
-                  ),
-                ),
-              ),
-            )
-          else
-            TextButton.icon(
-              onPressed: () {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const AuthScreen()));
-              },
-              style: TextButton.styleFrom(
-                foregroundColor: AppTheme.primaryColorDark,
-                backgroundColor: AppTheme.violet50,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                shape: const StadiumBorder(),
-                textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-              ),
-              icon: const Icon(LucideIcons.userCircle, size: 18),
-              label: const Text('Sign in'),
-            ),
+        ],
+      ),
+    );
+  }
+
+  /// The expo's two visitor doors: a free badge, and who is exhibiting.
+  Widget _buildExpoEntries(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        children: [
+          _entryCard(
+            context,
+            key: const Key('home-visitor-badge'),
+            icon: LucideIcons.qrCode,
+            title: 'Free visitor badge',
+            subtitle: 'Register once and show the QR code at the door',
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const VisitorBadgeScreen())),
+          ),
+          const SizedBox(height: 10),
+          _entryCard(
+            context,
+            key: const Key('home-exhibitors'),
+            icon: LucideIcons.users,
+            title: 'Exhibitors',
+            subtitle: 'Confirmed companies and their booths',
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ExhibitorsScreen())),
+          ),
+          const SizedBox(height: 10),
+          _entryCard(
+            context,
+            key: const Key('home-reserve'),
+            icon: LucideIcons.award,
+            title: 'Reserve a stand or package',
+            subtitle: 'For sponsors and exhibitors: reserve, check the status, pay',
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReservationEntryScreen())),
+          ),
         ],
       ),
     );
@@ -397,8 +373,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       onSubmitted: _performSearch,
                       textInputAction: TextInputAction.search,
                       style: const TextStyle(color: AppTheme.textPrimary),
-                      decoration: const InputDecoration(
-                        hintText: 'Search for properties...',
+                      decoration: InputDecoration(
+                        hintText: trn('Search for properties...'),
                         hintStyle: TextStyle(color: AppTheme.textSecondary),
                         border: InputBorder.none,
                       ),

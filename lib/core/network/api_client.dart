@@ -197,6 +197,12 @@ class ApiClient {
             requestOptions: e.requestOptions,
             error: NotFoundException(message),
           );
+        case 409:
+          // A conflict carries what it clashed with (e.g. the reservation already on file).
+          return DioException(
+            requestOptions: e.requestOptions,
+            error: ConflictException(message, details: data is Map && data['details'] is Map ? Map<String, dynamic>.from(data['details'] as Map) : null),
+          );
         case 500:
         default:
           return DioException(

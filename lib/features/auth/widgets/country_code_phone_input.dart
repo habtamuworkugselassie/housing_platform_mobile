@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import '../../../core/data/country_codes.dart';
 import '../../../core/theme/theme.dart';
 
@@ -95,7 +97,7 @@ class CountryCodePhoneInput extends StatelessWidget {
               onChanged: onChanged,
               style: const TextStyle(color: AppTheme.textPrimary),
               decoration: InputDecoration(
-                hintText: placeholder ?? 'Phone number',
+                hintText: trn(placeholder ?? 'Phone number'),
                 hintStyle: const TextStyle(color: AppTheme.textSecondary),
                 filled: false,
                 border: InputBorder.none,
@@ -160,7 +162,7 @@ class _CountryCodePickerState extends State<CountryCodePicker> {
                 onChanged: (_) => setState(() {}),
                 style: const TextStyle(color: AppTheme.textPrimary),
                 decoration: InputDecoration(
-                  hintText: 'Search country or code…',
+                  hintText: trn('Search country or code…'),
                   hintStyle: const TextStyle(color: AppTheme.textSecondary),
                   prefixIcon: const Icon(Icons.search, color: AppTheme.textSecondary),
                   filled: true,

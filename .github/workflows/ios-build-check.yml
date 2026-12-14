@@ -18,12 +18,14 @@ on:
       - "pubspec.yaml"
       - "pubspec.lock"
       - ".github/workflows/ios-build-check.yml"
+      - "tool/ios_google_client.py"
   pull_request:
     paths:
       - "ios/**"
       - "pubspec.yaml"
       - "pubspec.lock"
       - ".github/workflows/ios-build-check.yml"
+      - "tool/ios_google_client.py"
 
 concurrency:
   group: ios-build-check-${{ github.ref }}
@@ -76,8 +78,15 @@ jobs:
 
       # `flutter build ios` runs `pod install` itself, so a podspec or dependency problem fails
       # here with CocoaPods' own message rather than deep inside xcodebuild.
+      # Codemagic adds the Google sign-in URL scheme to Info.plist once GOOGLE_IOS_CLIENT_ID is set.
+      # Apply a sample id here so a broken edit fails this check, not the TestFlight build.
+      - name: Google sign-in settings (sample client id)
+        run: |
+          python3 tool/ios_google_client.py 000000000000-sampleclientidforthebuildcheck.apps.googleusercontent.com
+          plutil -lint ios/Runner/Info.plist
+
       - name: Build iOS (release, unsigned)
-        run: flutter build ios --release --no-codesign
+        run: flutter build ios --release --no-codesign --dart-define=GOOGLE_IOS_CLIENT_ID=000000000000-sampleclientidforthebuildcheck.apps.googleusercontent.com
 
       - name: Report app bundle
         if: success()

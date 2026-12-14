@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/models/organization_model.dart';
@@ -133,7 +135,7 @@ class _OrganizationListScreenState extends ConsumerState<OrganizationListScreen>
                           child: DropdownButtonFormField<String?>(
                             value: _selectedSubcategoryId,
                             decoration: InputDecoration(
-                              labelText: 'Material type',
+                              labelText: trn('Material type'),
                               filled: true,
                               fillColor: AppTheme.surfaceColor,
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),

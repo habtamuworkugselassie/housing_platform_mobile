@@ -10,13 +10,18 @@ import '../config/google_config.dart';
 class GoogleAuthGateway {
   GoogleSignIn? _client;
 
-  /// Android only for now: iOS has no OAuth client (`GIDClientID`) yet, and the plugin fails
-  /// without one. Add the iOS client to Info.plist, then drop the platform check.
-  bool get isAvailable =>
-      GoogleConfig.isConfigured && !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  /// Android always; iPhone once its own OAuth client is set ([GoogleConfig.iosClientId]),
+  /// because the plugin fails on iOS without one.
+  bool get isAvailable {
+    if (!GoogleConfig.isConfigured || kIsWeb) return false;
+    if (defaultTargetPlatform == TargetPlatform.android) return true;
+    return defaultTargetPlatform == TargetPlatform.iOS && GoogleConfig.iosClientId.isNotEmpty;
+  }
 
   GoogleSignIn _signIn() => _client ??= GoogleSignIn(
         scopes: const ['email', 'profile'],
+        // iOS signs in with its own client; the token is still addressed to the web client.
+        clientId: defaultTargetPlatform == TargetPlatform.iOS ? GoogleConfig.iosClientId : null,
         serverClientId: GoogleConfig.webClientId,
       );
 

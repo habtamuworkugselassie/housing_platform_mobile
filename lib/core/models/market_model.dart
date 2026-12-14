@@ -2,6 +2,7 @@
 library;
 
 import '../utils/financing_math.dart';
+import 'bid_model.dart';
 
 double? _num(dynamic v) => v is num ? v.toDouble() : (v is String ? double.tryParse(v) : null);
 int? _int(dynamic v) => v is num ? v.toInt() : (v is String ? int.tryParse(v) : null);
@@ -31,6 +32,12 @@ class MarketCategory {
   final int publishedCount;
   final List<MarketCategory> children;
 
+  /// The unit prices are compared in ("bag", "m²"); the seller form's default unit.
+  final String? baseUnit;
+
+  /// The specifications a listing in this category has, as the seller form asks for them.
+  final List<CategoryAttribute> attributes;
+
   const MarketCategory({
     required this.id,
     required this.slug,
@@ -39,6 +46,8 @@ class MarketCategory {
     this.tenderable = false,
     this.publishedCount = 0,
     this.children = const [],
+    this.baseUnit,
+    this.attributes = const [],
   });
 
   factory MarketCategory.fromJson(Map<String, dynamic> json) => MarketCategory(
@@ -49,7 +58,44 @@ class MarketCategory {
         tenderable: json['tenderable'] == true,
         publishedCount: _int(json['publishedCount']) ?? 0,
         children: (json['children'] as List? ?? const []).map((e) => MarketCategory.fromJson(_map(e))).toList(),
+        baseUnit: _str(json['baseUnit']),
+        attributes: (json['attributes'] as List? ?? const []).map((e) => CategoryAttribute.fromJson(_map(e))).toList(),
       );
+}
+
+/// One specification of a category: a number, a text, one of a few options, or yes / no.
+class CategoryAttribute {
+  final String key;
+  final String label;
+  final String type; // NUMBER | TEXT | ENUM | BOOLEAN
+  final String? unit;
+  final List<String> options;
+  final bool required;
+
+  const CategoryAttribute({
+    required this.key,
+    required this.label,
+    this.type = 'TEXT',
+    this.unit,
+    this.options = const [],
+    this.required = false,
+  });
+
+  factory CategoryAttribute.fromJson(Map<String, dynamic> json) => CategoryAttribute(
+        key: json['key']?.toString() ?? '',
+        label: _str(json['labelEn']) ?? json['key']?.toString() ?? '',
+        type: _str(json['type']) ?? 'TEXT',
+        unit: _str(json['unit']),
+        options: _strings(json['options']),
+        required: json['required'] == true,
+      );
+}
+
+/// A listing photo with the id the seller removes it by.
+class ListingImage {
+  final String id;
+  final String url;
+  const ListingImage({required this.id, required this.url});
 }
 
 /// The company behind a listing or a tender.
@@ -105,6 +151,7 @@ class MarketListing {
   final String id;
   final String slug;
   final String kind; // PRODUCT | SERVICE
+  final String? categoryId;
   final String categoryName;
   final String title;
   final String? description;
@@ -136,6 +183,14 @@ class MarketListing {
   final int? yearsExperience;
   final SellerSummary seller;
 
+  // What the seller's own console reads (`/seller/listings`); empty on public pages.
+  final String? status; // DRAFT | PENDING_REVIEW | PUBLISHED | PAUSED | ARCHIVED
+  final int viewCount;
+  final int enquiryCount;
+  final String? descriptionAm;
+  final String? portfolioUrl;
+  final List<ListingImage> images;
+
   const MarketListing({
     required this.id,
     required this.slug,
@@ -143,6 +198,7 @@ class MarketListing {
     required this.categoryName,
     required this.title,
     required this.seller,
+    this.categoryId,
     this.description,
     this.priceModel = 'ON_REQUEST',
     this.unitPrice,
@@ -170,6 +226,12 @@ class MarketListing {
     this.deliverables,
     this.professionalLicence,
     this.yearsExperience,
+    this.status,
+    this.viewCount = 0,
+    this.enquiryCount = 0,
+    this.descriptionAm,
+    this.portfolioUrl,
+    this.images = const [],
   });
 
   factory MarketListing.fromJson(Map<String, dynamic> json) {
@@ -183,6 +245,7 @@ class MarketListing {
       id: json['id']?.toString() ?? '',
       slug: json['slug']?.toString() ?? '',
       kind: json['kind']?.toString() ?? 'PRODUCT',
+      categoryId: _str(json['categoryId']),
       categoryName: _str(json['categoryNameEn']) ?? '',
       title: json['title']?.toString() ?? '',
       description: _str(json['descriptionEn']),
@@ -213,6 +276,15 @@ class MarketListing {
       professionalLicence: _str(json['professionalLicence']),
       yearsExperience: _int(json['yearsExperience']),
       seller: SellerSummary.fromJson(_map(json['seller'])),
+      status: _str(json['status']),
+      viewCount: _int(json['viewCount']) ?? 0,
+      enquiryCount: _int(json['enquiryCount']) ?? 0,
+      descriptionAm: _str(json['descriptionAm']),
+      portfolioUrl: _str(json['portfolioUrl']),
+      images: [
+        for (final i in images)
+          if ((i['imageUrl']?.toString() ?? '').isNotEmpty) ListingImage(id: i['id']?.toString() ?? '', url: i['imageUrl'].toString()),
+      ],
     );
   }
 
@@ -267,10 +339,18 @@ class MarketListing {
 class TenderQuestion {
   final String question;
   final String? answer;
-  const TenderQuestion({required this.question, this.answer});
 
-  factory TenderQuestion.fromJson(Map<String, dynamic> json) =>
-      TenderQuestion(question: json['question']?.toString() ?? '', answer: _str(json['answer']));
+  /// Asked by the reader's own company.
+  final bool mine;
+  final DateTime? askedAt;
+  const TenderQuestion({required this.question, this.answer, this.mine = false, this.askedAt});
+
+  factory TenderQuestion.fromJson(Map<String, dynamic> json) => TenderQuestion(
+        question: json['question']?.toString() ?? '',
+        answer: _str(json['answer']),
+        mine: json['mine'] == true,
+        askedAt: _date(json['askedAt']),
+      );
 }
 
 class Tender {
@@ -304,6 +384,12 @@ class Tender {
   final List<MarketDocument> documents;
   final List<TenderQuestion> questions;
 
+  /// Whether the reader may bid; null in lists, which do not say.
+  final BidEligibility? eligibility;
+
+  /// The bid of the reader's company, when it has one.
+  final Bid? myBid;
+
   const Tender({
     required this.id,
     required this.reference,
@@ -334,6 +420,8 @@ class Tender {
     this.bidCount = 0,
     this.documents = const [],
     this.questions = const [],
+    this.eligibility,
+    this.myBid,
   });
 
   factory Tender.fromJson(Map<String, dynamic> json) => Tender(
@@ -366,6 +454,8 @@ class Tender {
         bidCount: _int(json['bidCount']) ?? 0,
         documents: (json['documents'] as List? ?? const []).map((e) => MarketDocument.fromJson(_map(e))).toList(),
         questions: (json['questions'] as List? ?? const []).map((e) => TenderQuestion.fromJson(_map(e))).toList(),
+        eligibility: json['eligibility'] is Map ? BidEligibility.fromJson(_map(json['eligibility'])) : null,
+        myBid: json['myBid'] is Map ? Bid.fromJson(_map(json['myBid'])) : null,
       );
 
   String get statusLabel {

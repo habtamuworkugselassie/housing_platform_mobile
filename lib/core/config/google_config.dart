@@ -16,5 +16,11 @@ class GoogleConfig {
     defaultValue: '206754264893-5a744d6jfq3h6n6hhhs3ghtita301l0l.apps.googleusercontent.com',
   );
 
+  /// The iOS OAuth client (Google Cloud > Credentials > iOS, bundle id
+  /// com.ethiobuildconnect.housingplatformapp). Empty until it exists; while empty the Google
+  /// button is not shown on iPhone. Its reversed form must also be a URL scheme in
+  /// ios/Runner/Info.plist (CFBundleURLTypes), or Google cannot return to the app.
+  static const String iosClientId = String.fromEnvironment('GOOGLE_IOS_CLIENT_ID', defaultValue: '');
+
   static bool get isConfigured => webClientId.isNotEmpty;
 }

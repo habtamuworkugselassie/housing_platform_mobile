@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/models/auth_model.dart';
@@ -101,7 +103,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     Expanded(
                       child: TextFormField(
                         controller: _firstNameController,
-                        decoration: const InputDecoration(labelText: 'First Name'),
+                        decoration: InputDecoration(labelText: trn('First Name')),
                         validator: (val) => val == null || val.isEmpty ? 'Required' : null,
                       ),
                     ),
@@ -109,7 +111,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     Expanded(
                       child: TextFormField(
                         controller: _lastNameController,
-                        decoration: const InputDecoration(labelText: 'Last Name'),
+                        decoration: InputDecoration(labelText: trn('Last Name')),
                         validator: (val) => val == null || val.isEmpty ? 'Required' : null,
                       ),
                     ),
@@ -119,8 +121,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 
                 TextFormField(
                   controller: _emailController,
-                  decoration: const InputDecoration(
-                    labelText: 'Email Address',
+                  decoration: InputDecoration(
+                    labelText: trn('Email Address'),
                     prefixIcon: Icon(LucideIcons.mail, color: AppTheme.textSecondary),
                   ),
                   keyboardType: TextInputType.emailAddress,
@@ -135,8 +137,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 
                 TextFormField(
                   controller: _phoneController,
-                  decoration: const InputDecoration(
-                    labelText: 'Phone Number (Optional)',
+                  decoration: InputDecoration(
+                    labelText: trn('Phone Number (Optional)'),
                     prefixIcon: Icon(LucideIcons.phone, color: AppTheme.textSecondary),
                   ),
                   keyboardType: TextInputType.phone,
@@ -146,8 +148,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
                 DropdownButtonFormField<String>(
                   initialValue: _selectedRole,
-                  decoration: const InputDecoration(
-                    labelText: 'Account Type',
+                  decoration: InputDecoration(
+                    labelText: trn('Account Type'),
                     prefixIcon: Icon(LucideIcons.user, color: AppTheme.textSecondary),
                   ),
                   items: const [
@@ -166,7 +168,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   controller: _passwordController,
                   obscureText: _obscurePassword,
                   decoration: InputDecoration(
-                    labelText: 'Password',
+                    labelText: trn('Password'),
                     prefixIcon: const Icon(LucideIcons.lock, color: AppTheme.textSecondary),
                     suffixIcon: IconButton(
                       icon: Icon(

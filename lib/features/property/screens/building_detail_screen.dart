@@ -1,0 +1,231 @@
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../../../core/models/building_model.dart';
+import '../../../core/models/property_model.dart';
+import '../../../core/providers/property_provider.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/widgets/browse_widgets.dart';
+import '../../../core/widgets/custom_back_button.dart';
+import '../../../core/widgets/record_sections.dart';
+import '../../marketplace/screens/listing_detail_screen.dart' show FactRows;
+import '../../marketplace/screens/organization_detail_screen.dart';
+import '../../marketplace/widgets/property_card.dart';
+import 'property_detail_screen.dart';
+
+/// A building: its facts, the banks' financing offers, where it is, and its units. A unit opens
+/// as a property; the enquiry and the purchase order are made there.
+class BuildingDetailScreen extends ConsumerStatefulWidget {
+  final String buildingId;
+  final BuildingModel? initial;
+  const BuildingDetailScreen({super.key, required this.buildingId, this.initial});
+
+  @override
+  ConsumerState<BuildingDetailScreen> createState() => _BuildingDetailScreenState();
+}
+
+class _BuildingDetailScreenState extends ConsumerState<BuildingDetailScreen> {
+  late BuildingModel? _building = widget.initial;
+  List<PropertyModel> _units = const [];
+  List<FinancingOffer> _offers = const [];
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() => _error = null);
+    final service = ref.read(propertyServiceProvider);
+    try {
+      final building = await service.getBuilding(widget.buildingId);
+      if (mounted) setState(() => _building = building);
+    } catch (_) {
+      if (mounted && _building == null) setState(() => _error = 'Could not load this building.');
+      if (_building == null) return;
+    }
+    try {
+      final units = await service.getBuildingUnits(widget.buildingId);
+      if (mounted) setState(() => _units = units);
+    } catch (_) {}
+    try {
+      final offers = await service.getBuildingFinancingOffers(widget.buildingId);
+      if (mounted) setState(() => _offers = offers);
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final b = _building;
+    return Scaffold(
+      backgroundColor: AppTheme.scaffoldBackgroundColor,
+      appBar: AppBar(
+        leading: const CustomBackButton(),
+        backgroundColor: AppTheme.scaffoldBackgroundColor,
+        elevation: 0,
+      ),
+      body: b == null
+          ? (_error != null ? LoadErrorView(message: _error, onRetry: _load) : const Center(child: CircularProgressIndicator()))
+          : _body(context, b),
+    );
+  }
+
+  Widget _body(BuildContext context, BuildingModel b) {
+    final facts = <String, String>{
+      if (categoryLabel(b.category) != null) 'Offer': categoryLabel(b.category)!,
+      if (b.buildingType != null) 'Type': enumLabel(b.buildingType),
+      if (b.totalFloors != null) 'Floors': '${b.totalFloors}',
+      if (b.yearBuilt != null) 'Year built': '${b.yearBuilt}',
+      if (b.constructionPercentage != null) 'Construction progress': '${b.constructionPercentage}%',
+      'Furnished': b.fullyFurnished ? 'Yes' : 'No',
+      if (b.amenities != null) 'Amenities': b.amenities!,
+      if (b.facilities != null) 'Facilities': b.facilities!,
+    };
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      children: [
+        Wrap(spacing: 6, children: [
+          const TagChip('Building'),
+          if (b.status != null) TagChip(enumLabel(b.status), background: const Color(0xFFF3F4F6), foreground: AppTheme.textSecondary),
+        ]),
+        const SizedBox(height: 10),
+        Text(b.name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppTheme.textPrimary, height: 1.2)),
+        if (b.location.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Row(children: [
+            const Icon(LucideIcons.mapPin, size: 16, color: AppTheme.textSecondary),
+            const SizedBox(width: 6),
+            Expanded(child: Text(b.location, style: const TextStyle(color: AppTheme.textSecondary))),
+          ]),
+        ],
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            _stat('${b.totalUnits ?? _units.length}', 'Units'),
+            const SizedBox(width: 8),
+            _stat('${b.availableUnits ?? 0}', 'Available'),
+            const SizedBox(width: 8),
+            _stat('${b.occupiedUnits ?? 0}', 'Occupied'),
+          ],
+        ),
+        if (b.description != null) ...[
+          const SectionTitle('About'),
+          Text(b.description!, style: const TextStyle(color: AppTheme.textPrimary, height: 1.5)),
+        ],
+        const SectionTitle('Details'),
+        FactRows(facts),
+        if (b.realEstateCompanyName != null) ...[
+          const SectionTitle('Developer'),
+          Material(
+            color: AppTheme.surfaceColor,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+              side: const BorderSide(color: AppTheme.borderColor),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              onTap: b.realEstateCompanyId == null
+                  ? null
+                  : () => Navigator.push(
+                      context, MaterialPageRoute(builder: (_) => OrganizationDetailScreen(organizationId: b.realEstateCompanyId!))),
+              leading: CompanyLogo(name: b.realEstateCompanyName!, size: 44),
+              title: Row(children: [
+                Flexible(
+                    child: Text(b.realEstateCompanyName!,
+                        style: const TextStyle(fontWeight: FontWeight.w700), overflow: TextOverflow.ellipsis)),
+                if (b.realEstateCompanyVerified) ...[
+                  const SizedBox(width: 4),
+                  const Icon(LucideIcons.badgeCheck, size: 16, color: AppTheme.verifiedBadgeBlue),
+                ],
+              ]),
+              trailing: const Icon(LucideIcons.chevronRight, size: 18, color: AppTheme.textSecondary),
+            ),
+          ),
+        ],
+        if (_offers.isNotEmpty) ...[
+          const SectionTitle('Financing offers'),
+          FinancingOffersList(_offers),
+        ],
+        if (b.latitude != null && b.longitude != null) ...[
+          const SectionTitle('Location'),
+          LocationMap(latitude: b.latitude!, longitude: b.longitude!),
+        ],
+        SectionTitle('Units (${_units.length})'),
+        if (_units.isEmpty)
+          const Text('No units are listed for this building yet.', style: TextStyle(color: AppTheme.textSecondary))
+        else
+          for (final unit in _units)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: PropertyCard(
+                property: unit,
+                isHorizontal: false,
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PropertyDetailScreen(property: unit))),
+              ),
+            ),
+      ],
+    );
+  }
+
+  Widget _stat(String value, String label) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: AppTheme.surfaceColor,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppTheme.borderColor),
+        ),
+        child: Column(
+          children: [
+            Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.primaryColorDark)),
+            const SizedBox(height: 2),
+            Text(label, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A building in a company's list.
+class BuildingCard extends StatelessWidget {
+  final BuildingModel building;
+  final VoidCallback onTap;
+  const BuildingCard({super.key, required this.building, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppTheme.surfaceColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+        side: const BorderSide(color: AppTheme.borderColor),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        onTap: onTap,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        leading: Container(
+          width: 44,
+          height: 44,
+          decoration: const BoxDecoration(color: AppTheme.violet50, shape: BoxShape.circle),
+          child: const Icon(LucideIcons.building2, color: AppTheme.primaryColorDark, size: 20),
+        ),
+        title: Text(building.name, style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+        subtitle: Text(
+          [
+            if (building.totalUnits != null) '${building.totalUnits} units',
+            if (building.availableUnits != null) '${building.availableUnits} available',
+            if (building.city != null) building.city!,
+          ].join(' · '),
+        ),
+        trailing: const Icon(LucideIcons.chevronRight, size: 18, color: AppTheme.textSecondary),
+      ),
+    );
+  }
+}

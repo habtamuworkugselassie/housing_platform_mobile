@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 
 /// Renders the Markdown subset the agreement templates use (headings, paragraphs, bold, italics,
 /// bullet and numbered lists, rules) as plain Flutter widgets. No package, no HTML, no links: the

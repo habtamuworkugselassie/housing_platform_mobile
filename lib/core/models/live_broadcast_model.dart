@@ -8,6 +8,9 @@ class LiveBroadcast {
   final String status; // REQUESTED | APPROVED | REJECTED | LIVE | ENDED
   final String? hlsUrl;
 
+  /// The recording of an ended broadcast, when one was kept.
+  final String? recordingUrl;
+
   const LiveBroadcast({
     required this.id,
     required this.title,
@@ -16,6 +19,7 @@ class LiveBroadcast {
     this.companyName,
     required this.status,
     this.hlsUrl,
+    this.recordingUrl,
   });
 
   factory LiveBroadcast.fromJson(Map<String, dynamic> json) {
@@ -27,6 +31,7 @@ class LiveBroadcast {
       companyName: json['companyName'] as String?,
       status: json['status'] as String? ?? 'REQUESTED',
       hlsUrl: json['hlsUrl'] as String?,
+      recordingUrl: json['recordingUrl'] as String?,
     );
   }
 

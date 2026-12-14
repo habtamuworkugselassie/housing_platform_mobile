@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -181,8 +183,8 @@ class _PurchaseOrderDetailScreenState extends ConsumerState<PurchaseOrderDetailS
           controller: controller,
           keyboardType: TextInputType.number,
           decoration: InputDecoration(
-            labelText: 'New financed amount (${_order!.currency})',
-            helperText: 'Between ${FinancingMath.formatMoney(f.minFinanceableAmount)} and ${FinancingMath.formatMoney(f.financedAmount - 1)}',
+            labelText: trn('New financed amount (${_order!.currency})'),
+            helperText: trn('Between ${FinancingMath.formatMoney(f.minFinanceableAmount)} and ${FinancingMath.formatMoney(f.financedAmount - 1)}'),
           ),
         ),
         actions: [

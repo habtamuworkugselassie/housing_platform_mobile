@@ -40,6 +40,8 @@ final googleAuthGatewayProvider = Provider<GoogleAuthGateway>((ref) => GoogleAut
 
 final secureStorageProvider = Provider<FlutterSecureStorage>((ref) => const FlutterSecureStorage());
 
+final visitorBadgeStoreProvider = Provider<VisitorBadgeStore>((ref) => VisitorBadgeStore(ref.read(secureStorageProvider)));
+
 final authServiceProvider = Provider<AuthService>((ref) {
   return AuthService(ref.read(apiClientProvider), ref.read(secureStorageProvider));
 });

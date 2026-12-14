@@ -1,14 +1,26 @@
-import 'package:flutter/material.dart';
+import '../../../core/widgets/action_buttons.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../core/models/building_model.dart';
+import '../../../core/models/market_model.dart';
 import '../../../core/models/organization_model.dart';
 import '../../../core/models/property_model.dart';
 import '../../../core/network/media_helper.dart';
 import '../../../core/providers/auth_provider.dart';
+import '../../../core/providers/market_provider.dart';
 import '../../../core/providers/property_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/custom_back_button.dart';
+import '../../../core/widgets/enquiry_sheet.dart';
+import '../../../core/widgets/record_sections.dart';
+import '../widgets/market_listing_card.dart';
+import '../widgets/tender_card.dart';
+import '../../property/screens/building_detail_screen.dart';
+import 'listing_detail_screen.dart';
+import 'tender_detail_screen.dart';
 import '../widgets/property_card.dart';
 import '../../property/screens/property_detail_screen.dart';
 
@@ -24,6 +36,9 @@ class OrganizationDetailScreen extends ConsumerStatefulWidget {
 class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScreen> {
   OrganizationModel? _organization;
   List<PropertyModel> _properties = [];
+  List<BuildingModel> _buildings = [];
+  List<MarketListing> _listings = [];
+  List<Tender> _tenders = [];
   bool _loading = true;
   String? _error;
   int _mediaIndex = 0;
@@ -43,17 +58,28 @@ class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScr
       final orgService = ref.read(organizationServiceProvider);
       final propService = ref.read(propertyServiceProvider);
       final org = await orgService.getOrganizationById(widget.organizationId);
-      List<PropertyModel> props = [];
-      try {
-        props = await propService.getPropertiesByOrganization(widget.organizationId);
-      } catch (_) {}
       if (mounted) {
         setState(() {
           _organization = org;
-          _properties = props;
           _loading = false;
         });
       }
+      // What the company offers: each part that fails is simply left out.
+      final id = widget.organizationId;
+      final market = ref.read(marketServiceProvider);
+      Future<void> part<T>(Future<T> Function() fetch, void Function(T) store) async {
+        try {
+          final value = await fetch();
+          if (mounted) setState(() => store(value));
+        } catch (_) {}
+      }
+
+      await Future.wait([
+        part(() => propService.getPropertiesByOrganization(id), (v) => _properties = v),
+        part(() => propService.getBuildingsByOrganization(id), (v) => _buildings = v),
+        part(() => market.listingsOf(id), (v) => _listings = v),
+        part(() => market.tenders(organizationId: id, status: 'OPEN', size: 12), (v) => _tenders = v.content),
+      ]);
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -126,6 +152,14 @@ class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScr
         backgroundColor: AppTheme.scaffoldBackgroundColor,
         elevation: 0,
       ),
+      bottomNavigationBar: BottomActionBar(children: [
+        PrimaryAction(
+          key: const Key('org-enquire'),
+          label: 'Send an enquiry',
+          icon: LucideIcons.messageCircle,
+          onPressed: () => showEnquirySheet(context, subject: org.name, organizationId: org.id),
+        ),
+      ]),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -145,7 +179,25 @@ class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScr
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    if (currentMediaUrl != null && currentMediaUrl.isNotEmpty)
+                    if (currentMediaUrl != null && currentMedia!.isVideo)
+                      Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          key: const Key('org-video'),
+                          onTap: () => launchUrl(Uri.parse(currentMediaUrl), mode: LaunchMode.externalApplication),
+                          child: const Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(LucideIcons.circlePlay, color: Colors.white, size: 56),
+                                SizedBox(height: 8),
+                                Text('Play video', style: TextStyle(color: Colors.white)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      )
+                    else if (currentMediaUrl != null && currentMediaUrl.isNotEmpty)
                       Image.network(
                         currentMediaUrl,
                         fit: BoxFit.cover,
@@ -265,7 +317,9 @@ class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScr
                                 ),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(4),
-                                  child: mediaList[i].url != null
+                                  child: mediaList[i].isVideo
+                                      ? const ColoredBox(color: Colors.black54, child: Icon(LucideIcons.play, color: Colors.white, size: 12))
+                                      : mediaList[i].url != null
                                       ? Image.network(mediaUrl(mediaList[i].url)!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink())
                                       : const SizedBox.shrink(),
                                 ),
@@ -297,6 +351,15 @@ class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScr
                 ],
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: FactRows({
+                'Type': organizationTypeLabel(org.type),
+                if (org.registrationNumber != null && org.registrationNumber!.trim().isNotEmpty)
+                  'Registration number': org.registrationNumber!,
+                if (org.displayLocation.trim().isNotEmpty) 'Address': org.displayLocation,
+              }),
+            ),
             const SizedBox(height: 24),
             // Contact
             Padding(
@@ -317,7 +380,12 @@ class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScr
                       onTap: () => launchUrl(Uri.parse('mailto:${org.email}')),
                     ),
                   if (org.phoneNumbers != null && org.phoneNumbers!.isNotEmpty)
-                    ...org.phoneNumbers!.map((p) => _ContactRow(icon: LucideIcons.phone, label: 'Phone', value: p.display)),
+                    ...org.phoneNumbers!.map((p) => _ContactRow(
+                          icon: LucideIcons.phone,
+                          label: 'Phone',
+                          value: p.display,
+                          onTap: () => callNumber(p.display),
+                        )),
                   if (org.website != null && org.website!.trim().isNotEmpty)
                     _ContactRow(
                       icon: LucideIcons.globe,
@@ -358,37 +426,78 @@ class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScr
               ),
             ),
             const SizedBox(height: 24),
-            // Properties
-            if (_properties.isNotEmpty) ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  'Properties (${_properties.length})',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
-                ),
-              ),
-              const SizedBox(height: 12),
-              ListView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: _properties.length,
-                itemBuilder: (context, index) {
-                  final prop = _properties[index];
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: PropertyCard(
-                      property: prop,
-                      isHorizontal: false,
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => PropertyDetailScreen(property: prop)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_buildings.isNotEmpty) ...[
+                    SectionTitle('Buildings (${_buildings.length})'),
+                    for (final building in _buildings)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: BuildingCard(
+                          building: building,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => BuildingDetailScreen(buildingId: building.id, initial: building)),
+                          ),
+                        ),
                       ),
-                    ),
-                  );
-                },
+                  ],
+                  if (_properties.isNotEmpty) ...[
+                    SectionTitle('Properties (${_properties.length})'),
+                    for (final prop in _properties)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: PropertyCard(
+                          property: prop,
+                          isHorizontal: false,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => PropertyDetailScreen(property: prop)),
+                          ),
+                        ),
+                      ),
+                  ],
+                  for (final (kind, title) in const [('PRODUCT', 'Products'), ('SERVICE', 'Services')])
+                    if (_listings.any((l) => l.kind == kind)) ...[
+                      SectionTitle('$title (${_listings.where((l) => l.kind == kind).length})'),
+                      for (final listing in _listings.where((l) => l.kind == kind))
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: MarketListingCard(
+                            listing: listing,
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (_) => ListingDetailScreen(slug: listing.slug, initial: listing)),
+                            ),
+                          ),
+                        ),
+                    ],
+                  if (_tenders.isNotEmpty) ...[
+                    SectionTitle('Open tenders (${_tenders.length})'),
+                    for (final tender in _tenders)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: TenderCard(
+                          tender: tender,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => TenderDetailScreen(reference: tender.reference, initial: tender)),
+                          ),
+                        ),
+                      ),
+                  ],
+                  const SectionTitle('Reviews'),
+                  ReviewsSection(
+                    signedOutNote: 'Sign in to read and write reviews of this company.',
+                    load: () => ref.read(organizationServiceProvider).getReviews(org.id),
+                    submit: (rating, comment) => ref.read(organizationServiceProvider).submitReview(org.id, rating, comment),
+                  ),
+                ],
               ),
-            ],
+            ),
             const SizedBox(height: 32),
           ],
         ),

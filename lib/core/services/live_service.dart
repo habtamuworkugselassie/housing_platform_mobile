@@ -59,4 +59,15 @@ class LiveService {
         .map((e) => LiveBroadcast.fromJson(Map<String, dynamic>.from(e)))
         .toList();
   }
+
+  /// GET /api/v1/exhibition/live/replays — ended broadcasts that kept a recording.
+  Future<List<LiveBroadcast>> listReplays() async {
+    final data = (await _apiClient.get('/exhibition/live/replays')).data;
+    if (data is! List) return [];
+    return data
+        .whereType<Map>()
+        .map((e) => LiveBroadcast.fromJson(Map<String, dynamic>.from(e)))
+        .where((b) => b.recordingUrl != null && b.recordingUrl!.isNotEmpty)
+        .toList();
+  }
 }

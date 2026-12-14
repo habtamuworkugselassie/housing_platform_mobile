@@ -34,15 +34,14 @@ void main() {
     expect(find.text('Register'), findsNothing);
   });
 
-  testWidgets('bottom nav shows four public tabs and Profile when signed in', (tester) async {
+  testWidgets('bottom nav is the same four tabs for everyone', (tester) async {
     int? tapped;
-    await tester.pumpWidget(wrap(CustomBottomNavBar(currentIndex: 0, isAuthenticated: false, onTap: (i) => tapped = i)));
+    await tester.pumpWidget(wrap(CustomBottomNavBar(currentIndex: 0, onTap: (i) => tapped = i)));
     for (final label in ['Home', 'Marketplace', 'Directory', 'Live']) {
       expect(find.text(label), findsOneWidget);
     }
-    expect(find.text('Profile'), findsNothing);
-    // The tabs the separation replaced are gone.
-    for (final label in ['Explore', 'Enquiry', 'Saved']) {
+    // Signing in adds no tab: the account is the floating button at the top right.
+    for (final label in ['Profile', 'Explore', 'Enquiry', 'Saved']) {
       expect(find.text(label), findsNothing);
     }
     await tester.tap(find.text('Marketplace'));
@@ -51,10 +50,6 @@ void main() {
     expect(tapped, RootTab.directory);
     await tester.tap(find.text('Live'));
     expect(tapped, RootTab.live);
-
-    await tester.pumpWidget(wrap(CustomBottomNavBar(currentIndex: 4, isAuthenticated: true, onTap: (i) => tapped = i)));
-    await tester.tap(find.text('Profile'));
-    expect(tapped, RootTab.profile);
   });
 
   testWidgets('theme buttons are pills', (tester) async {

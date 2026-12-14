@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/data/country_codes.dart';
@@ -202,7 +204,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   InputDecoration _inputDecoration(String label) {
     return InputDecoration(
-      labelText: label,
+      labelText: trn(label),
       labelStyle: const TextStyle(color: AppTheme.textSecondary),
       filled: true,
       fillColor: AppTheme.surfaceColor,

@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/models/purchase_model.dart';
@@ -28,9 +30,9 @@ Widget fieldLabel(String text) => Padding(
     );
 
 InputDecoration fieldDecoration(String hint, {String? error, String? helper}) => InputDecoration(
-      hintText: hint,
-      errorText: error,
-      helperText: helper,
+      hintText: trn(hint),
+      errorText: trn(error),
+      helperText: trn(helper),
       helperMaxLines: 2,
       filled: true,
       fillColor: AppTheme.surfaceColor,

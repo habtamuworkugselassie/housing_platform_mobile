@@ -1,5 +1,6 @@
 import '../network/api_client.dart';
 import '../models/organization_model.dart';
+import '../models/review_model.dart';
 
 class OrganizationService {
   final ApiClient _apiClient;
@@ -47,5 +48,18 @@ class OrganizationService {
     return OrganizationModel.fromJson(
       response.data is Map<String, dynamic> ? response.data as Map<String, dynamic> : Map<String, dynamic>.from(response.data as Map),
     );
+  }
+
+  /// Reviews of a company. The API answers this only for a signed-in person.
+  Future<List<ReviewModel>> getReviews(String organizationId) async {
+    final list = (await _apiClient.get('/organizations/$organizationId/reviews')).data;
+    if (list is! List) return [];
+    return list
+        .map((e) => ReviewModel.fromJson(e is Map<String, dynamic> ? e : Map<String, dynamic>.from(e as Map)))
+        .toList();
+  }
+
+  Future<void> submitReview(String organizationId, int rating, String comment) async {
+    await _apiClient.post('/organizations/$organizationId/reviews', data: {'rating': rating, 'comment': comment});
   }
 }

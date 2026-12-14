@@ -21,9 +21,9 @@ class PropertyMediaModel {
     return PropertyMediaModel(
       id: json['id']?.toString() ?? '',
       type: json['type'] as String? ?? 'IMAGE',
-      url: json['url'] as String?,
+      url: (json['url'] ?? json['imageUrl']) as String?,
       caption: json['caption'] as String?,
-      index: (json['index'] as num?)?.toInt() ?? 0,
+      index: ((json['index'] ?? json['displayOrder']) as num?)?.toInt() ?? 0,
       isPrimary: json['isPrimary'] as bool? ?? false,
     );
   }
@@ -73,6 +73,13 @@ class PropertyModel {
   /// Verification level from backend: NONE, HALF, FULL. HALF = e.g. docs submitted but numbers missing.
   final String? realEstateCompanyVerificationLevel;
   final List<PropertyMediaModel> images;
+  final String? constructionStatus;
+  final int? constructionPercentage;
+  final bool fullyFurnished;
+  final int? floorNumber;
+  final int? totalFloors;
+  final String? buildingId;
+  final String? buildingName;
   
   // Custom composite properties
   final AgentModel agent;
@@ -105,6 +112,13 @@ class PropertyModel {
     this.realEstateCompanyVerified = false,
     this.realEstateCompanyVerificationLevel,
     required this.images,
+    this.constructionStatus,
+    this.constructionPercentage,
+    this.fullyFurnished = false,
+    this.floorNumber,
+    this.totalFloors,
+    this.buildingId,
+    this.buildingName,
     required this.agent,
     this.isFeatured = false,
   });
@@ -116,7 +130,8 @@ class PropertyModel {
         [];
 
     final companyName = json['realEstateCompanyName'] as String? ?? 'Independent Agent';
-    final companyPhone = json['realEstateCompanyPhone'] as String? ?? '+251 900 000000';
+    // No invented number: a property without a company phone simply has no call button.
+    final companyPhone = (json['realEstateCompanyPhone'] as String?)?.trim() ?? '';
     // Mocks missing backend direct agent exposure using company info
     final agent = AgentModel(
         name: companyName, // Mocking agent as company until agent projection expands
@@ -154,6 +169,13 @@ class PropertyModel {
       realEstateCompanyVerified: json['realEstateCompanyVerified'] as bool? ?? false,
       realEstateCompanyVerificationLevel: json['realEstateCompanyVerificationLevel'] as String?,
       images: imagesList,
+      constructionStatus: json['constructionStatus'] as String?,
+      constructionPercentage: (json['constructionPercentage'] as num?)?.toInt(),
+      fullyFurnished: json['isFullyFurnished'] == true,
+      floorNumber: (json['floorNumber'] as num?)?.toInt(),
+      totalFloors: (json['totalFloors'] as num?)?.toInt(),
+      buildingId: json['buildingId']?.toString(),
+      buildingName: json['buildingName'] as String?,
       agent: agent,
       isFeatured: json['isSponsored'] as bool? ?? false, // using isSponsored for featured highlight
     );
@@ -188,8 +210,19 @@ class PropertyModel {
     return null;
   }
   
+  bool get hasPhone => agent.phone.trim().isNotEmpty;
+
+  /// Every picture, the primary one first. Empty when the property has none.
+  List<String> get imageUrls {
+    final sorted = [...images]..sort((a, b) {
+        final ap = a.isPrimary ? 0 : 1, bp = b.isPrimary ? 0 : 1;
+        return ap != bp ? ap.compareTo(bp) : a.index.compareTo(b.index);
+      });
+    return [for (final i in sorted) '${ApiConfig.baseOrigin}/api/v1/properties/$id/images/${i.id}/file'];
+  }
+
   // Display location
-  String get location => '$city, $state $country'.trim().replaceAll(',  ', ', ');
+  String get location => [city, state, country].where((e) => e.trim().isNotEmpty).join(', ');
 
   // Get primary image (uses same backend origin as API so release builds hit Droplet).
   String get imageUrl {

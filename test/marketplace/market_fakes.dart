@@ -1,8 +1,10 @@
+import 'package:housing_platform_mobile/core/models/compare_model.dart';
 import 'package:housing_platform_mobile/core/models/market_model.dart';
 import 'package:housing_platform_mobile/core/models/organization_model.dart';
 import 'package:housing_platform_mobile/core/models/page_model.dart';
 import 'package:housing_platform_mobile/core/models/sponsored_organization_model.dart';
 import 'package:housing_platform_mobile/core/network/api_client.dart';
+import 'package:housing_platform_mobile/core/services/compare_service.dart';
 import 'package:housing_platform_mobile/core/services/market_service.dart';
 import 'package:housing_platform_mobile/core/services/organization_service.dart';
 import 'package:housing_platform_mobile/core/services/sponsorship_service.dart';
@@ -82,6 +84,9 @@ class FakeMarketService extends MarketService {
   Future<MarketListing> listing(String slug) async => [...products, ...services].firstWhere((l) => l.slug == slug);
 
   @override
+  Future<List<MarketListing>> listingsOf(String organizationId) async => [...products, ...services];
+
+  @override
   Future<PagedResponse<Tender>> tenders({String? query, String? status, String? organizationId, int page = 0, int size = 18}) async {
     tenderCalls.add({'q': query, 'status': status, 'page': page});
     if (fail) throw Exception('offline');
@@ -135,4 +140,37 @@ class FakeSponsorshipService extends SponsorshipService {
 
   @override
   Future<List<SponsoredOrganizationModel>> getExclusiveOrganizations() async => const [];
+}
+
+/// Compares from memory and records what was asked.
+class FakeCompareService extends CompareService {
+  FakeCompareService() : super(ApiClient());
+
+  CompareResult? result;
+  Object? failure;
+  List<PricePoint> prices = const [];
+  final List<List<String>> compared = [];
+  final List<String> priceCalls = [];
+
+  @override
+  Future<CompareResult> compare(List<String> ids) async {
+    compared.add([...ids]);
+    if (failure != null) throw failure!;
+    final r = result!;
+    return CompareResult(
+      categoryName: r.categoryName,
+      kind: r.kind,
+      attributes: r.attributes,
+      listings: r.listings.where((l) => ids.contains(l.id)).toList(),
+      normalisedPrice: r.normalisedPrice,
+      best: r.best,
+    );
+  }
+
+  @override
+  Future<List<PricePoint>> priceHistory(String listingId) async {
+    priceCalls.add(listingId);
+    if (failure != null) throw failure!;
+    return prices;
+  }
 }

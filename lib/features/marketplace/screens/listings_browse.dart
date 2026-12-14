@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -6,10 +7,12 @@ import '../../../core/models/market_model.dart';
 import '../../../core/providers/market_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/browse_widgets.dart';
+import '../widgets/compare_tray.dart';
 import '../widgets/market_listing_card.dart';
 import 'listing_detail_screen.dart';
 
 /// Products or services on offer: search, category, sort and "verified only", paged as you scroll.
+/// A listing can be ticked for comparison; the tray at the bottom opens the comparison.
 class ListingsBrowse extends ConsumerStatefulWidget {
   /// PRODUCT or SERVICE.
   final String kind;
@@ -129,6 +132,15 @@ class _ListingsBrowseState extends ConsumerState<ListingsBrowse> {
   @override
   Widget build(BuildContext context) {
     final categories = _categories(ref.watch(marketCategoriesProvider).valueOrNull ?? const []);
+    return Column(
+      children: [
+        Expanded(child: _list(categories)),
+        const CompareTray(),
+      ],
+    );
+  }
+
+  Widget _list(List<MarketCategory> categories) {
     return RefreshIndicator(
       onRefresh: _load,
       child: NotificationListener<ScrollNotification>(
@@ -142,7 +154,7 @@ class _ListingsBrowseState extends ConsumerState<ListingsBrowse> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                child: BrowseSearchField(controller: _search, hint: 'Search $_noun...', onSubmitted: (_) => _load()),
+                child: BrowseSearchField(controller: _search, hint: _isProduct ? 'Search products...' : 'Search services...', onSubmitted: (_) => _load()),
               ),
             ),
             if (categories.isNotEmpty)
@@ -215,6 +227,7 @@ class _ListingsBrowseState extends ConsumerState<ListingsBrowse> {
                     final listing = _items[i];
                     return MarketListingCard(
                       listing: listing,
+                      compare: true,
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(builder: (_) => ListingDetailScreen(slug: listing.slug, initial: listing)),

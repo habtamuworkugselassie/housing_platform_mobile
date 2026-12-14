@@ -1,5 +1,11 @@
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import '../../../core/widgets/action_buttons.dart';
+import '../../../core/widgets/custom_back_button.dart';
+import '../../orders/screens/my_orders_screen.dart';
+import '../../orders/screens/my_quotes_screen.dart';
 import '../../purchase/screens/my_purchase_orders_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:image_picker/image_picker.dart';
@@ -15,7 +21,7 @@ import '../screens/edit_profile_screen.dart';
 import 'password_screen.dart';
 import 'payment_preferences_screen.dart';
 
-/// Profile screen: view profile, edit, logout. Accessible from bottom nav when logged in.
+/// Profile screen: view profile, edit, logout. Opened from the account button's menu.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({Key? key}) : super(key: key);
 
@@ -47,6 +53,11 @@ class ProfileScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
+      appBar: AppBar(
+        leading: const CustomBackButton(),
+        backgroundColor: AppTheme.scaffoldBackgroundColor,
+        elevation: 0,
+      ),
       body: SafeArea(
         child: profileAsync.when(
           data: (profile) {
@@ -106,68 +117,67 @@ class _ProfileContent extends ConsumerWidget {
           const SizedBox(height: 24),
           _AccountCard(profile: profile),
           const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
+          _ProfileGroup(title: 'My activity', rows: [
+            _ProfileRow(
+              key: const Key('profile-orders'),
+              icon: LucideIcons.package,
+              label: 'My orders',
+              hint: 'Products you ordered',
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyOrdersScreen())),
+            ),
+            _ProfileRow(
+              key: const Key('profile-quotes'),
+              icon: LucideIcons.fileText,
+              label: 'My quotes',
+              hint: 'Prices sellers answered with',
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyQuotesScreen())),
+            ),
+            _ProfileRow(
+              key: const Key('my-purchase-orders'),
+              icon: LucideIcons.fileSignature,
+              label: 'My purchase orders',
+              hint: 'Properties you are buying',
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyPurchaseOrdersScreen())),
+            ),
+          ]),
+          const SizedBox(height: 16),
+          _ProfileGroup(title: 'Settings', rows: [
+            _ProfileRow(
+              key: const Key('profile-edit'),
+              icon: LucideIcons.userPen,
+              label: 'Edit profile',
+              hint: 'Name, phone and photo',
               onPressed: () async {
                 final updated = await Navigator.of(context).push<UserProfile>(
-                  MaterialPageRoute(
-                    builder: (_) => EditProfileScreen(initialProfile: profile),
-                  ),
+                  MaterialPageRoute(builder: (_) => EditProfileScreen(initialProfile: profile)),
                 );
                 if (updated != null && context.mounted) {
                   ref.read(authProvider.notifier).updateUserFromProfile(updated);
                   ref.invalidate(profileProvider);
                 }
               },
-              style: FilledButton.styleFrom(
-                backgroundColor: AppTheme.primaryColor,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-              ),
-              child: const Text('Edit Profile'),
             ),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              key: const Key('my-purchase-orders'),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const MyPurchaseOrdersScreen()),
-              ),
-              icon: const Icon(LucideIcons.fileSignature, size: 18),
-              label: const Text('My purchase orders'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppTheme.primaryColor,
-                side: const BorderSide(color: AppTheme.primaryColor),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-              ),
+            _ProfileRow(
+              key: const Key('profile-password'),
+              icon: LucideIcons.keyRound,
+              label: profile.hasPassword ? 'Change password' : 'Set a password',
+              onPressed: () => _openAndRefresh(context, ref, PasswordScreen(profile: profile)),
             ),
-          ),
-          const SizedBox(height: 12),
-          _ProfileAction(
-            key: const Key('profile-password'),
-            icon: LucideIcons.keyRound,
-            label: profile.hasPassword ? 'Change password' : 'Set a password',
-            onPressed: () => _openAndRefresh(context, ref, PasswordScreen(profile: profile)),
-          ),
-          const SizedBox(height: 12),
-          _ProfileAction(
-            key: const Key('profile-payment'),
-            icon: LucideIcons.wallet,
-            label: 'Payment method',
-            onPressed: () => _openAndRefresh(context, ref, PaymentPreferencesScreen(profile: profile)),
-          ),
-          const SizedBox(height: 32),
-          OutlinedButton(
+            _ProfileRow(
+              key: const Key('profile-payment'),
+              icon: LucideIcons.wallet,
+              label: 'Payment method',
+              hint: 'Preselected when you pay',
+              onPressed: () => _openAndRefresh(context, ref, PaymentPreferencesScreen(profile: profile)),
+            ),
+          ]),
+          const SizedBox(height: 24),
+          SecondaryAction(
+            key: const Key('profile-logout'),
+            label: 'Log out',
+            icon: LucideIcons.logOut,
+            danger: true,
             onPressed: () => _handleLogout(context, ref),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppTheme.error,
-              side: const BorderSide(color: AppTheme.error),
-              padding: const EdgeInsets.symmetric(vertical: 14),
-            ),
-            child: const Text('Logout'),
           ),
           const SizedBox(height: 12),
           TextButton(
@@ -221,6 +231,7 @@ class _ProfileContent extends ConsumerWidget {
       await ref.read(authProvider.notifier).logout();
       if (context.mounted) {
         ref.read(rootTabIndexProvider.notifier).state = 0;
+        Navigator.of(context).popUntil((route) => route.isFirst);
       }
     }
   }
@@ -253,6 +264,7 @@ class _ProfileContent extends ConsumerWidget {
       await ref.read(authProvider.notifier).logout();
       if (context.mounted) {
         ref.read(rootTabIndexProvider.notifier).state = 0;
+        Navigator.of(context).popUntil((route) => route.isFirst);
       }
     } catch (e) {
       if (context.mounted) {
@@ -439,26 +451,64 @@ Future<void> _openAndRefresh(BuildContext context, WidgetRef ref, Widget screen)
   if (updated != null && context.mounted) ref.invalidate(profileProvider);
 }
 
-class _ProfileAction extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onPressed;
-  const _ProfileAction({super.key, required this.icon, required this.label, required this.onPressed});
+/// A titled card of rows, the way a phone's settings are grouped.
+class _ProfileGroup extends StatelessWidget {
+  final String title;
+  final List<Widget> rows;
+  const _ProfileGroup({required this.title, required this.rows});
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: OutlinedButton.icon(
-        onPressed: onPressed,
-        icon: Icon(icon, size: 18),
-        label: Text(label),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppTheme.primaryColor,
-          side: const BorderSide(color: AppTheme.primaryColor),
-          padding: const EdgeInsets.symmetric(vertical: 14),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: Text(tr(title).toUpperCase(),
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: AppTheme.textSecondary)),
         ),
+        Material(
+          color: AppTheme.surfaceColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+            side: const BorderSide(color: AppTheme.borderColor),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              for (final (i, row) in rows.indexed) ...[
+                if (i > 0) const Divider(height: 1, indent: 68, color: AppTheme.borderColor),
+                row,
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ProfileRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String? hint;
+  final VoidCallback onPressed;
+  const _ProfileRow({super.key, required this.icon, required this.label, this.hint, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      onTap: onPressed,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+      leading: Container(
+        width: 40,
+        height: 40,
+        decoration: const BoxDecoration(color: AppTheme.violet50, shape: BoxShape.circle),
+        child: Icon(icon, size: 18, color: AppTheme.primaryColorDark),
       ),
+      title: Text(label, style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+      subtitle: hint == null ? null : Text(hint!, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+      trailing: const Icon(LucideIcons.chevronRight, size: 18, color: AppTheme.textSecondary),
     );
   }
 }
