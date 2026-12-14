@@ -4,6 +4,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../orders/screens/my_orders_screen.dart';
 import '../orders/screens/my_quotes_screen.dart';
 import '../purchase/screens/my_purchase_orders_screen.dart';
+import 'banking/banking_dashboard_screen.dart';
+import 'banking/loan_applications_screen.dart';
 import 'screens/seller_listings_screen.dart';
 import 'screens/seller_orders_screen.dart';
 import 'screens/seller_quotes_screen.dart';
@@ -122,8 +124,23 @@ final List<WorkspaceGroup> workspaceGroups = [
     title: (_) => 'Banking',
     icon: LucideIcons.landmark,
     visible: (a) => a.showBanking,
-    // To build: banking dashboard, loan applications.
-    items: const [],
+    // Credit products and financing offers open from the dashboard, as on the website.
+    items: [
+      WorkspaceItem(
+        id: 'banking',
+        title: 'Banking dashboard',
+        description: 'Your bank, its credit products and financing offers.',
+        icon: LucideIcons.landmark,
+        builder: (_) => const BankingDashboardScreen(),
+      ),
+      WorkspaceItem(
+        id: 'loanApplications',
+        title: 'Loan applications',
+        description: 'Review, approve or reject loan applications.',
+        icon: LucideIcons.fileCheck,
+        builder: (_) => const LoanApplicationsScreen(),
+      ),
+    ],
   ),
   WorkspaceGroup(
     id: 'buy',
