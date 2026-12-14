@@ -21,6 +21,11 @@ class _Me implements UserService {
 }
 
 Future<void> pump(WidgetTester tester, {required bool signedIn}) async {
+  // A phone, 412 x 915. The menu's five items do not fit the test default of 800 x 600: a bottom
+  // sheet is at most 9/16 of the screen's height.
+  tester.view.physicalSize = const Size(1030, 2287.5);
+  tester.view.devicePixelRatio = 2.5;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(ProviderScope(
     overrides: [authProvider.overrideWith((ref) => AuthNotifier(_Auth(signedIn), _Me()))],
     child: const MaterialApp(home: Scaffold(body: Align(alignment: Alignment.topRight, child: AccountButton()))),
@@ -40,7 +45,7 @@ void main() {
     expect(find.byKey(const Key('account-sign-in')), findsNothing);
     await tester.tap(find.byKey(const Key('account-button')));
     await tester.pumpAndSettle();
-    for (final label in ['Profile', 'My orders', 'My quotes', 'My purchase orders']) {
+    for (final label in ['Profile', 'My orders', 'My quotes', 'My bids', 'My purchase orders']) {
       expect(find.text(label), findsOneWidget);
     }
   });

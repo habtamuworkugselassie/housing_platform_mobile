@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../features/auth/screens/auth_screen.dart';
+import '../../features/bids/screens/my_bids_screen.dart';
 import '../../features/orders/screens/my_orders_screen.dart';
 import '../../features/orders/screens/my_quotes_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
@@ -96,6 +97,7 @@ Future<void> showAccountMenu(BuildContext context) {
               _item(const Key('menu-profile'), LucideIcons.user, 'Profile', () => open(const ProfileScreen())),
               _item(const Key('menu-orders'), LucideIcons.package, 'My orders', () => open(const MyOrdersScreen())),
               _item(const Key('menu-quotes'), LucideIcons.fileText, 'My quotes', () => open(const MyQuotesScreen())),
+              _item(const Key('menu-bids'), LucideIcons.gavel, 'My bids', () => open(const MyBidsScreen())),
               _item(const Key('menu-purchase-orders'), LucideIcons.fileSignature, 'My purchase orders',
                   () => open(const MyPurchaseOrdersScreen())),
               const SizedBox(height: 8),

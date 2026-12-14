@@ -2,6 +2,7 @@
 library;
 
 import '../utils/financing_math.dart';
+import 'bid_model.dart';
 
 double? _num(dynamic v) => v is num ? v.toDouble() : (v is String ? double.tryParse(v) : null);
 int? _int(dynamic v) => v is num ? v.toInt() : (v is String ? int.tryParse(v) : null);
@@ -267,10 +268,18 @@ class MarketListing {
 class TenderQuestion {
   final String question;
   final String? answer;
-  const TenderQuestion({required this.question, this.answer});
 
-  factory TenderQuestion.fromJson(Map<String, dynamic> json) =>
-      TenderQuestion(question: json['question']?.toString() ?? '', answer: _str(json['answer']));
+  /// Asked by the reader's own company.
+  final bool mine;
+  final DateTime? askedAt;
+  const TenderQuestion({required this.question, this.answer, this.mine = false, this.askedAt});
+
+  factory TenderQuestion.fromJson(Map<String, dynamic> json) => TenderQuestion(
+        question: json['question']?.toString() ?? '',
+        answer: _str(json['answer']),
+        mine: json['mine'] == true,
+        askedAt: _date(json['askedAt']),
+      );
 }
 
 class Tender {
@@ -304,6 +313,12 @@ class Tender {
   final List<MarketDocument> documents;
   final List<TenderQuestion> questions;
 
+  /// Whether the reader may bid; null in lists, which do not say.
+  final BidEligibility? eligibility;
+
+  /// The bid of the reader's company, when it has one.
+  final Bid? myBid;
+
   const Tender({
     required this.id,
     required this.reference,
@@ -334,6 +349,8 @@ class Tender {
     this.bidCount = 0,
     this.documents = const [],
     this.questions = const [],
+    this.eligibility,
+    this.myBid,
   });
 
   factory Tender.fromJson(Map<String, dynamic> json) => Tender(
@@ -366,6 +383,8 @@ class Tender {
         bidCount: _int(json['bidCount']) ?? 0,
         documents: (json['documents'] as List? ?? const []).map((e) => MarketDocument.fromJson(_map(e))).toList(),
         questions: (json['questions'] as List? ?? const []).map((e) => TenderQuestion.fromJson(_map(e))).toList(),
+        eligibility: json['eligibility'] is Map ? BidEligibility.fromJson(_map(json['eligibility'])) : null,
+        myBid: json['myBid'] is Map ? Bid.fromJson(_map(json['myBid'])) : null,
       );
 
   String get statusLabel {

@@ -138,11 +138,12 @@ void main() {
       expect(find.text('Finishing works, Block A'), findsOneWidget);
     });
 
-    testWidgets('a tender page is read-only and points to the website for bidding', (tester) async {
+    testWidgets('a tender page shows the tender and keeps the website as a secondary link', (tester) async {
       final market = FakeMarketService();
       await pump(tester, const TenderDetailScreen(reference: 'TND-1'), market, scaffold: false);
       expect(find.text('Finishing works, Block A'), findsOneWidget);
-      expect(find.text('Bid on the website'), findsOneWidget);
+      expect(find.text('Open on the website'), findsOneWidget);
+      expect(find.text('Bid on the website'), findsNothing);
       expect(find.text('Undisclosed'), findsOneWidget);
       expect(find.text('Bids received'), findsNothing); // sealed until the opening
       expect(find.byType(TextField), findsNothing);
