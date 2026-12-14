@@ -95,8 +95,24 @@ class ProductOrder {
   /// What the signed-in buyer may do now, as the server says: cancel, pay, uploadSlip,
   /// confirmDelivery, requestReturn, openDispute, setRefundAccount.
   final List<String> actions;
-  final String? refundStatus;
+  final String? cancelledBy; // BUYER SELLER ADMIN SYSTEM
+  final String? refundStatus; // NONE PENDING REFUNDED
   final double? refundAmount;
+  final double? retainedAmount;
+  final String? refundReference;
+  final String? refundAccount;
+
+  /// The seller's return policy as it applies to this order.
+  final bool? returnPermitted;
+  final int? returnWindowDays;
+  final DateTime? returnWindowEndsAt;
+  final String? returnStatus; // REQUESTED APPROVED DECLINED RECEIVED
+  final String? returnReason;
+  final String? returnDecisionNote;
+  final String? disputeStatus; // OPEN RESOLVED
+  final String? disputeReason;
+  final String? disputeOpenedBy; // BUYER SELLER ADMIN
+  final String? disputeResolution;
   final DateTime? createdAt;
 
   const ProductOrder({
@@ -125,8 +141,22 @@ class ProductOrder {
     this.items = const [],
     this.history = const [],
     this.actions = const [],
+    this.cancelledBy,
     this.refundStatus,
     this.refundAmount,
+    this.retainedAmount,
+    this.refundReference,
+    this.refundAccount,
+    this.returnPermitted,
+    this.returnWindowDays,
+    this.returnWindowEndsAt,
+    this.returnStatus,
+    this.returnReason,
+    this.returnDecisionNote,
+    this.disputeStatus,
+    this.disputeReason,
+    this.disputeOpenedBy,
+    this.disputeResolution,
     this.createdAt,
   });
 
@@ -156,12 +186,35 @@ class ProductOrder {
         items: _l(j['items']).map(OrderItem.fromJson).toList(),
         history: _l(j['history']).map(OrderHistoryEntry.fromJson).toList(),
         actions: j['actions'] is List ? (j['actions'] as List).map((e) => e.toString()).toList() : const [],
+        cancelledBy: _s(j['cancelledBy']),
         refundStatus: _s(j['refundStatus']),
         refundAmount: _dn(j['refundAmount']),
+        retainedAmount: _dn(j['retainedAmount']),
+        refundReference: _s(j['refundReference']),
+        refundAccount: _s(j['refundAccount']),
+        returnPermitted: j['returnPermitted'] is bool ? j['returnPermitted'] as bool : null,
+        returnWindowDays: (j['returnWindowDays'] as num?)?.toInt(),
+        returnWindowEndsAt: _t(j['returnWindowEndsAt']),
+        returnStatus: _s(j['returnStatus']),
+        returnReason: _s(j['returnReason']),
+        returnDecisionNote: _s(j['returnDecisionNote']),
+        disputeStatus: _s(j['disputeStatus']),
+        disputeReason: _s(j['disputeReason']),
+        disputeOpenedBy: _s(j['disputeOpenedBy']),
+        disputeResolution: _s(j['disputeResolution']),
         createdAt: _t(j['createdAt']),
       );
 
   bool can(String action) => actions.contains(action);
+  bool get delivered => status == 'DELIVERED' || status == 'COMPLETED';
+
+  /// PENDING (owed), REFUNDED (sent) or FORFEITED (paid and, under the terms, not returned);
+  /// null when no money is involved.
+  String? get refundState {
+    if (refundStatus == 'PENDING' || refundStatus == 'REFUNDED') return refundStatus;
+    if (status == 'CANCELLED' && (retainedAmount ?? 0) > 0) return 'FORFEITED';
+    return null;
+  }
   String get statusLabel => orderStatusLabel(status);
   String get title => items.isEmpty ? orderNumber : (items.length == 1 ? items.first.title : '${items.first.title} +${items.length - 1}');
 
@@ -179,6 +232,59 @@ class ProductOrder {
         return paymentMethod == 'ON_DELIVERY' ? 'Paid on delivery' : 'Not paid yet';
     }
   }
+}
+
+/// What cancelling an order now would refund, as `/market/orders/{id}/cancellation-preview`
+/// works it out. Asking changes nothing.
+class CancellationOutcome {
+  final double paid;
+  final double refundAmount;
+  final double retainedAmount;
+  final double refundPercent;
+  final String basis; // NOTHING_PAID BEFORE_ACCEPTANCE COOLING_OFF AFTER_COOLING_OFF SELLER_CANCELLED
+  final DateTime? coolingOffEndsAt;
+  const CancellationOutcome({
+    this.paid = 0,
+    this.refundAmount = 0,
+    this.retainedAmount = 0,
+    this.refundPercent = 100,
+    this.basis = 'NOTHING_PAID',
+    this.coolingOffEndsAt,
+  });
+
+  factory CancellationOutcome.fromJson(Map<String, dynamic> j) => CancellationOutcome(
+        paid: _d(j['paid']),
+        refundAmount: _d(j['refundAmount']),
+        retainedAmount: _d(j['retainedAmount']),
+        refundPercent: _dn(j['refundPercent']) ?? 100,
+        basis: _s(j['basis']) ?? 'NOTHING_PAID',
+        coolingOffEndsAt: _t(j['coolingOffEndsAt']),
+      );
+
+  bool get keepsSomething => retainedAmount > 0;
+
+  /// Why this much comes back, in the words the web uses.
+  String get explanation {
+    switch (basis) {
+      case 'BEFORE_ACCEPTANCE':
+        return 'The seller has not accepted yet, so everything you paid is refunded.';
+      case 'COOLING_OFF':
+        return 'You are within the cooling-off period${coolingOffEndsAt == null ? '' : ' (until ${orderDay(coolingOffEndsAt!)})'}, so everything you paid is refunded.';
+      case 'AFTER_COOLING_OFF':
+        final percent = refundPercent == refundPercent.roundToDouble() ? refundPercent.toStringAsFixed(0) : refundPercent.toString();
+        return "The seller has accepted and the cooling-off period is over. Under this order's terms $percent% of what you paid is refunded.";
+      case 'SELLER_CANCELLED':
+        return 'Everything you paid is refunded.';
+      default:
+        return 'You have not paid anything on this order, so there is nothing to refund.';
+    }
+  }
+}
+
+/// "14 Dec 2026".
+String orderDay(DateTime d) {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return '${d.day} ${months[d.month - 1]} ${d.year}';
 }
 
 String orderStatusLabel(String status) {
