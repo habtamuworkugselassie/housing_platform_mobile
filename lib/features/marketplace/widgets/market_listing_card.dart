@@ -5,12 +5,16 @@ import '../../../core/models/market_model.dart';
 import '../../../core/network/media_helper.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/browse_widgets.dart';
+import 'compare_tray.dart';
 
 /// A product or service in a list: picture, price, title, the facts a buyer compares, and the seller.
 class MarketListingCard extends StatelessWidget {
   final MarketListing listing;
   final VoidCallback onTap;
-  const MarketListingCard({super.key, required this.listing, required this.onTap});
+
+  /// Offers the "Compare" tick, on the browse lists.
+  final bool compare;
+  const MarketListingCard({super.key, required this.listing, required this.onTap, this.compare = false});
 
   @override
   Widget build(BuildContext context) {
@@ -103,6 +107,7 @@ class MarketListingCard extends StatelessWidget {
                         ],
                       ],
                     ),
+                    if (compare) CompareToggle(listing: listing),
                   ],
                 ),
               ),

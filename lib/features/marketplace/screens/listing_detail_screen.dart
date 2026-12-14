@@ -5,10 +5,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/models/compare_model.dart';
 import '../../../core/models/market_model.dart';
 import '../../../core/models/order_model.dart';
 import '../../../core/network/api_config.dart';
 import '../../../core/network/media_helper.dart';
+import '../../../core/providers/compare_provider.dart';
 import '../../../core/providers/market_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/browse_widgets.dart';
@@ -17,7 +19,9 @@ import '../../../core/widgets/enquiry_sheet.dart';
 import '../../orders/screens/product_order_create_screen.dart';
 import '../../orders/widgets/order_widgets.dart';
 import '../../orders/widgets/quote_request_sheet.dart';
+import '../widgets/compare_tray.dart';
 import '../widgets/market_listing_card.dart';
+import '../widgets/price_history_chart.dart';
 import 'organization_detail_screen.dart';
 
 /// A product or service: pictures, price, specifications, delivery terms and the seller.
@@ -39,18 +43,35 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
   String? _error;
   int _image = 0;
 
+  /// Recorded prices, oldest first; drawn once there are two.
+  List<PricePoint> _prices = const [];
+  bool _pricesAsked = false;
+
   @override
   void initState() {
     super.initState();
     _listing = widget.initial;
+    if (_listing != null) _loadPrices(_listing!.id);
     _load();
+  }
+
+  /// The price history is an extra: when it cannot be read the page simply has no chart.
+  Future<void> _loadPrices(String listingId) async {
+    if (_pricesAsked || listingId.isEmpty) return;
+    _pricesAsked = true;
+    try {
+      final prices = await ref.read(compareServiceProvider).priceHistory(listingId);
+      if (mounted) setState(() => _prices = prices);
+    } catch (_) {}
   }
 
   Future<void> _load() async {
     setState(() => _error = null);
     try {
       final fresh = await ref.read(marketServiceProvider).listing(widget.slug);
-      if (mounted) setState(() => _listing = fresh);
+      if (!mounted) return;
+      setState(() => _listing = fresh);
+      _loadPrices(fresh.id);
     } catch (_) {
       // The list's copy stays on screen when the refresh fails.
       if (mounted && _listing == null) setState(() => _error = 'Could not load this listing.');
@@ -92,7 +113,9 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
           : _body(context, listing),
       bottomNavigationBar: listing == null
           ? null
-          : BottomActionBar(children: [
+          : Column(mainAxisSize: MainAxisSize.min, children: [
+              const CompareTray(),
+              BottomActionBar(children: [
               SecondaryAction(
                 key: const Key('enquire-button'),
                 label: 'Enquire',
@@ -112,6 +135,7 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
                       icon: LucideIcons.fileText,
                       onPressed: () => _requestQuote(listing),
                     ),
+              ]),
             ]),
     );
   }
@@ -131,6 +155,7 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
       if (l.yearsExperience != null) 'Experience': '${l.yearsExperience} years',
     };
     final inStock = l.inStock;
+    final compared = ref.watch(compareTrayProvider.select((t) => t.has(l.id)));
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       children: [
@@ -172,12 +197,20 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
           ),
         const SizedBox(height: 16),
         _seller(context, l.seller),
+        const SizedBox(height: 12),
+        SecondaryAction(
+          key: const Key('compare-toggle'),
+          label: compared ? 'Remove from compare' : 'Add to compare',
+          icon: LucideIcons.gitCompare,
+          onPressed: () => ref.read(compareTrayProvider.notifier).toggle(l),
+        ),
         if (l.description != null) _section('Description', Text(l.description!, style: _bodyStyle)),
         if (l.scopeOfWork != null) _section('Scope of work', Text(l.scopeOfWork!, style: _bodyStyle)),
         if (l.deliverables != null) _section('Deliverables', Text(l.deliverables!, style: _bodyStyle)),
         if (specs.isNotEmpty) _section('Specifications', _facts(specs)),
         if (service.isNotEmpty) _section('About the provider', _facts(service)),
         if (delivery.isNotEmpty) _section(l.isProduct ? 'Delivery' : 'Coverage', _facts(delivery)),
+        if (_prices.length >= 2) _section('Price history', PriceHistoryChart(points: _prices)),
         if (l.documents.isNotEmpty)
           _section(
             'Documents',

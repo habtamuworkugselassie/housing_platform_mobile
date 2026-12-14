@@ -47,6 +47,22 @@ class OrderService {
   Future<ProductOrder> cancel(String id, {String? reason}) async =>
       _order(await _api.post('/market/orders/$id/cancel', data: {'reason': reason}));
 
+  /// What the buyer would get back by cancelling now; nothing is changed.
+  Future<CancellationOutcome> cancellationPreview(String id) async =>
+      CancellationOutcome.fromJson(_json((await _api.get('/market/orders/$id/cancellation-preview')).data));
+
+  /// Asks to send delivered goods back, within the seller's return window.
+  Future<ProductOrder> requestReturn(String id, String reason) async =>
+      _order(await _api.post('/market/orders/$id/return', data: {'reason': reason}));
+
+  /// Asks the platform to review a delivered order.
+  Future<ProductOrder> openDispute(String id, String reason) async =>
+      _order(await _api.post('/market/orders/$id/dispute', data: {'reason': reason}));
+
+  /// Where a refund should be sent. The API reads the account from `reason`, as for the web.
+  Future<ProductOrder> setRefundAccount(String id, String account) async =>
+      _order(await _api.post('/market/orders/$id/refund-account', data: {'reason': account}));
+
   /// Starts the provider's checkout; the address to open is null when online payment is off.
   Future<String?> checkout(String id) async {
     final url = _json((await _api.post('/market/orders/$id/checkout')).data)['checkoutUrl']?.toString();

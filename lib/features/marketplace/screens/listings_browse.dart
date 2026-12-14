@@ -6,10 +6,12 @@ import '../../../core/models/market_model.dart';
 import '../../../core/providers/market_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/browse_widgets.dart';
+import '../widgets/compare_tray.dart';
 import '../widgets/market_listing_card.dart';
 import 'listing_detail_screen.dart';
 
 /// Products or services on offer: search, category, sort and "verified only", paged as you scroll.
+/// A listing can be ticked for comparison; the tray at the bottom opens the comparison.
 class ListingsBrowse extends ConsumerStatefulWidget {
   /// PRODUCT or SERVICE.
   final String kind;
@@ -129,6 +131,15 @@ class _ListingsBrowseState extends ConsumerState<ListingsBrowse> {
   @override
   Widget build(BuildContext context) {
     final categories = _categories(ref.watch(marketCategoriesProvider).valueOrNull ?? const []);
+    return Column(
+      children: [
+        Expanded(child: _list(categories)),
+        const CompareTray(),
+      ],
+    );
+  }
+
+  Widget _list(List<MarketCategory> categories) {
     return RefreshIndicator(
       onRefresh: _load,
       child: NotificationListener<ScrollNotification>(
@@ -215,6 +226,7 @@ class _ListingsBrowseState extends ConsumerState<ListingsBrowse> {
                     final listing = _items[i];
                     return MarketListingCard(
                       listing: listing,
+                      compare: true,
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(builder: (_) => ListingDetailScreen(slug: listing.slug, initial: listing)),

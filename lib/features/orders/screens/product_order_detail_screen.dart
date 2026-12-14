@@ -6,7 +6,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/widgets/action_buttons.dart';
 import '../../../core/models/order_model.dart';
-import '../../../core/network/api_config.dart';
 import '../../../core/network/api_exceptions.dart';
 import '../../../core/providers/market_provider.dart';
 import '../../../core/theme/theme.dart';
@@ -14,10 +13,12 @@ import '../../../core/widgets/browse_widgets.dart';
 import '../../../core/widgets/custom_back_button.dart';
 import '../../../core/widgets/record_sections.dart';
 import '../../marketplace/screens/listing_detail_screen.dart' show FactRows;
+import '../widgets/order_aftercare.dart';
 import '../widgets/order_widgets.dart';
 
 /// A buyer's product order: what was ordered, where it stands, and what the buyer can do now
-/// (pay, send a transfer receipt, confirm delivery, cancel). The server decides which.
+/// (pay, send a transfer receipt, confirm delivery, cancel, return it, report a problem, say
+/// where a refund goes). The server decides which.
 class ProductOrderDetailScreen extends ConsumerStatefulWidget {
   final String orderId;
   final ProductOrder? initial;
@@ -136,10 +137,19 @@ class _ProductOrderDetailScreenState extends ConsumerState<ProductOrderDetailScr
     if (ok == true) await _act(action, fallback);
   }
 
-  static String _day(DateTime d) {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return '${d.day} ${months[d.month - 1]} ${d.year}';
+  /// Cancelling shows what comes back first; a failure stays in that sheet.
+  Future<void> _cancel(ProductOrder o) async {
+    setState(() => _error = null);
+    final cancelled = await showCancelOrderSheet(context, o);
+    if (cancelled != null && mounted) setState(() => _order = cancelled);
   }
+
+  static const _cancelledBy = {
+    'BUYER': 'Cancelled by the buyer',
+    'SELLER': 'Cancelled by the seller',
+    'ADMIN': 'Cancelled by the platform',
+    'SYSTEM': 'Closed automatically',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -162,7 +172,6 @@ class _ProductOrderDetailScreenState extends ConsumerState<ProductOrderDetailScr
 
   Widget _body(BuildContext context, ProductOrder o) {
     final service = ref.read(orderServiceProvider);
-    final webOnly = ['requestReturn', 'openDispute', 'setRefundAccount'].any(o.can);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -185,6 +194,7 @@ class _ProductOrderDetailScreenState extends ConsumerState<ProductOrderDetailScr
           OrderStatusChip(o.status),
         ]),
         if (o.rejectReason != null) _note('The seller declined: ${o.rejectReason}'),
+        if (o.status == 'CANCELLED' && _cancelledBy[o.cancelledBy] != null) _note(_cancelledBy[o.cancelledBy]!),
         if (o.cancelReason != null) _note('Cancelled: ${o.cancelReason}'),
         if (o.sellerNote != null) _note('From the seller: ${o.sellerNote}'),
         const SectionTitle('Items'),
@@ -216,8 +226,6 @@ class _ProductOrderDetailScreenState extends ConsumerState<ProductOrderDetailScr
         FactRows({
           'Method': paymentMethodLabels[o.paymentMethod] ?? o.paymentMethod,
           'Status': o.paymentStatusLabel,
-          if (o.refundStatus == 'PENDING' || o.refundStatus == 'REFUNDED')
-            'Refund': '${o.refundStatus == 'REFUNDED' ? 'Refunded' : 'Being refunded'}${o.refundAmount == null ? '' : ' ${orderMoney(o.refundAmount!, o.currency)}'}',
         }),
         if (o.can('uploadSlip') && o.bankAccount != null) ...[
           const SizedBox(height: 10),
@@ -262,20 +270,10 @@ class _ProductOrderDetailScreenState extends ConsumerState<ProductOrderDetailScr
             key: const Key('order-cancel'),
             label: 'Cancel order',
             danger: true,
-            onPressed: _busy
-                ? null
-                : () => _confirm('Cancel this order?', 'The seller is told. A payment already made is refunded under the seller\'s terms.',
-                    'Cancel order', () => service.cancel(o.id), 'Could not cancel the order.'),
+            onPressed: _busy ? null : () => _cancel(o),
           ),
         ],
-        if (webOnly) ...[
-          const SizedBox(height: 10),
-          SecondaryAction(
-            label: 'Returns, refunds and disputes on the website',
-            icon: LucideIcons.externalLink,
-            onPressed: () => launchUrl(Uri.parse('${ApiConfig.baseOrigin}/my/orders/${o.id}'), mode: LaunchMode.externalApplication),
-          ),
-        ],
+        OrderAftercare(order: o, onChanged: (updated) => setState(() => _order = updated)),
         if (o.deliveryAddress != null || o.contactPhone != null) ...[
           const SectionTitle('Delivery'),
           FactRows({
@@ -295,7 +293,7 @@ class _ProductOrderDetailScreenState extends ConsumerState<ProductOrderDetailScr
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    [orderStatusLabel(h.status), if (h.at != null) _day(h.at!), if (h.note != null) h.note!].join(' · '),
+                    [orderStatusLabel(h.status), if (h.at != null) orderDay(h.at!), if (h.note != null) h.note!].join(' · '),
                     style: const TextStyle(color: AppTheme.textPrimary, fontSize: 13),
                   ),
                 ),

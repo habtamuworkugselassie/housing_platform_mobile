@@ -105,6 +105,7 @@ class MarketListing {
   final String id;
   final String slug;
   final String kind; // PRODUCT | SERVICE
+  final String? categoryId;
   final String categoryName;
   final String title;
   final String? description;
@@ -143,6 +144,7 @@ class MarketListing {
     required this.categoryName,
     required this.title,
     required this.seller,
+    this.categoryId,
     this.description,
     this.priceModel = 'ON_REQUEST',
     this.unitPrice,
@@ -183,6 +185,7 @@ class MarketListing {
       id: json['id']?.toString() ?? '',
       slug: json['slug']?.toString() ?? '',
       kind: json['kind']?.toString() ?? 'PRODUCT',
+      categoryId: _str(json['categoryId']),
       categoryName: _str(json['categoryNameEn']) ?? '',
       title: json['title']?.toString() ?? '',
       description: _str(json['descriptionEn']),
