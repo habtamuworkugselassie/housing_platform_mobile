@@ -31,6 +31,11 @@ workflows:
         BUNDLE_ID: "com.ethiobuildconnect.housingplatformapp"
         APP_APPLE_ID: "0000000000"          # ← replace with your App Store Connect numeric app id
         API_BASE_URL: "https://ethiobuildconnect.et/api/v1"  # production API
+        # iPhone "Sign in with Google": the iOS OAuth client id (Google Cloud > Credentials >
+        # Create credentials > OAuth client ID > iOS, bundle id com.ethiobuildconnect.housingplatformapp,
+        # in the same project as the web client). It is public, not a secret. While empty the
+        # Google button is hidden on iPhone; everything else builds as before.
+        GOOGLE_IOS_CLIENT_ID: ""
       flutter: 3.47.9   # the version the APKs are built and tested with; "stable" moved to a Flutter that needs Gradle 9
       xcode: latest
       cocoapods: default
@@ -43,6 +48,13 @@ workflows:
         script: flutter test
       - name: Install CocoaPods
         script: find . -name "Podfile" -execdir pod install \;
+      - name: iPhone Google sign-in settings
+        script: |
+          if [ -n "$GOOGLE_IOS_CLIENT_ID" ]; then
+            python3 tool/ios_google_client.py "$GOOGLE_IOS_CLIENT_ID"
+          else
+            echo "GOOGLE_IOS_CLIENT_ID is empty: the Google button stays hidden on iPhone."
+          fi
       - name: Build IPA
         script: |
           # Marketing version comes from pubspec.yaml (`version: 1.0.1+2` → 1.0.1), so a release
@@ -56,6 +68,7 @@ workflows:
             --build-name="$BUILD_NAME" \
             --build-number=$BUILD_NUMBER \
             --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=GOOGLE_IOS_CLIENT_ID="$GOOGLE_IOS_CLIENT_ID" \
             --export-options-plist=/Users/builder/export_options.plist
     artifacts:
       - build/ios/ipa/*.ipa
