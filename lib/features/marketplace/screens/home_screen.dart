@@ -12,6 +12,8 @@ import '../widgets/filter_bottom_sheet.dart';
 import '../../../core/providers/market_provider.dart';
 import '../../property/screens/property_detail_screen.dart';
 import '../../auth/screens/auth_screen.dart';
+import '../../exhibition/screens/exhibitors_screen.dart';
+import '../../exhibition/screens/visitor_badge_screen.dart';
 import '../../exhibition/widgets/exhibition_info_section.dart';
 
 import '../../../core/providers/auth_provider.dart';
@@ -122,6 +124,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 _buildHeader(context),
                 const SizedBox(height: 4),
                 const ExhibitionInfoSection(),
+                const SizedBox(height: 12),
+                _buildExpoEntries(context),
                 const SizedBox(height: 20),
                 const SponsorCarouselWidget(height: 236, autoplaySeconds: 5),
                 const SizedBox(height: 20),
@@ -291,6 +295,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               icon: const Icon(LucideIcons.userCircle, size: 18),
               label: const Text('Sign in'),
             ),
+        ],
+      ),
+    );
+  }
+
+  /// The expo's two visitor doors: a free badge, and who is exhibiting.
+  Widget _buildExpoEntries(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        children: [
+          _entryCard(
+            context,
+            key: const Key('home-visitor-badge'),
+            icon: LucideIcons.qrCode,
+            title: 'Free visitor badge',
+            subtitle: 'Register once and show the QR code at the door',
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const VisitorBadgeScreen())),
+          ),
+          const SizedBox(height: 10),
+          _entryCard(
+            context,
+            key: const Key('home-exhibitors'),
+            icon: LucideIcons.users,
+            title: 'Exhibitors',
+            subtitle: 'Confirmed companies and their booths',
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ExhibitorsScreen())),
+          ),
         ],
       ),
     );

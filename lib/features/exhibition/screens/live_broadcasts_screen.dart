@@ -1,3 +1,5 @@
+import 'package:url_launcher/url_launcher.dart';
+import '../../../core/network/media_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -25,6 +27,7 @@ class _LiveBroadcastsScreenState extends ConsumerState<LiveBroadcastsScreen> {
   bool _loading = true;
   String? _error;
   List<LiveBroadcast> _live = [];
+  List<LiveBroadcast> _replays = [];
 
   @override
   void initState() {
@@ -38,8 +41,14 @@ class _LiveBroadcastsScreenState extends ConsumerState<LiveBroadcastsScreen> {
       _error = null;
     });
     try {
-      final list = await ref.read(liveServiceProvider).listLive();
+      final service = ref.read(liveServiceProvider);
+      final list = await service.listLive();
       if (mounted) setState(() => _live = list);
+      // Replays are an extra: when they cannot be read the live list still shows.
+      try {
+        final replays = await service.listReplays();
+        if (mounted) setState(() => _replays = replays);
+      } catch (_) {}
     } catch (e) {
       if (mounted) setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
     } finally {
@@ -111,7 +120,7 @@ class _LiveBroadcastsScreenState extends ConsumerState<LiveBroadcastsScreen> {
         subtitle: _error!,
       );
     }
-    if (_live.isEmpty) {
+    if (_live.isEmpty && _replays.isEmpty) {
       return RefreshIndicator(
         onRefresh: _load,
         child: ListView(
@@ -128,11 +137,67 @@ class _LiveBroadcastsScreenState extends ConsumerState<LiveBroadcastsScreen> {
     }
     return RefreshIndicator(
       onRefresh: _load,
-      child: ListView.separated(
+      child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-        itemCount: _live.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
-        itemBuilder: (_, i) => _liveCard(_live[i]),
+        children: [
+          if (_live.isEmpty)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8),
+              child: Text('Nobody is live right now. Watch a replay below, or start your own broadcast.',
+                  style: TextStyle(color: AppTheme.textSecondary)),
+            ),
+          for (final b in _live) Padding(padding: const EdgeInsets.only(bottom: 12), child: _liveCard(b)),
+          if (_replays.isNotEmpty) ...[
+            const Padding(
+              padding: EdgeInsets.only(top: 8, bottom: 10),
+              child: Text('Replays', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+            ),
+            for (final b in _replays) Padding(padding: const EdgeInsets.only(bottom: 12), child: _replayCard(b)),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// A recording opens in the phone's video player or browser.
+  Widget _replayCard(LiveBroadcast b) {
+    return InkWell(
+      key: Key('replay-${b.id}'),
+      borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+      onTap: () => launchUrl(Uri.parse(mediaUrl(b.recordingUrl) ?? b.recordingUrl!), mode: LaunchMode.externalApplication),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: AppTheme.cardDecoration,
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: const BoxDecoration(color: AppTheme.violet50, shape: BoxShape.circle),
+              child: const Icon(LucideIcons.circlePlay, color: AppTheme.primaryColorDark),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(b.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w800, fontSize: 15)),
+                  const SizedBox(height: 2),
+                  Text(
+                    [b.broadcasterName, if (b.companyName != null) b.companyName].join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(LucideIcons.externalLink, size: 18, color: AppTheme.textSecondary),
+          ],
+        ),
       ),
     );
   }
