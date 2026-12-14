@@ -1,3 +1,4 @@
+import 'action_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -131,7 +132,7 @@ class _EnquiryFormState extends ConsumerState<EnquiryForm> {
           style: TextStyle(color: AppTheme.textSecondary),
         ),
         const SizedBox(height: 16),
-        SizedBox(width: double.infinity, child: ElevatedButton(onPressed: () => Navigator.pop(context), child: const Text('Done'))),
+        PrimaryAction(label: 'Done', onPressed: () => Navigator.pop(context)),
       ],
     );
   }
@@ -174,13 +175,7 @@ class _EnquiryFormState extends ConsumerState<EnquiryForm> {
           ),
         ],
         const SizedBox(height: 12),
-        ElevatedButton(
-          key: const Key('enquiry-send'),
-          onPressed: _busy ? null : _send,
-          child: _busy
-              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-              : const Text('Send enquiry'),
-        ),
+        PrimaryAction(key: const Key('enquiry-send'), label: 'Send enquiry', icon: LucideIcons.send, loading: _busy, onPressed: _send),
       ],
     );
   }

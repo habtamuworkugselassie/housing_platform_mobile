@@ -11,12 +11,10 @@ import '../widgets/sponsor_carousel_widget.dart';
 import '../widgets/filter_bottom_sheet.dart';
 import '../../../core/providers/market_provider.dart';
 import '../../property/screens/property_detail_screen.dart';
-import '../../auth/screens/auth_screen.dart';
 import '../../exhibition/screens/exhibitors_screen.dart';
 import '../../exhibition/screens/visitor_badge_screen.dart';
 import '../../exhibition/widgets/exhibition_info_section.dart';
 
-import '../../../core/providers/auth_provider.dart';
 import '../../../core/widgets/brand.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -240,7 +238,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildHeader(BuildContext context) {
-    final auth = ref.watch(authProvider);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
       child: Row(
@@ -261,40 +258,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               semanticLabel: 'Ethio Build Connect',
             ),
           ),
-          const Spacer(),
-          if (auth.isAuthenticated)
-            GestureDetector(
-              onTap: () => ref.read(rootTabIndexProvider.notifier).state = RootTab.profile,
-              child: Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppTheme.goldBright, width: 2),
-                ),
-                child: CircleAvatar(
-                  radius: 19,
-                  backgroundColor: AppTheme.brandPanel,
-                  child: Text(
-                    (auth.user?.firstName ?? 'U').isNotEmpty ? auth.user!.firstName[0].toUpperCase() : 'U',
-                    style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.white),
-                  ),
-                ),
-              ),
-            )
-          else
-            TextButton.icon(
-              onPressed: () {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const AuthScreen()));
-              },
-              style: TextButton.styleFrom(
-                foregroundColor: AppTheme.primaryColorDark,
-                backgroundColor: AppTheme.violet50,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                shape: const StadiumBorder(),
-                textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-              ),
-              icon: const Icon(LucideIcons.userCircle, size: 18),
-              label: const Text('Sign in'),
-            ),
         ],
       ),
     );

@@ -1,3 +1,4 @@
+import '../../../core/widgets/action_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -140,6 +141,7 @@ class _ProductOrderCreateScreenState extends ConsumerState<ProductOrderCreateScr
           TextField(controller: _notes, minLines: 2, maxLines: 4, decoration: orderField('Notes for the seller (optional)')),
           const SizedBox(height: 20),
           const Text('How will you pay?', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+          const SizedBox(height: 10),
           PaymentMethodPicker(value: _payment, onChanged: (v) => setState(() => _payment = v)),
           const SizedBox(height: 12),
           Container(
@@ -173,13 +175,7 @@ class _ProductOrderCreateScreenState extends ConsumerState<ProductOrderCreateScr
           ),
           if (_error != null) ...[const SizedBox(height: 12), InlineError(_error!)],
           const SizedBox(height: 16),
-          ElevatedButton(
-            key: const Key('order-submit'),
-            onPressed: _busy ? null : _submit,
-            child: _busy
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Text('Place order'),
-          ),
+          PrimaryAction(key: const Key('order-submit'), label: 'Place order', icon: Icons.check, loading: _busy, onPressed: _submit),
         ],
       ),
     );

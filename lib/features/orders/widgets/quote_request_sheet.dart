@@ -1,3 +1,4 @@
+import '../../../core/widgets/action_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -99,7 +100,7 @@ class _QuoteRequestFormState extends ConsumerState<QuoteRequestForm> {
           const Text('The seller will answer with a price. You will find it under Profile > My quotes.',
               textAlign: TextAlign.center, style: TextStyle(color: AppTheme.textSecondary)),
           const SizedBox(height: 16),
-          SizedBox(width: double.infinity, child: ElevatedButton(onPressed: () => Navigator.pop(context, true), child: const Text('Done'))),
+          PrimaryAction(label: 'Done', onPressed: () => Navigator.pop(context, true)),
         ],
       );
 
@@ -129,13 +130,7 @@ class _QuoteRequestFormState extends ConsumerState<QuoteRequestForm> {
           ),
           if (_error != null) ...[const SizedBox(height: 8), InlineError(_error!)],
           const SizedBox(height: 12),
-          ElevatedButton(
-            key: const Key('quote-send'),
-            onPressed: _busy ? null : _send,
-            child: _busy
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Text('Send request'),
-          ),
+          PrimaryAction(key: const Key('quote-send'), label: 'Send request', icon: LucideIcons.send, loading: _busy, onPressed: _send),
         ],
       );
 }

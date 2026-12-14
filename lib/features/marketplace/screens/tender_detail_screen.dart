@@ -1,3 +1,4 @@
+import '../../../core/widgets/action_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -77,15 +78,14 @@ class _TenderDetailScreenState extends ConsumerState<TenderDetailScreen> {
           : _body(context, tender),
       bottomNavigationBar: tender == null
           ? null
-          : SafeArea(
-              minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: ElevatedButton.icon(
+          : BottomActionBar(children: [
+              PrimaryAction(
                 key: const Key('tender-web-button'),
+                label: tender.acceptingBids ? 'Bid on the website' : 'Open on the website',
+                icon: LucideIcons.externalLink,
                 onPressed: () => launchUrl(Uri.parse(_webUrl), mode: LaunchMode.externalApplication),
-                icon: const Icon(LucideIcons.externalLink, size: 18),
-                label: Text(tender.acceptingBids ? 'Bid on the website' : 'Open on the website'),
               ),
-            ),
+            ]),
     );
   }
 

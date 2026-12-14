@@ -1,3 +1,4 @@
+import '../../../core/widgets/action_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -91,35 +92,27 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
           : _body(context, listing),
       bottomNavigationBar: listing == null
           ? null
-          : SafeArea(
-              minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      key: const Key('enquire-button'),
-                      onPressed: () => showEnquirySheet(context, subject: listing.title, listingId: listing.id),
-                      icon: const Icon(LucideIcons.messageCircle, size: 16),
-                      label: const Text('Enquire'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: canOrderNow(listing)
-                        ? ElevatedButton(
-                            key: const Key('order-now-button'),
-                            onPressed: () => _orderNow(listing),
-                            child: const FittedBox(child: Text('Order now')),
-                          )
-                        : ElevatedButton(
-                            key: const Key('quote-button'),
-                            onPressed: () => _requestQuote(listing),
-                            child: const FittedBox(child: Text('Request a quote')),
-                          ),
-                  ),
-                ],
+          : BottomActionBar(children: [
+              SecondaryAction(
+                key: const Key('enquire-button'),
+                label: 'Enquire',
+                icon: LucideIcons.messageCircle,
+                onPressed: () => showEnquirySheet(context, subject: listing.title, listingId: listing.id),
               ),
-            ),
+              canOrderNow(listing)
+                  ? PrimaryAction(
+                      key: const Key('order-now-button'),
+                      label: 'Order now',
+                      icon: LucideIcons.shoppingCart,
+                      onPressed: () => _orderNow(listing),
+                    )
+                  : PrimaryAction(
+                      key: const Key('quote-button'),
+                      label: 'Request a quote',
+                      icon: LucideIcons.fileText,
+                      onPressed: () => _requestQuote(listing),
+                    ),
+            ]),
     );
   }
 
@@ -204,11 +197,11 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
         // A product that can be ordered outright can still be quoted, e.g. for a large quantity.
         if (canOrderNow(l)) ...[
           const SizedBox(height: 16),
-          OutlinedButton.icon(
+          SecondaryAction(
             key: const Key('quote-button'),
+            label: 'Request a quote instead',
+            icon: LucideIcons.fileText,
             onPressed: () => _requestQuote(l),
-            icon: const Icon(LucideIcons.fileText, size: 16),
-            label: const Text('Request a quote instead'),
           ),
         ],
       ],

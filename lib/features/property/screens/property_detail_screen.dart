@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/widgets/action_buttons.dart';
 import '../../../core/models/building_model.dart';
 import '../../../core/models/property_model.dart';
 import '../../../core/network/api_config.dart';
@@ -186,12 +187,12 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
       ),
       if (property.buildingId != null && property.buildingId!.isNotEmpty) ...[
         const SizedBox(height: 12),
-        OutlinedButton.icon(
+        SecondaryAction(
           key: const Key('property-building'),
+          label: 'Part of ${property.buildingName ?? 'a building'}',
+          icon: LucideIcons.building2,
           onPressed: () => Navigator.push(
               context, MaterialPageRoute(builder: (_) => BuildingDetailScreen(buildingId: property.buildingId!))),
-          icon: const Icon(LucideIcons.building2, size: 16),
-          label: Text('Part of ${property.buildingName ?? 'a building'}'),
         ),
       ],
       if (property.description.trim().isNotEmpty) ...[
@@ -290,43 +291,21 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
   }
 
   Widget _bottomBar(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      decoration: const BoxDecoration(
-        color: AppTheme.surfaceColor,
-        border: Border(top: BorderSide(color: AppTheme.borderColor)),
+    return BottomActionBar(children: [
+      SecondaryAction(
+        key: const Key('property-enquire'),
+        label: 'Enquire',
+        icon: LucideIcons.messageCircle,
+        onPressed: () => showEnquirySheet(context, subject: property.title, propertyId: property.id),
       ),
-      child: SafeArea(
-        top: false,
-        child: Row(
-          children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                key: const Key('property-enquire'),
-                onPressed: () => showEnquirySheet(context, subject: property.title, propertyId: property.id),
-                icon: const Icon(LucideIcons.messageCircle, size: 16),
-                label: const Text('Enquire'),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: ElevatedButton(
-                key: const Key('place-purchase-order'),
-                onPressed: property.canPlacePurchaseOrder
-                    ? () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => PurchaseOrderScreen(property: property)),
-                        )
-                    : null,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.gold,
-                  foregroundColor: AppTheme.primaryColorDark,
-                ),
-                child: FittedBox(child: Text(property.canPlacePurchaseOrder ? 'Place purchase order' : 'Not available')),
-              ),
-            ),
-          ],
-        ),
+      PrimaryAction(
+        key: const Key('place-purchase-order'),
+        label: property.canPlacePurchaseOrder ? 'Purchase order' : 'Not available',
+        icon: property.canPlacePurchaseOrder ? LucideIcons.fileSignature : null,
+        onPressed: property.canPlacePurchaseOrder
+            ? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PurchaseOrderScreen(property: property)))
+            : null,
       ),
-    );
+    ]);
   }
 }

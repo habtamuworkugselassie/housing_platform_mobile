@@ -189,19 +189,22 @@ class _PurchaseAccountStepState extends ConsumerState<PurchaseAccountStep> {
           ),
         ],
         const SizedBox(height: 16),
-        ElevatedButton(
-          key: const Key('account-primary'),
-          onPressed: _busy ? null : (_registerMode ? _submitRegister : (_codeSent ? _confirmCode : _sendCode)),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.primaryColor,
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            key: const Key('account-primary'),
+            onPressed: _busy ? null : (_registerMode ? _submitRegister : (_codeSent ? _confirmCode : _sendCode)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.primaryColor,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              shape: const StadiumBorder(),
+            ),
+            child: _busy
+                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                : Text(_registerMode ? 'Create account & continue' : (_codeSent ? 'Verify & continue' : 'Send me a code'),
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
           ),
-          child: _busy
-              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-              : Text(_registerMode ? 'Create account & continue' : (_codeSent ? 'Verify & continue' : 'Send me a code'),
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
         ),
         if (!_registerMode)
           Center(
@@ -226,7 +229,8 @@ class _PurchaseAccountStepState extends ConsumerState<PurchaseAccountStep> {
             ),
             child: Text(text,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: active ? AppTheme.primaryColor : AppTheme.textSecondary)),
+                style:
+                    TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: active ? AppTheme.primaryColor : AppTheme.textSecondary)),
           ),
         ),
       );
@@ -256,7 +260,9 @@ class _PurchaseAccountStepState extends ConsumerState<PurchaseAccountStep> {
           child: Text(
             _attempted && errors['phone'] != null
                 ? errors['phone']!
-                : (_normalizedPhone != null ? 'Will be stored as ${_normalizedPhone!}' : 'We text sign-in codes to this number. It is also how the seller reaches you.'),
+                : (_normalizedPhone != null
+                    ? 'Will be stored as ${_normalizedPhone!}'
+                    : 'We text sign-in codes to this number. It is also how the seller reaches you.'),
             style: TextStyle(fontSize: 12, color: _attempted && errors['phone'] != null ? AppTheme.error : AppTheme.textSecondary),
           ),
         ),
@@ -272,8 +278,10 @@ class _PurchaseAccountStepState extends ConsumerState<PurchaseAccountStep> {
         const SizedBox(height: 14),
         ExpansionTile(
           tilePadding: EdgeInsets.zero,
-          title: const Text('Add a password (optional)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
-          subtitle: const Text('Without one you sign in with a code sent by SMS and email.', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+          title: const Text('Add a password (optional)',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
+          subtitle: const Text('Without one you sign in with a code sent by SMS and email.',
+              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
           children: [
             TextField(
               key: const Key('account-password'),
@@ -302,7 +310,9 @@ class _PurchaseAccountStepState extends ConsumerState<PurchaseAccountStep> {
           placeholder: _countryCode == '+251' ? '9XX XXX XXX' : 'Phone number',
         ),
         if (_attempted && _normalizedLoginPhone == null)
-          const Padding(padding: EdgeInsets.only(top: 6), child: Text('Enter a valid phone number.', style: TextStyle(fontSize: 12, color: AppTheme.error))),
+          const Padding(
+              padding: EdgeInsets.only(top: 6),
+              child: Text('Enter a valid phone number.', style: TextStyle(fontSize: 12, color: AppTheme.error))),
         if (_codeSent) ...[
           const SizedBox(height: 18),
           _label('6-digit code'),
@@ -316,12 +326,15 @@ class _PurchaseAccountStepState extends ConsumerState<PurchaseAccountStep> {
             ),
           ),
           const SizedBox(height: 6),
-          const Text('Sent by SMS and to the email on your account. It expires after 5 minutes.', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+          const Text('Sent by SMS and to the email on your account. It expires after 5 minutes.',
+              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
           TextButton(
-            onPressed: _busy ? null : () => setState(() {
-                  _codeSent = false;
-                  _code.clear();
-                }),
+            onPressed: _busy
+                ? null
+                : () => setState(() {
+                      _codeSent = false;
+                      _code.clear();
+                    }),
             child: const Text('Use a different number', style: TextStyle(fontSize: 12)),
           ),
         ],

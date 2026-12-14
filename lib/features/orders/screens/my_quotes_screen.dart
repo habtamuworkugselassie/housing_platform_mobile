@@ -1,3 +1,4 @@
+import '../../../core/widgets/action_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -161,10 +162,11 @@ class _MyQuotesScreenState extends ConsumerState<MyQuotesScreen> {
                   if (q.notes != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(q.notes!)),
                   if (q.canAccept && r.status == 'QUOTED') ...[
                     const SizedBox(height: 8),
-                    ElevatedButton(
+                    PrimaryAction(
                       key: Key('accept-${q.id}'),
+                      label: 'Accept and order',
+                      icon: Icons.check,
                       onPressed: () => _accept(r, q),
-                      child: const Text('Accept and order'),
                     ),
                   ],
                 ],
@@ -263,13 +265,7 @@ class _AcceptQuoteFormState extends ConsumerState<_AcceptQuoteForm> {
             PaymentMethodPicker(value: _payment, onChanged: (v) => setState(() => _payment = v)),
             if (_error != null) ...[const SizedBox(height: 8), InlineError(_error!)],
             const SizedBox(height: 12),
-            ElevatedButton(
-              key: const Key('accept-submit'),
-              onPressed: _busy ? null : _submit,
-              child: _busy
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Text('Place order'),
-            ),
+            PrimaryAction(key: const Key('accept-submit'), label: 'Place order', icon: Icons.check, loading: _busy, onPressed: _submit),
           ],
         ),
       ),

@@ -1,3 +1,4 @@
+import 'action_buttons.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -84,11 +85,7 @@ class LocationMap extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        OutlinedButton.icon(
-          onPressed: _navigate,
-          icon: const Icon(LucideIcons.navigation, size: 18),
-          label: const Text('Navigate'),
-        ),
+        SecondaryAction(label: 'Navigate', icon: LucideIcons.navigation, onPressed: _navigate),
       ],
     );
   }
@@ -253,7 +250,7 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
             ),
         if (signedIn) ...[
           const SizedBox(height: 12),
-          OutlinedButton(key: const Key('write-review'), onPressed: _write, child: const Text('Write a review')),
+          SecondaryAction(key: const Key('write-review'), label: 'Write a review', icon: LucideIcons.star, onPressed: _write),
         ],
       ],
     );
@@ -341,13 +338,7 @@ class _ReviewFormState extends State<_ReviewForm> {
               Text(_error!, key: const Key('review-error'), style: const TextStyle(color: AppTheme.error, fontSize: 13)),
             ],
             const SizedBox(height: 12),
-            ElevatedButton(
-              key: const Key('review-send'),
-              onPressed: _busy ? null : _send,
-              child: _busy
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Text('Submit review'),
-            ),
+            PrimaryAction(key: const Key('review-send'), label: 'Submit review', loading: _busy, onPressed: _send),
           ],
         ),
       ),

@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/widgets/action_buttons.dart';
 import '../../../core/models/order_model.dart';
 import '../../../core/network/api_config.dart';
 import '../../../core/network/api_exceptions.dart';
@@ -231,47 +232,48 @@ class _ProductOrderDetailScreenState extends ConsumerState<ProductOrderDetailScr
         if (_error != null) ...[const SizedBox(height: 12), InlineError(_error!)],
         const SizedBox(height: 12),
         if (o.can('pay'))
-          ElevatedButton.icon(
+          PrimaryAction(
             key: const Key('order-pay'),
-            onPressed: _busy ? null : _pay,
-            icon: const Icon(LucideIcons.creditCard, size: 18),
-            label: Text('Pay ${orderMoney(o.total, o.currency)} online'),
+            label: 'Pay ${orderMoney(o.total, o.currency)} online',
+            icon: LucideIcons.creditCard,
+            loading: _busy,
+            onPressed: _pay,
           ),
         if (o.can('uploadSlip'))
-          ElevatedButton.icon(
+          PrimaryAction(
             key: const Key('order-slip'),
-            onPressed: _busy ? null : _sendReceipt,
-            icon: const Icon(LucideIcons.upload, size: 18),
-            label: Text(o.hasSlip ? 'Send a new receipt' : 'Send the transfer receipt'),
+            label: o.hasSlip ? 'Send a new receipt' : 'Send the transfer receipt',
+            icon: LucideIcons.upload,
+            loading: _busy,
+            onPressed: _sendReceipt,
           ),
         if (o.can('confirmDelivery'))
-          ElevatedButton.icon(
+          PrimaryAction(
             key: const Key('order-delivered'),
-            onPressed: _busy
-                ? null
-                : () => _confirm('Confirm delivery', 'Confirm that you received this order in full.', 'I received it',
-                    () => service.confirmDelivery(o.id), 'Could not confirm the delivery.'),
-            icon: const Icon(LucideIcons.packageCheck, size: 18),
-            label: const Text('I received the order'),
+            label: 'I received the order',
+            icon: LucideIcons.packageCheck,
+            loading: _busy,
+            onPressed: () => _confirm('Confirm delivery', 'Confirm that you received this order in full.', 'I received it',
+                () => service.confirmDelivery(o.id), 'Could not confirm the delivery.'),
           ),
         if (o.can('cancel')) ...[
-          const SizedBox(height: 8),
-          OutlinedButton(
+          const SizedBox(height: 10),
+          SecondaryAction(
             key: const Key('order-cancel'),
+            label: 'Cancel order',
+            danger: true,
             onPressed: _busy
                 ? null
                 : () => _confirm('Cancel this order?', 'The seller is told. A payment already made is refunded under the seller\'s terms.',
                     'Cancel order', () => service.cancel(o.id), 'Could not cancel the order.'),
-            style: OutlinedButton.styleFrom(foregroundColor: AppTheme.error, side: const BorderSide(color: AppTheme.error)),
-            child: const Text('Cancel order'),
           ),
         ],
         if (webOnly) ...[
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
+          const SizedBox(height: 10),
+          SecondaryAction(
+            label: 'Returns, refunds and disputes on the website',
+            icon: LucideIcons.externalLink,
             onPressed: () => launchUrl(Uri.parse('${ApiConfig.baseOrigin}/my/orders/${o.id}'), mode: LaunchMode.externalApplication),
-            icon: const Icon(LucideIcons.externalLink, size: 16),
-            label: const Text('Returns, refunds and disputes on the website'),
           ),
         ],
         if (o.deliveryAddress != null || o.contactPhone != null) ...[

@@ -1,0 +1,114 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../../features/auth/screens/auth_screen.dart';
+import '../../features/orders/screens/my_orders_screen.dart';
+import '../../features/orders/screens/my_quotes_screen.dart';
+import '../../features/profile/screens/profile_screen.dart';
+import '../../features/purchase/screens/my_purchase_orders_screen.dart';
+import '../providers/auth_provider.dart';
+import '../theme/theme.dart';
+
+/// The account button that floats at the top right of every tab.
+///
+/// The bottom bar is the same four tabs for everyone; signing in adds nothing to it. A signed-in
+/// person gets their initial here, which opens their account menu; a visitor gets "Sign in".
+class AccountButton extends ConsumerWidget {
+  const AccountButton({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final auth = ref.watch(authProvider);
+    if (!auth.isAuthenticated) {
+      return Material(
+        color: AppTheme.violet50,
+        shape: const StadiumBorder(side: BorderSide(color: AppTheme.violet100)),
+        elevation: 2,
+        shadowColor: Colors.black26,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: const Key('account-sign-in'),
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AuthScreen())),
+          child: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(LucideIcons.circleUser, size: 18, color: AppTheme.primaryColorDark),
+              SizedBox(width: 6),
+              Text('Sign in', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.primaryColorDark)),
+            ]),
+          ),
+        ),
+      );
+    }
+    final first = auth.user?.firstName ?? '';
+    return Semantics(
+      button: true,
+      label: 'My account',
+      child: Material(
+        color: AppTheme.brandPanel,
+        shape: const CircleBorder(side: BorderSide(color: AppTheme.goldBright, width: 2)),
+        elevation: 3,
+        shadowColor: Colors.black38,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: const Key('account-button'),
+          onTap: () => showAccountMenu(context),
+          child: SizedBox(
+            width: 42,
+            height: 42,
+            child: Center(
+              child: Text(first.isNotEmpty ? first[0].toUpperCase() : 'U',
+                  style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.white, fontSize: 16)),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The signed-in person's places: profile, orders, quotes, property purchase orders.
+Future<void> showAccountMenu(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    backgroundColor: AppTheme.surfaceColor,
+    builder: (sheet) => Consumer(
+      builder: (context, ref, _) {
+        final user = ref.watch(authProvider).user;
+        void open(Widget screen) {
+          Navigator.pop(sheet);
+          Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+        }
+
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (user != null && (user.fullName.isNotEmpty || user.email.isNotEmpty))
+                ListTile(
+                  title: Text(user.fullName.isEmpty ? 'My account' : user.fullName, style: const TextStyle(fontWeight: FontWeight.w800)),
+                  subtitle: user.email.isEmpty ? null : Text(user.email),
+                ),
+              _item(const Key('menu-profile'), LucideIcons.user, 'Profile', () => open(const ProfileScreen())),
+              _item(const Key('menu-orders'), LucideIcons.package, 'My orders', () => open(const MyOrdersScreen())),
+              _item(const Key('menu-quotes'), LucideIcons.fileText, 'My quotes', () => open(const MyQuotesScreen())),
+              _item(const Key('menu-purchase-orders'), LucideIcons.fileSignature, 'My purchase orders',
+                  () => open(const MyPurchaseOrdersScreen())),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    ),
+  );
+}
+
+Widget _item(Key key, IconData icon, String label, VoidCallback onTap) => ListTile(
+      key: key,
+      leading: Icon(icon, color: AppTheme.primaryColor, size: 20),
+      title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+      trailing: const Icon(LucideIcons.chevronRight, size: 18, color: AppTheme.textSecondary),
+      onTap: onTap,
+    );

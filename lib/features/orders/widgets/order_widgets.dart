@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/widgets/action_buttons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/models/order_model.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/theme.dart';
@@ -55,20 +57,27 @@ class PaymentMethodPicker extends StatelessWidget {
     'ON_DELIVERY': 'Pay the seller when the goods arrive',
   };
 
+  static const _icons = {
+    'ONLINE': LucideIcons.creditCard,
+    'BANK_TRANSFER': LucideIcons.landmark,
+    'ON_DELIVERY': LucideIcons.truck,
+  };
+
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         for (final e in paymentMethodLabels.entries)
-          RadioListTile<String>(
-            key: Key('pay-${e.key}'),
-            value: e.key,
-            groupValue: value,
-            onChanged: (v) => onChanged(v!),
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-            title: Text(e.value, style: const TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: Text(_hints[e.key]!, style: const TextStyle(fontSize: 12)),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: ChoiceCard(
+              key: Key('pay-${e.key}'),
+              icon: _icons[e.key]!,
+              title: e.value,
+              subtitle: _hints[e.key]!,
+              selected: value == e.key,
+              onTap: () => onChanged(e.key),
+            ),
           ),
       ],
     );

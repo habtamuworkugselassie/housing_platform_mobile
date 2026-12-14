@@ -94,7 +94,9 @@ class _LiveBroadcastsScreenState extends ConsumerState<LiveBroadcastsScreen> {
                 eyebrow: 'Live from the expo',
                 title: 'Live now',
                 subtitle: 'Watch exhibitors and organizers broadcasting from the floor, or go live from your own booth.',
-                action: IconButton.filledTonal(
+                action: !widget.showBackButton
+                    ? null
+                    : IconButton.filledTonal(
                   onPressed: _loading ? null : _load,
                   icon: const Icon(LucideIcons.refreshCw, size: 18),
                   style: IconButton.styleFrom(backgroundColor: AppTheme.violet50, foregroundColor: AppTheme.primaryColorDark),

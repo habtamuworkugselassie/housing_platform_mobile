@@ -1,3 +1,4 @@
+import '../../../core/widgets/action_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -150,15 +151,14 @@ class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScr
         backgroundColor: AppTheme.scaffoldBackgroundColor,
         elevation: 0,
       ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-        child: ElevatedButton.icon(
+      bottomNavigationBar: BottomActionBar(children: [
+        PrimaryAction(
           key: const Key('org-enquire'),
+          label: 'Send an enquiry',
+          icon: LucideIcons.messageCircle,
           onPressed: () => showEnquirySheet(context, subject: org.name, organizationId: org.id),
-          icon: const Icon(LucideIcons.messageCircle, size: 18),
-          label: const Text('Send an enquiry'),
         ),
-      ),
+      ]),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
