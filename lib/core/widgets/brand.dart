@@ -1,3 +1,4 @@
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -42,7 +43,7 @@ class EyebrowPill extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Text(
-            text.toUpperCase(),
+            tr(text).toUpperCase(),
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
@@ -245,7 +246,7 @@ class TierBadge extends StatelessWidget {
         border: Border.all(color: gold ? AppTheme.goldLight : Colors.white.withValues(alpha: 0.2)),
       ),
       child: Text(
-        label.toUpperCase(),
+        tr(label).toUpperCase(),
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w800,

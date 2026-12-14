@@ -1,3 +1,4 @@
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import '../../../core/widgets/action_buttons.dart';
 import '../../../core/widgets/custom_back_button.dart';
 import '../../orders/screens/my_orders_screen.dart';
@@ -463,7 +464,7 @@ class _ProfileGroup extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Text(title.toUpperCase(),
+          child: Text(tr(title).toUpperCase(),
               style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: AppTheme.textSecondary)),
         ),
         Material(

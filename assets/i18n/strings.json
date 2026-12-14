@@ -6652,6 +6652,12 @@
   ]
  },
  {
+  "text": "Search products...",
+  "files": [
+   "lib/features/marketplace/screens/listings_browse.dart"
+  ]
+ },
+ {
   "text": "Search properties by title",
   "files": [
    "lib/features/workspace/banking/financing_offers_screen.dart"
@@ -6661,6 +6667,12 @@
   "text": "Search properties...",
   "files": [
    "lib/features/marketplace/screens/properties_browse.dart"
+  ]
+ },
+ {
+  "text": "Search services...",
+  "files": [
+   "lib/features/marketplace/screens/listings_browse.dart"
   ]
  },
  {
