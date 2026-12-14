@@ -3,6 +3,7 @@ import '../../../../core/models/property_model.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/property_image.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../saved/save_button.dart';
 
 class PropertyCard extends StatelessWidget {
   final PropertyModel property;
@@ -52,25 +53,7 @@ class PropertyCard extends StatelessWidget {
                 Positioned(
                   top: 12,
                   right: 12,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withAlpha(((0.1) * 255).toInt()),
-                          blurRadius: 4,
-                        ),
-                      ],
-                    ),
-                    child: IconButton(
-                      icon: const Icon(LucideIcons.heart,
-                          size: 20, color: AppTheme.textSecondary),
-                      onPressed: () {},
-                      constraints: const BoxConstraints(),
-                      padding: const EdgeInsets.all(8),
-                    ),
-                  ),
+                  child: SaveButton(propertyId: property.id, onPhoto: true),
                 ),
                 if (property.isFeatured)
                   Positioned(
@@ -321,8 +304,7 @@ class PropertyCard extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const Icon(LucideIcons.heart,
-                            size: 18, color: AppTheme.textSecondary),
+                        SaveButton(propertyId: property.id, size: 18),
                       ],
                     ),
                     if (property.realEstateCompanyName != null &&

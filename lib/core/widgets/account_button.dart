@@ -7,7 +7,9 @@ import '../../features/orders/screens/my_orders_screen.dart';
 import '../../features/orders/screens/my_quotes_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
 import '../../features/purchase/screens/my_purchase_orders_screen.dart';
+import '../../features/saved/saved_properties_screen.dart';
 import '../providers/auth_provider.dart';
+import '../providers/saved_properties_provider.dart';
 import '../theme/theme.dart';
 
 /// The account button that floats at the top right of every tab.
@@ -112,3 +114,52 @@ Widget _item(Key key, IconData icon, String label, VoidCallback onTap) => ListTi
       trailing: const Icon(LucideIcons.chevronRight, size: 18, color: AppTheme.textSecondary),
       onTap: onTap,
     );
+
+/// The floating heart beside the account button: the saved properties, with how many there are.
+/// It is there for everyone, because saving needs no account.
+class SavedButton extends ConsumerWidget {
+  const SavedButton({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final count = ref.watch(savedPropertiesProvider).length;
+    return Semantics(
+      button: true,
+      label: count == 0 ? 'Saved properties' : 'Saved properties, $count',
+      child: Material(
+        color: AppTheme.surfaceColor,
+        shape: const CircleBorder(side: BorderSide(color: AppTheme.borderColor)),
+        elevation: 2,
+        shadowColor: Colors.black26,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: const Key('saved-button'),
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SavedPropertiesScreen())),
+          child: SizedBox(
+            width: 42,
+            height: 42,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Icon(count > 0 ? Icons.favorite : LucideIcons.heart, size: 19, color: count > 0 ? AppTheme.error : AppTheme.textPrimary),
+                if (count > 0)
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: Container(
+                      constraints: const BoxConstraints(minWidth: 15),
+                      height: 15,
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: AppTheme.brandDeep, borderRadius: BorderRadius.circular(999)),
+                      child: Text('$count', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white)),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

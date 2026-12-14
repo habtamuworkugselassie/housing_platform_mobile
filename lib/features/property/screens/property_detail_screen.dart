@@ -17,6 +17,7 @@ import '../../../core/widgets/record_sections.dart';
 import '../../marketplace/screens/listing_detail_screen.dart' show FactRows;
 import '../../marketplace/screens/organization_detail_screen.dart';
 import '../../purchase/screens/purchase_order_screen.dart';
+import '../../saved/save_button.dart';
 import 'building_detail_screen.dart';
 
 /// A property, as a visitor sees it: pictures, price, facts, where it is, the banks' financing
@@ -69,6 +70,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
         leading: _roundButton(LucideIcons.arrowLeft, 'Back', () => Navigator.pop(context)),
         actions: [
           _roundButton(LucideIcons.share2, 'Share', () => Share.share('${property.title}\n$_webUrl')),
+          Padding(padding: const EdgeInsets.all(8), child: SaveButton(propertyId: property.id, onPhoto: true)),
           const SizedBox(width: 8),
         ],
       ),

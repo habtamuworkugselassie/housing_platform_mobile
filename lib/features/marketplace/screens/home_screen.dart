@@ -58,39 +58,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
-  void _performSearch(String query) {
-    ref.read(propertyProvider.notifier).loadInitial(
-      searchTerm: query.isEmpty ? null : query,
-      category: selectedCategory,
-    );
-  }
+  PropertyNotifier get _properties => ref.read(propertyProvider.notifier);
+  PropertyFilters get _filters => ref.read(propertyProvider).filters;
 
-  void _showFilterBottomSheet() {
-    final currentState = ref.read(propertyProvider);
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-        child: FilterBottomSheet(
-          initialMinPrice: currentState.minPrice,
-          initialMaxPrice: currentState.maxPrice,
-          initialBedrooms: currentState.bedrooms,
-          initialBathrooms: currentState.bathrooms,
-          onApply: (minPrice, maxPrice, bedrooms, bathrooms) {
-            ref.read(propertyProvider.notifier).loadInitial(
-              searchTerm: _searchController.text.trim().isEmpty ? null : _searchController.text,
-              category: selectedCategory,
-              minPrice: minPrice,
-              maxPrice: maxPrice,
-              bedrooms: bedrooms,
-              bathrooms: bathrooms,
-            );
-          },
-        ),
-      ),
-    );
+  void _performSearch(String query) => _properties.applyFilters(_filters.withSearch(query.trim().isEmpty ? null : query.trim()));
+
+  Future<void> _showFilterBottomSheet() async {
+    final chosen = await showPropertyFilters(context, _filters);
+    if (chosen != null) _properties.applyFilters(chosen);
   }
 
   /// "See all": the Properties section of the Marketplace tab.
@@ -109,10 +84,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       backgroundColor: AppTheme.scaffoldBackgroundColor,
       body: SafeArea(
         child: RefreshIndicator(
-          onRefresh: () => ref.read(propertyProvider.notifier).loadInitial(
-            searchTerm: _searchController.text.trim().isEmpty ? null : _searchController.text,
-            category: selectedCategory,
-          ),
+          onRefresh: () => _properties.applyFilters(_filters),
           child: SingleChildScrollView(
             controller: _scrollController,
             physics: const AlwaysScrollableScrollPhysics(),
@@ -137,10 +109,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     setState(() {
                       selectedCategory = category;
                     });
-                    ref.read(propertyProvider.notifier).loadInitial(
-                      searchTerm: _searchController.text.trim().isEmpty ? null : _searchController.text,
-                      category: category,
-                    );
+                    _properties.applyFilters(_filters.withType(category));
                   },
                 ),
                 const SizedBox(height: 24),

@@ -26,10 +26,6 @@ class _NoProperties extends PropertyService {
     String? status,
     String? city,
     String? type,
-    double? minPrice,
-    double? maxPrice,
-    int? bedrooms,
-    int? bathrooms,
   }) async {
     calls++;
     return pageOf<PropertyModel>(const []);

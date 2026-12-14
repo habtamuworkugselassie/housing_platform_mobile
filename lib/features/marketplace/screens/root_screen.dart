@@ -50,11 +50,17 @@ class _RootScreenState extends ConsumerState<RootScreen> {
       body: Stack(
         children: [
           IndexedStack(index: safeIndex, children: activeScreens),
-          // Top right of every tab: "Sign in" for a visitor, the account menu once signed in.
+          // Top right of every tab: saved properties, then "Sign in" or the account menu.
           const Positioned(
             top: 0,
             right: 12,
-            child: SafeArea(bottom: false, child: Padding(padding: EdgeInsets.only(top: 8), child: AccountButton())),
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [SavedButton(), SizedBox(width: 8), AccountButton()]),
+              ),
+            ),
           ),
         ],
       ),

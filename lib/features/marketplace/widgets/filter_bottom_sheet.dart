@@ -1,227 +1,165 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/providers/property_provider.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/action_buttons.dart';
+import '../../../core/widgets/browse_widgets.dart';
+
+/// Opens the property filters and returns the choice, or null when the sheet was dismissed.
+/// Search and the type chips stay as they are; this sets offer, city, price and rooms.
+Future<PropertyFilters?> showPropertyFilters(BuildContext context, PropertyFilters current) {
+  return showModalBottomSheet<PropertyFilters>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    backgroundColor: AppTheme.surfaceColor,
+    builder: (_) => FilterBottomSheet(current: current),
+  );
+}
 
 class FilterBottomSheet extends StatefulWidget {
-  final Function(double? minPrice, double? maxPrice, int? bedrooms, int? bathrooms) onApply;
-  final double? initialMinPrice;
-  final double? initialMaxPrice;
-  final int? initialBedrooms;
-  final int? initialBathrooms;
-
-  const FilterBottomSheet({
-    Key? key,
-    required this.onApply,
-    this.initialMinPrice,
-    this.initialMaxPrice,
-    this.initialBedrooms,
-    this.initialBathrooms,
-  }) : super(key: key);
+  final PropertyFilters current;
+  const FilterBottomSheet({super.key, required this.current});
 
   @override
   State<FilterBottomSheet> createState() => _FilterBottomSheetState();
 }
 
 class _FilterBottomSheetState extends State<FilterBottomSheet> {
-  late TextEditingController _minPriceController;
-  late TextEditingController _maxPriceController;
-  int? _selectedBedrooms;
-  int? _selectedBathrooms;
-
-  @override
-  void initState() {
-    super.initState();
-    _minPriceController = TextEditingController(
-        text: widget.initialMinPrice != null ? widget.initialMinPrice!.toStringAsFixed(0) : '');
-    _maxPriceController = TextEditingController(
-        text: widget.initialMaxPrice != null ? widget.initialMaxPrice!.toStringAsFixed(0) : '');
-    _selectedBedrooms = widget.initialBedrooms;
-    _selectedBathrooms = widget.initialBathrooms;
-  }
+  late final _city = TextEditingController(text: widget.current.city ?? '');
+  late final _min = TextEditingController(text: widget.current.minPrice?.toStringAsFixed(0) ?? '');
+  late final _max = TextEditingController(text: widget.current.maxPrice?.toStringAsFixed(0) ?? '');
+  late String? _offer = widget.current.offer;
+  late int? _bedrooms = widget.current.bedrooms;
+  late int? _bathrooms = widget.current.bathrooms;
+  String? _error;
 
   @override
   void dispose() {
-    _minPriceController.dispose();
-    _maxPriceController.dispose();
+    _city.dispose();
+    _min.dispose();
+    _max.dispose();
     super.dispose();
   }
 
-  void _applyFilters() {
-    final minPrice = double.tryParse(_minPriceController.text);
-    final maxPrice = double.tryParse(_maxPriceController.text);
-    widget.onApply(minPrice, maxPrice, _selectedBedrooms, _selectedBathrooms);
-    Navigator.pop(context);
+  void _apply() {
+    final min = double.tryParse(_min.text.replaceAll(',', '').trim());
+    final max = double.tryParse(_max.text.replaceAll(',', '').trim());
+    if (min != null && max != null && min > max) {
+      setState(() => _error = 'The lowest price is above the highest price.');
+      return;
+    }
+    Navigator.pop(
+      context,
+      widget.current.withSheet(
+        offer: _offer,
+        city: _city.text.trim().isEmpty ? null : _city.text.trim(),
+        minPrice: min,
+        maxPrice: max,
+        bedrooms: _bedrooms,
+        bathrooms: _bathrooms,
+      ),
+    );
   }
 
-  void _resetFilters() {
-    setState(() {
-      _minPriceController.clear();
-      _maxPriceController.clear();
-      _selectedBedrooms = null;
-      _selectedBathrooms = null;
-    });
-  }
+  void _reset() => setState(() {
+        _city.clear();
+        _min.clear();
+        _max.clear();
+        _offer = null;
+        _bedrooms = null;
+        _bathrooms = null;
+        _error = null;
+      });
+
+  InputDecoration _field(String label, {String? suffix}) => InputDecoration(
+        labelText: label,
+        suffixText: suffix,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppTheme.radiusInput)),
+      );
+
+  Widget _label(String text) => Padding(
+        padding: const EdgeInsets.only(top: 18, bottom: 10),
+        child: Text(text, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+      );
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: const BoxDecoration(
-        color: AppTheme.surfaceColor,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Filters',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.textPrimary,
-                    ),
-              ),
-              TextButton(
-                onPressed: _resetFilters,
-                child: const Text(
-                  'Reset',
-                  style: TextStyle(color: AppTheme.primaryColor),
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  child: Text('Filters', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          Text(
-            'Price Range',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.textPrimary,
-                ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _minPriceController,
-                  keyboardType: TextInputType.number,
-                  style: const TextStyle(color: AppTheme.textPrimary),
-                  decoration: const InputDecoration(
-                    labelText: 'Min Price',
-                    prefixText: '\$ ',
-                  ),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: TextField(
-                  controller: _maxPriceController,
-                  keyboardType: TextInputType.number,
-                  style: const TextStyle(color: AppTheme.textPrimary),
-                  decoration: const InputDecoration(
-                    labelText: 'Max Price',
-                    prefixText: '\$ ',
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          Text(
-            'Bedrooms',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.textPrimary,
-                ),
-          ),
-          const SizedBox(height: 12),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: List.generate(6, (index) {
-                final val = index == 0 ? null : index; // 0 means "Any"
-                final isSelected = _selectedBedrooms == val;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(val == null ? 'Any' : '$val+'),
-                    selected: isSelected,
-                    onSelected: (selected) {
-                      setState(() {
-                        _selectedBedrooms = val;
-                      });
-                    },
-                    selectedColor: AppTheme.primaryColor,
-                    backgroundColor: AppTheme.surfaceColor,
-                    labelStyle: TextStyle(
-                      color: isSelected ? Colors.white : AppTheme.textPrimary,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      side: BorderSide(
-                        color: isSelected ? AppTheme.primaryColor : AppTheme.borderColor,
-                      ),
-                    ),
-                  ),
-                );
-              }),
+                TextButton(key: const Key('filter-reset'), onPressed: _reset, child: const Text('Reset')),
+              ],
             ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            'Bathrooms',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.textPrimary,
-                ),
-          ),
-          const SizedBox(height: 12),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: List.generate(6, (index) {
-                final val = index == 0 ? null : index; // 0 means "Any"
-                final isSelected = _selectedBathrooms == val;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(val == null ? 'Any' : '$val+'),
-                    selected: isSelected,
-                    onSelected: (selected) {
-                      setState(() {
-                        _selectedBathrooms = val;
-                      });
-                    },
-                    selectedColor: AppTheme.primaryColor,
-                    backgroundColor: AppTheme.surfaceColor,
-                    labelStyle: TextStyle(
-                      color: isSelected ? Colors.white : AppTheme.textPrimary,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      side: BorderSide(
-                        color: isSelected ? AppTheme.primaryColor : AppTheme.borderColor,
-                      ),
-                    ),
+            _label('Looking to'),
+            PillChoices<String?>(
+              key: const Key('filter-offer'),
+              padding: EdgeInsets.zero,
+              values: const [null, 'FOR_SALE', 'FOR_RENTAL'],
+              selected: _offer,
+              label: (o) => switch (o) { 'FOR_SALE' => 'Buy', 'FOR_RENTAL' => 'Rent', _ => 'Buy or rent' },
+              onSelected: (o) => setState(() => _offer = o),
+            ),
+            _label('City'),
+            TextField(key: const Key('filter-city'), controller: _city, decoration: _field('e.g. Addis Ababa')),
+            _label('Price'),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    key: const Key('filter-min'),
+                    controller: _min,
+                    keyboardType: TextInputType.number,
+                    decoration: _field('From', suffix: 'ETB'),
                   ),
-                );
-              }),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    key: const Key('filter-max'),
+                    controller: _max,
+                    keyboardType: TextInputType.number,
+                    decoration: _field('To', suffix: 'ETB'),
+                  ),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 32),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _applyFilters,
-              child: const Text('Apply Filters'),
+            _label('Bedrooms'),
+            PillChoices<int?>(
+              key: const Key('filter-beds'),
+              padding: EdgeInsets.zero,
+              values: const [null, 1, 2, 3, 4, 5],
+              selected: _bedrooms,
+              label: (n) => n == null ? 'Any' : '$n+',
+              onSelected: (n) => setState(() => _bedrooms = n),
             ),
-          ),
-          const SizedBox(height: 16), // Bottom padding
-        ],
+            _label('Bathrooms'),
+            PillChoices<int?>(
+              key: const Key('filter-baths'),
+              padding: EdgeInsets.zero,
+              values: const [null, 1, 2, 3, 4],
+              selected: _bathrooms,
+              label: (n) => n == null ? 'Any' : '$n+',
+              onSelected: (n) => setState(() => _bathrooms = n),
+            ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(_error!, key: const Key('filter-error'), style: const TextStyle(color: AppTheme.error, fontSize: 13)),
+              ),
+            const SizedBox(height: 22),
+            PrimaryAction(key: const Key('filter-apply'), label: 'Show properties', onPressed: _apply),
+          ],
+        ),
       ),
     );
   }
