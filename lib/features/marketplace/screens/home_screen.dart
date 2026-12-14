@@ -12,6 +12,7 @@ import '../widgets/filter_bottom_sheet.dart';
 import '../../../core/providers/market_provider.dart';
 import '../../property/screens/property_detail_screen.dart';
 import '../../exhibition/screens/exhibitors_screen.dart';
+import '../../exhibition/screens/reservation_entry_screen.dart';
 import '../../exhibition/screens/visitor_badge_screen.dart';
 import '../../exhibition/widgets/exhibition_info_section.dart';
 
@@ -254,6 +255,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             title: 'Exhibitors',
             subtitle: 'Confirmed companies and their booths',
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ExhibitorsScreen())),
+          ),
+          const SizedBox(height: 10),
+          _entryCard(
+            context,
+            key: const Key('home-reserve'),
+            icon: LucideIcons.award,
+            title: 'Reserve a stand or package',
+            subtitle: 'For sponsors and exhibitors: reserve, check the status, pay',
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReservationEntryScreen())),
           ),
         ],
       ),

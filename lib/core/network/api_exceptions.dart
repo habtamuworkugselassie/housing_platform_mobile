@@ -32,3 +32,10 @@ class ValidationException extends ApiException {
   const ValidationException(String message, {this.errors})
       : super(message, statusCode: 400);
 }
+
+/// 409: the request clashes with a record that already exists; [details] says which.
+class ConflictException extends ApiException {
+  final Map<String, dynamic>? details;
+  const ConflictException(String message, {this.details})
+      : super(message, statusCode: 409);
+}
