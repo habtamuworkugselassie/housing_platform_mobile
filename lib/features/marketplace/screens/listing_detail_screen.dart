@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/models/market_model.dart';
+import '../../../core/models/order_model.dart';
 import '../../../core/network/api_config.dart';
 import '../../../core/network/media_helper.dart';
 import '../../../core/providers/market_provider.dart';
@@ -12,11 +13,15 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/browse_widgets.dart';
 import '../../../core/widgets/custom_back_button.dart';
 import '../../../core/widgets/enquiry_sheet.dart';
+import '../../orders/screens/product_order_create_screen.dart';
+import '../../orders/widgets/order_widgets.dart';
+import '../../orders/widgets/quote_request_sheet.dart';
 import '../widgets/market_listing_card.dart';
 import 'organization_detail_screen.dart';
 
 /// A product or service: pictures, price, specifications, delivery terms and the seller.
-/// The visitor's action here is an enquiry; ordering and quotes are on the website for now.
+/// The visitor's actions: order a fixed-price product, ask for a quote, or send an enquiry.
+/// Ordering and quotes need an account, offered on the spot.
 class ListingDetailScreen extends ConsumerStatefulWidget {
   final String slug;
 
@@ -51,6 +56,16 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
     }
   }
 
+  Future<void> _orderNow(MarketListing listing) async {
+    if (!await ensureSignedIn(context, ref) || !mounted) return;
+    Navigator.push(context, MaterialPageRoute(builder: (_) => ProductOrderCreateScreen(listing: listing)));
+  }
+
+  Future<void> _requestQuote(MarketListing listing) async {
+    if (!await ensureSignedIn(context, ref) || !mounted) return;
+    await showQuoteRequestSheet(context, listing);
+  }
+
   String get _webUrl => '${ApiConfig.baseOrigin}/marketplace/listings/${widget.slug}';
 
   @override
@@ -78,11 +93,31 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
           ? null
           : SafeArea(
               minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: ElevatedButton.icon(
-                key: const Key('enquire-button'),
-                onPressed: () => showEnquirySheet(context, subject: listing.title, listingId: listing.id),
-                icon: const Icon(LucideIcons.messageCircle, size: 18),
-                label: Text(listing.hasPrice ? 'Enquire' : 'Ask for the price'),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const Key('enquire-button'),
+                      onPressed: () => showEnquirySheet(context, subject: listing.title, listingId: listing.id),
+                      icon: const Icon(LucideIcons.messageCircle, size: 16),
+                      label: const Text('Enquire'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: canOrderNow(listing)
+                        ? ElevatedButton(
+                            key: const Key('order-now-button'),
+                            onPressed: () => _orderNow(listing),
+                            child: const FittedBox(child: Text('Order now')),
+                          )
+                        : ElevatedButton(
+                            key: const Key('quote-button'),
+                            onPressed: () => _requestQuote(listing),
+                            child: const FittedBox(child: Text('Request a quote')),
+                          ),
+                  ),
+                ],
               ),
             ),
     );
@@ -166,12 +201,16 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
               ],
             ),
           ),
-        const SizedBox(height: 16),
-        OutlinedButton.icon(
-          onPressed: () => launchUrl(Uri.parse(_webUrl), mode: LaunchMode.externalApplication),
-          icon: const Icon(LucideIcons.externalLink, size: 16),
-          label: Text(l.isProduct ? 'Order or request a quote on the website' : 'Request a quote on the website'),
-        ),
+        // A product that can be ordered outright can still be quoted, e.g. for a large quantity.
+        if (canOrderNow(l)) ...[
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            key: const Key('quote-button'),
+            onPressed: () => _requestQuote(l),
+            icon: const Icon(LucideIcons.fileText, size: 16),
+            label: const Text('Request a quote instead'),
+          ),
+        ],
       ],
     );
   }

@@ -1,3 +1,5 @@
+import '../../orders/screens/my_orders_screen.dart';
+import '../../orders/screens/my_quotes_screen.dart';
 import '../../purchase/screens/my_purchase_orders_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -144,6 +146,20 @@ class _ProfileContent extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
             ),
+          ),
+          const SizedBox(height: 12),
+          _ProfileAction(
+            key: const Key('profile-orders'),
+            icon: LucideIcons.package,
+            label: 'My orders',
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyOrdersScreen())),
+          ),
+          const SizedBox(height: 12),
+          _ProfileAction(
+            key: const Key('profile-quotes'),
+            icon: LucideIcons.fileText,
+            label: 'My quotes',
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyQuotesScreen())),
           ),
           const SizedBox(height: 12),
           _ProfileAction(
