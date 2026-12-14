@@ -82,6 +82,9 @@ class FakeMarketService extends MarketService {
   Future<MarketListing> listing(String slug) async => [...products, ...services].firstWhere((l) => l.slug == slug);
 
   @override
+  Future<List<MarketListing>> listingsOf(String organizationId) async => [...products, ...services];
+
+  @override
   Future<PagedResponse<Tender>> tenders({String? query, String? status, String? organizationId, int page = 0, int size = 18}) async {
     tenderCalls.add({'q': query, 'status': status, 'page': page});
     if (fail) throw Exception('offline');

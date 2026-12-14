@@ -1,4 +1,5 @@
 import '../network/api_client.dart';
+import '../models/building_model.dart';
 import '../models/property_model.dart';
 import '../models/page_model.dart';
 import '../models/review_model.dart';
@@ -125,4 +126,26 @@ class PropertyService {
       data: data,
     );
   }
+
+  static Map<String, dynamic> _json(dynamic e) => e is Map<String, dynamic> ? e : Map<String, dynamic>.from(e as Map);
+
+  static List<T> _list<T>(dynamic data, T Function(Map<String, dynamic>) from) =>
+      data is List ? data.map((e) => from(_json(e))).toList() : <T>[];
+
+  /// Banks' loans offered on this property. Public.
+  Future<List<FinancingOffer>> getFinancingOffers(String propertyId) async =>
+      _list((await _apiClient.get('/properties/$propertyId/financing-offers')).data, FinancingOffer.fromJson);
+
+  /// Public: a company's buildings.
+  Future<List<BuildingModel>> getBuildingsByOrganization(String organizationId) async =>
+      _list((await _apiClient.get('/buildings/organization/$organizationId/list')).data, BuildingModel.fromJson);
+
+  Future<BuildingModel> getBuilding(String id) async =>
+      BuildingModel.fromJson(_json((await _apiClient.get('/buildings/$id')).data));
+
+  Future<List<PropertyModel>> getBuildingUnits(String buildingId) async =>
+      _list((await _apiClient.get('/buildings/$buildingId/units')).data, PropertyModel.fromJson);
+
+  Future<List<FinancingOffer>> getBuildingFinancingOffers(String buildingId) async =>
+      _list((await _apiClient.get('/buildings/$buildingId/financing-offers')).data, FinancingOffer.fromJson);
 }

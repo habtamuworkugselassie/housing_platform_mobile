@@ -1,788 +1,314 @@
-import 'dart:io' show Platform;
-
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
-import '../../../core/theme/theme.dart';
-import '../../../core/models/property_model.dart';
-import '../../../core/widgets/property_image.dart';
-import '../../../core/providers/review_provider.dart';
-import '../../../core/providers/auth_provider.dart';
-import '../../purchase/screens/purchase_order_screen.dart';
 
-class PropertyDetailScreen extends ConsumerWidget {
+import '../../../core/models/building_model.dart';
+import '../../../core/models/property_model.dart';
+import '../../../core/network/api_config.dart';
+import '../../../core/providers/auth_provider.dart';
+import '../../../core/providers/property_provider.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/widgets/browse_widgets.dart';
+import '../../../core/widgets/enquiry_sheet.dart';
+import '../../../core/widgets/property_image.dart';
+import '../../../core/widgets/record_sections.dart';
+import '../../marketplace/screens/listing_detail_screen.dart' show FactRows;
+import '../../marketplace/screens/organization_detail_screen.dart';
+import '../../purchase/screens/purchase_order_screen.dart';
+import 'building_detail_screen.dart';
+
+/// A property, as a visitor sees it: pictures, price, facts, where it is, the banks' financing
+/// offers, the company behind it and reviews. The visitor's actions are an enquiry, a call and a
+/// purchase order.
+class PropertyDetailScreen extends ConsumerStatefulWidget {
+  /// The list's copy, shown at once; the full record replaces it when it arrives.
   final PropertyModel property;
 
-  const PropertyDetailScreen({Key? key, required this.property})
-      : super(key: key);
+  const PropertyDetailScreen({Key? key, required this.property}) : super(key: key);
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PropertyDetailScreen> createState() => _PropertyDetailScreenState();
+}
+
+class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
+  late PropertyModel property = widget.property;
+  List<FinancingOffer> _offers = const [];
+  int _image = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+  }
+
+  /// Both are extras: a failure leaves the list's copy on screen and the offers section out.
+  Future<void> _refresh() async {
+    final service = ref.read(propertyServiceProvider);
+    try {
+      final fresh = await service.getPropertyById(property.id);
+      if (mounted) setState(() => property = fresh);
+    } catch (_) {}
+    try {
+      final offers = await service.getFinancingOffers(property.id);
+      if (mounted) setState(() => _offers = offers);
+    } catch (_) {}
+  }
+
+  String get _webUrl => '${ApiConfig.baseOrigin}/properties/${property.id}';
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
       extendBodyBehindAppBar: true,
-      appBar: _buildTransparentAppBar(context, ref),
-      body: Stack(
-        children: [
-          SingleChildScrollView(
-            padding: const EdgeInsets.only(bottom: 100),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildImageHeader(context),
-                _buildContentBody(context, ref),
-              ],
-            ),
-          ),
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: _buildBottomActionBar(context),
-          )
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: _roundButton(LucideIcons.arrowLeft, 'Back', () => Navigator.pop(context)),
+        actions: [
+          _roundButton(LucideIcons.share2, 'Share', () => Share.share('${property.title}\n$_webUrl')),
+          const SizedBox(width: 8),
         ],
       ),
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          _gallery(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: _content(context)),
+          ),
+        ],
+      ),
+      bottomNavigationBar: _bottomBar(context),
     );
   }
 
-  bool _checkAuth(BuildContext context, WidgetRef ref) {
-    final authState = ref.read(authProvider);
-    if (authState.user == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please log in to perform this action.'),
-          backgroundColor: AppTheme.error,
+  Widget _roundButton(IconData icon, String tooltip, VoidCallback onPressed) {
+    return Padding(
+      padding: const EdgeInsets.all(8),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppTheme.surfaceColor,
+          shape: BoxShape.circle,
+          border: Border.all(color: AppTheme.borderColor),
         ),
-      );
-      return false;
-    }
-    return true;
-  }
-
-  AppBar _buildTransparentAppBar(BuildContext context, WidgetRef ref) {
-    return AppBar(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      leading: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppTheme.surfaceColor,
-            shape: BoxShape.circle,
-            border: Border.all(color: AppTheme.borderColor),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.06),
-                blurRadius: 4,
-              ),
-            ],
-          ),
-          child: IconButton(
-            icon: const Icon(LucideIcons.arrowLeft,
-                color: AppTheme.textPrimary, size: 20),
-            onPressed: () => Navigator.pop(context),
-          ),
+        child: IconButton(
+          tooltip: tooltip,
+          icon: Icon(icon, color: AppTheme.textPrimary, size: 20),
+          onPressed: onPressed,
         ),
       ),
-      actions: [
-        Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppTheme.surfaceColor,
-              shape: BoxShape.circle,
-              border: Border.all(color: AppTheme.borderColor),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
-                  blurRadius: 4,
-                ),
-              ],
-            ),
-            child: IconButton(
-              icon: const Icon(LucideIcons.share2,
-                  color: AppTheme.textPrimary, size: 20),
-              onPressed: () {
-                Share.share('Check out this property: ${property.title}');
-              },
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppTheme.surfaceColor,
-              shape: BoxShape.circle,
-              border: Border.all(color: AppTheme.borderColor),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
-                  blurRadius: 4,
-                ),
-              ],
-            ),
-            child: IconButton(
-              icon: const Icon(LucideIcons.heart,
-                  color: AppTheme.textPrimary, size: 20),
-              onPressed: () {
-                if (_checkAuth(context, ref)) {
-                  // TODO: Toggle favorite
-                }
-              },
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-      ],
     );
   }
 
-  Widget _buildImageHeader(BuildContext context) {
+  Widget _gallery() {
+    final urls = property.imageUrls;
     return SizedBox(
-      height: 350,
-      width: double.infinity,
+      height: 320,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          PropertyImage(
-            imageUrl: property.imageUrl,
-            propertyType: property.type,
-            height: 350,
-            width: double.infinity,
-            fit: BoxFit.cover,
-          ),
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.black.withValues(alpha: 0.4),
-                  Colors.transparent,
-                  Colors.transparent,
-                  AppTheme.scaffoldBackgroundColor,
-                ],
-                stops: const [0.0, 0.3, 0.8, 1.0],
-              ),
+          if (urls.length <= 1)
+            PropertyImage(imageUrl: property.imageUrl, propertyType: property.type, height: 320, width: double.infinity)
+          else
+            PageView.builder(
+              key: const Key('property-gallery'),
+              itemCount: urls.length,
+              onPageChanged: (i) => setState(() => _image = i),
+              itemBuilder: (_, i) =>
+                  PropertyImage(imageUrl: urls[i], propertyType: property.type, height: 320, width: double.infinity),
             ),
-          ),
           Positioned(
             left: 16,
-            bottom: 24,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: AppTheme.primaryColor,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                property.type,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
+            bottom: 16,
+            child: Wrap(spacing: 6, children: [
+              TagChip(enumLabel(property.type), background: AppTheme.primaryColor, foreground: Colors.white),
+              if (categoryLabel(property.category) != null) TagChip(categoryLabel(property.category)!),
+              if (property.status.toUpperCase() != 'AVAILABLE')
+                TagChip(enumLabel(property.status), background: const Color(0xFFF3F4F6), foreground: AppTheme.textSecondary),
+            ]),
+          ),
+          if (urls.length > 1)
+            Positioned(
+              right: 16,
+              bottom: 16,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(999)),
+                child: Text('${_image + 1} / ${urls.length}', style: const TextStyle(color: Colors.white, fontSize: 12)),
               ),
             ),
-          )
         ],
       ),
     );
   }
 
-  Widget _buildContentBody(BuildContext context, WidgetRef ref) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppTheme.scaffoldBackgroundColor,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+  List<Widget> _content(BuildContext context) {
+    final details = <String, String>{
+      if (categoryLabel(property.category) != null) 'Offer': categoryLabel(property.category)!,
+      'Type': enumLabel(property.type),
+      if (property.constructionStatus != null) 'Construction': enumLabel(property.constructionStatus),
+      if (property.constructionPercentage != null) 'Progress': '${property.constructionPercentage}%',
+      if (property.floorNumber != null)
+        'Floor': property.totalFloors == null ? '${property.floorNumber}' : '${property.floorNumber} of ${property.totalFloors}',
+      if (property.unitNumber != null && property.unitNumber!.isNotEmpty) 'Unit': property.unitNumber!,
+      'Furnished': property.fullyFurnished ? 'Yes' : 'No',
+      if (property.address.isNotEmpty) 'Address': property.address,
+    };
+    return [
+      Text(property.title,
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppTheme.textPrimary, height: 1.2)),
+      const SizedBox(height: 6),
+      Text(property.priceLabel,
+          key: const Key('property-price'),
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppTheme.primaryColorDark)),
+      if (property.priceETB > 0 && property.priceUSD > 0)
+        Text('USD ${property.priceUSD.toStringAsFixed(0)}', style: const TextStyle(color: AppTheme.textSecondary)),
+      if (property.location.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        Row(children: [
+          const Icon(LucideIcons.mapPin, size: 16, color: AppTheme.textSecondary),
+          const SizedBox(width: 6),
+          Expanded(child: Text(property.location, style: const TextStyle(color: AppTheme.textSecondary))),
+        ]),
+      ],
+      const SizedBox(height: 16),
+      Row(
+        children: [
+          _spec(LucideIcons.bed, '${property.bedrooms} beds'),
+          const SizedBox(width: 8),
+          _spec(LucideIcons.bath, '${property.bathrooms} baths'),
+          const SizedBox(width: 8),
+          _spec(LucideIcons.maximize, '${property.area.toStringAsFixed(property.area % 1 == 0 ? 0 : 1)} m²'),
+        ],
       ),
-      transform: Matrix4.translationValues(0, -20, 0),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      if (property.buildingId != null && property.buildingId!.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          key: const Key('property-building'),
+          onPressed: () => Navigator.push(
+              context, MaterialPageRoute(builder: (_) => BuildingDetailScreen(buildingId: property.buildingId!))),
+          icon: const Icon(LucideIcons.building2, size: 16),
+          label: Text('Part of ${property.buildingName ?? 'a building'}'),
+        ),
+      ],
+      if (property.description.trim().isNotEmpty) ...[
+        const SectionTitle('Description'),
+        Text(property.description, style: const TextStyle(color: AppTheme.textPrimary, height: 1.5)),
+      ],
+      const SectionTitle('Details'),
+      FactRows(details),
+      if (_offers.isNotEmpty) ...[
+        const SectionTitle('Financing offers'),
+        FinancingOffersList(_offers),
+      ],
+      if (property.latitude != null && property.longitude != null) ...[
+        const SectionTitle('Location'),
+        LocationMap(latitude: property.latitude!, longitude: property.longitude!),
+      ],
+      const SectionTitle('Listed by'),
+      _companyCard(context),
+      const SectionTitle('Reviews'),
+      ReviewsSection(
+        load: () => ref.read(propertyServiceProvider).getReviews(property.id),
+        submit: (rating, comment) => ref.read(propertyServiceProvider).submitReview(
+              property.id,
+              rating,
+              comment,
+              userId: ref.read(authProvider).user?.userId,
+            ),
+      ),
+    ];
+  }
+
+  Widget _spec(IconData icon, String label) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        decoration: BoxDecoration(
+          color: AppTheme.surfaceColor,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppTheme.borderColor),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(
-                    property.title,
-                    style: Theme.of(context).textTheme.displayMedium,
-                  ),
-                ),
-                Text(
-                  property.priceLabel,
-                  style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                        color: AppTheme.primaryColor,
-                      ),
-                ),
-              ],
+            Icon(icon, size: 16, color: AppTheme.primaryColor),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
             ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                const Icon(LucideIcons.mapPin,
-                    size: 16, color: AppTheme.textSecondary),
-                const SizedBox(width: 6),
-                Text(
-                  property.location,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: AppTheme.textSecondary,
-                      ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            _buildSpecsRow(context),
-            const SizedBox(height: 24),
-            Text(
-              'Description',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              property.description,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    height: 1.5,
-                  ),
-            ),
-            if (property.latitude != null && property.longitude != null) ...[
-              const SizedBox(height: 24),
-              Text(
-                'Location',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 12),
-              _buildMapSection(context),
-            ],
-            const SizedBox(height: 24),
-            Text(
-              'Listing Agent',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 12),
-            _buildAgentCard(context),
-            const SizedBox(height: 24),
-            Text(
-              'Reviews',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 12),
-            _buildReviewSection(context, ref),
           ],
         ),
       ),
     );
   }
 
-  Future<void> _openInMapsForRouting(double lat, double lng) async {
-    final String url = Platform.isIOS
-        ? 'http://maps.apple.com/?daddr=$lat,$lng'
-        : 'https://www.google.com/maps/dir/?api=1&destination=$lat,$lng';
-    final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
-  }
-
-  Widget _buildMapSection(BuildContext context) {
-    final lat = property.latitude!;
-    final lng = property.longitude!;
-    final center = LatLng(lat, lng);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: SizedBox(
-            height: 220,
-            width: double.infinity,
-            child: FlutterMap(
-              options: MapOptions(
-                initialCenter: center,
-                initialZoom: 15,
-                interactionOptions: const InteractionOptions(
-                  flags: InteractiveFlag.drag |
-                      InteractiveFlag.pinchZoom |
-                      InteractiveFlag.doubleTapZoom,
-                ),
-              ),
-              children: [
-                TileLayer(
-                  urlTemplate:
-                      'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'com.housingplatform.mobile',
-                  subdomains: const ['a', 'b', 'c'],
-                ),
-                MarkerLayer(
-                  markers: [
-                    Marker(
-                      point: center,
-                      width: 40,
-                      height: 40,
-                      child: const Icon(
-                        LucideIcons.mapPin,
-                        color: AppTheme.primaryColor,
-                        size: 40,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+  Widget _companyCard(BuildContext context) {
+    final companyId = property.realEstateCompanyId;
+    return Material(
+      color: AppTheme.surfaceColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+        side: const BorderSide(color: AppTheme.borderColor),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        key: const Key('property-company'),
+        onTap: companyId == null || companyId.isEmpty
+            ? null
+            : () => Navigator.push(context, MaterialPageRoute(builder: (_) => OrganizationDetailScreen(organizationId: companyId))),
+        leading: CompanyLogo(name: property.agent.organization, size: 44),
+        title: Row(
+          children: [
+            Flexible(
+              child: Text(property.agent.organization,
+                  style: const TextStyle(fontWeight: FontWeight.w700), overflow: TextOverflow.ellipsis),
             ),
-          ),
+            if (property.showVerificationBadge) ...[
+              const SizedBox(width: 4),
+              const Icon(LucideIcons.badgeCheck, size: 16, color: AppTheme.verifiedBadgeBlue),
+            ],
+          ],
         ),
-        const SizedBox(height: 12),
-        SizedBox(
-          height: 44,
-          child: OutlinedButton.icon(
-            onPressed: () => _openInMapsForRouting(lat, lng),
-            icon: const Icon(LucideIcons.navigation,
-                size: 20, color: AppTheme.primaryColor),
-            label: const Text('Navigate'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppTheme.primaryColor,
-              side: const BorderSide(color: AppTheme.primaryColor),
-            ),
-          ),
-        ),
-      ],
+        subtitle: property.verificationBadgeLabel == null ? null : Text(property.verificationBadgeLabel!),
+        trailing: property.hasPhone
+            ? IconButton(
+                key: const Key('property-call'),
+                tooltip: 'Call',
+                icon: const Icon(LucideIcons.phoneCall, color: AppTheme.success, size: 20),
+                onPressed: () => callNumber(property.agent.phone),
+              )
+            : const Icon(LucideIcons.chevronRight, size: 18, color: AppTheme.textSecondary),
+      ),
     );
   }
 
-  Widget _buildSpecsRow(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _buildSpecItem(
-              context, LucideIcons.bed, '${property.bedrooms} Beds'),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _buildSpecItem(
-              context, LucideIcons.bath, '${property.bathrooms} Baths'),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _buildSpecItem(
-              context, LucideIcons.maximize, '${property.area} m²'),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSpecItem(BuildContext context, IconData icon, String label) {
+  Widget _bottomBar(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      decoration: const BoxDecoration(
         color: AppTheme.surfaceColor,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.borderColor),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 16, color: AppTheme.primaryColor),
-          const SizedBox(width: 4),
-          Expanded(
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.textPrimary,
-                    fontSize: 12,
-                  ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAgentCard(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.surfaceColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppTheme.borderColor),
-      ),
-      child: Row(
-        children: [
-          AgentAvatarImage(
-            imageUrl: property.agent.imageUrl,
-            size: 56,
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  property.agent.name,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        property.agent.organization,
-                        style: Theme.of(context).textTheme.bodyMedium,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    if (property.showVerificationBadge &&
-                        property.verificationBadgeLabel != null) ...[
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color:
-                              AppTheme.verifiedBadgeBlue.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                              color: AppTheme.verifiedBadgeBlue
-                                  .withValues(alpha: 0.5)),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(LucideIcons.badgeCheck,
-                                size: 12, color: AppTheme.verifiedBadgeBlue),
-                            const SizedBox(width: 4),
-                            Text(
-                              property.verificationBadgeLabel!,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelSmall
-                                  ?.copyWith(
-                                    color: AppTheme.verifiedBadgeBlue,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ],
-            ),
-          ),
-          InkWell(
-            onTap: () {
-              // TODO: Implement chat functionality
-            },
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppTheme.primaryColor.withValues(alpha: 0.2),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(LucideIcons.messageCircle,
-                  color: AppTheme.primaryColor, size: 20),
-            ),
-          ),
-          const SizedBox(width: 8),
-          InkWell(
-            onTap: () async {
-              final Uri launchUri = Uri(
-                scheme: 'tel',
-                path: property.agent.phone,
-              );
-              if (await canLaunchUrl(launchUri)) {
-                await launchUrl(launchUri);
-              }
-            },
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppTheme.success.withValues(alpha: 0.2),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(LucideIcons.phoneCall,
-                  color: AppTheme.success, size: 20),
-            ),
-          )
-        ],
-      ),
-    );
-  }
-
-  Widget _buildReviewSection(BuildContext context, WidgetRef ref) {
-    final reviewState = ref.watch(reviewProvider(property.id));
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (reviewState.isLoading)
-          const Center(
-              child: CircularProgressIndicator(color: AppTheme.primaryColor))
-        else if (reviewState.error != null)
-          Text(
-            'Failed to load reviews.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppTheme.error,
-                ),
-          )
-        else if (reviewState.reviews.isEmpty)
-          Text(
-            'No reviews yet.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppTheme.textSecondary,
-                ),
-          )
-        else
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: reviewState.reviews.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 16),
-            itemBuilder: (context, index) {
-              final review = reviewState.reviews[index];
-              return Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppTheme.surfaceColor,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.borderColor),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 16,
-                          backgroundImage: review.userImageUrl != null
-                              ? NetworkImage(review.userImageUrl!)
-                              : null,
-                          child: review.userImageUrl == null
-                              ? const Icon(LucideIcons.user, size: 16)
-                              : null,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            review.userName,
-                            style: Theme.of(context).textTheme.titleSmall,
-                          ),
-                        ),
-                        Row(
-                          children: List.generate(5, (starIndex) {
-                            return Icon(
-                              starIndex < review.rating
-                                  ? Icons.star
-                                  : Icons.star_border,
-                              size: 14,
-                              color: AppTheme.primaryColor,
-                            );
-                          }),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      review.comment,
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        const SizedBox(height: 16),
-        OutlinedButton(
-          onPressed: () {
-            if (_checkAuth(context, ref)) {
-              _showReviewDialog(context, ref);
-            }
-          },
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppTheme.primaryColor,
-            side: const BorderSide(color: AppTheme.primaryColor),
-          ),
-          child: const Text('Write a Review'),
-        ),
-      ],
-    );
-  }
-
-  void _showReviewDialog(BuildContext context, WidgetRef ref) {
-    int rating = 5;
-    final commentController = TextEditingController();
-    bool isSubmitting = false;
-
-    showDialog(
-      context: context,
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setState) {
-            return AlertDialog(
-              backgroundColor: AppTheme.surfaceColor,
-              title: const Text('Write a Review',
-                  style: TextStyle(color: AppTheme.textPrimary)),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(5, (index) {
-                      return IconButton(
-                        icon: Icon(
-                          index < rating ? Icons.star : Icons.star_border,
-                          color: AppTheme.primaryColor,
-                          size: 32,
-                        ),
-                        onPressed: () {
-                          setState(() {
-                            rating = index + 1;
-                          });
-                        },
-                      );
-                    }),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: commentController,
-                    style: const TextStyle(color: AppTheme.textPrimary),
-                    decoration: const InputDecoration(
-                      hintText: 'Enter your review here...',
-                      hintStyle: TextStyle(color: AppTheme.textSecondary),
-                      border: OutlineInputBorder(),
-                      enabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: AppTheme.borderColor),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: AppTheme.primaryColor),
-                      ),
-                    ),
-                    maxLines: 3,
-                  ),
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: isSubmitting ? null : () => Navigator.pop(context),
-                  child: const Text('Cancel',
-                      style: TextStyle(color: AppTheme.textSecondary)),
-                ),
-                ElevatedButton(
-                  onPressed: isSubmitting
-                      ? null
-                      : () async {
-                          final comment = commentController.text.trim();
-                          if (comment.isEmpty) return;
-
-                          final authState = ref.read(authProvider);
-                          final userId = authState.user?.userId;
-
-                          setState(() {
-                            isSubmitting = true;
-                          });
-
-                          try {
-                            await ref
-                                .read(reviewProvider(property.id).notifier)
-                                .submitReview(
-                                  rating,
-                                  comment,
-                                  userId: (userId != null && userId.isNotEmpty)
-                                      ? userId
-                                      : null,
-                                );
-
-                            if (context.mounted) {
-                              Navigator.pop(context);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content:
-                                      Text('Review submitted successfully!'),
-                                  backgroundColor: AppTheme.success,
-                                ),
-                              );
-                            }
-                          } catch (e) {
-                            if (context.mounted) {
-                              setState(() {
-                                isSubmitting = false;
-                              });
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('Failed to submit review: $e'),
-                                  backgroundColor: AppTheme.error,
-                                ),
-                              );
-                            }
-                          }
-                        },
-                  child: isSubmitting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Text('Submit'),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildBottomActionBar(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppTheme.surfaceColor,
-        border: const Border(top: BorderSide(color: AppTheme.borderColor)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 20,
-            offset: const Offset(0, -5),
-          ),
-        ],
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+        border: Border(top: BorderSide(color: AppTheme.borderColor)),
       ),
       child: SafeArea(
         top: false,
         child: Row(
           children: [
             Expanded(
-              child: OutlinedButton(
-                onPressed: () async {
-                  final Uri launchUri = Uri(
-                    scheme: 'tel',
-                    path: property.agent.phone,
-                  );
-                  if (await canLaunchUrl(launchUri)) {
-                    await launchUrl(launchUri);
-                  }
-                },
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppTheme.primaryColor,
-                  side: const BorderSide(color: AppTheme.primaryColor),
-                ),
-                child: const Text('Contact Agent'),
+              child: OutlinedButton.icon(
+                key: const Key('property-enquire'),
+                onPressed: () => showEnquirySheet(context, subject: property.title, propertyId: property.id),
+                icon: const Icon(LucideIcons.messageCircle, size: 16),
+                label: const Text('Enquire'),
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 12),
             Expanded(
               child: ElevatedButton(
                 key: const Key('place-purchase-order'),
@@ -795,7 +321,7 @@ class PropertyDetailScreen extends ConsumerWidget {
                   backgroundColor: AppTheme.gold,
                   foregroundColor: AppTheme.primaryColorDark,
                 ),
-                child: Text(property.canPlacePurchaseOrder ? 'Place purchase order' : 'Not available'),
+                child: FittedBox(child: Text(property.canPlacePurchaseOrder ? 'Place purchase order' : 'Not available')),
               ),
             ),
           ],
