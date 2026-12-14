@@ -103,6 +103,13 @@ class FakeBids extends BidService {
   }
 
   @override
+  Future<void> decline(String tenderId) async {
+    if (failure != null) throw failure!;
+    calls.add('decline:$tenderId');
+    invited = invited.where((t) => t.id != tenderId).toList();
+  }
+
+  @override
   Future<Bid> withdraw(String tenderId) async {
     _guard();
     calls.add('withdraw:$tenderId');
@@ -391,6 +398,33 @@ void main() {
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
       expect(find.textContaining('No invitations and no bids yet.'), findsOneWidget);
+    });
+
+    testWidgets('an invitation can be declined after asking; a failure shows on the page', (tester) async {
+      final bids = FakeBids()..invited = [aTender('TND-7', 'Lift supply, Block C')];
+      await pump(tester, const MyBidsScreen(), bids);
+      final id = bids.invited.single.id;
+      await tester.tap(find.byKey(Key('decline-$id')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Keep it'));
+      await tester.pumpAndSettle();
+      expect(bids.calls, isEmpty);
+
+      bids.failure = const ApiException('The tender is closed.');
+      await tester.tap(find.byKey(Key('decline-$id')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('decline-yes')));
+      await tester.pumpAndSettle();
+      expect(find.text('The tender is closed.'), findsOneWidget);
+      expect(find.text('Lift supply, Block C'), findsOneWidget);
+
+      bids.failure = null;
+      await tester.tap(find.byKey(Key('decline-$id')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('decline-yes')));
+      await tester.pumpAndSettle();
+      expect(bids.calls, ['decline:$id']);
+      expect(find.text('Lift supply, Block C'), findsNothing);
     });
 
     testWidgets('is one item in the account menu', (tester) async {

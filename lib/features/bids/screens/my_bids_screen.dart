@@ -1,3 +1,5 @@
+import '../../orders/widgets/order_widgets.dart';
+import '../../../core/network/api_exceptions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -58,6 +60,39 @@ class _MyBidsScreenState extends ConsumerState<MyBidsScreen> {
     if (mounted) _load();
   }
 
+  String? _declining;
+  String? _declineError;
+
+  /// Says no to an invitation, after asking; the tender leaves the invited list.
+  Future<void> _decline(Tender t) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('Decline this invitation?'),
+        content: Text('${t.developer.name} will see that you are not bidding on "${t.title}".'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('Keep it')),
+          TextButton(key: const Key('decline-yes'), onPressed: () => Navigator.pop(dialog, true), child: const Text('Decline')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() {
+      _declining = t.id;
+      _declineError = null;
+    });
+    try {
+      await ref.read(bidServiceProvider).decline(t.id);
+      if (mounted) await _load();
+    } catch (e) {
+      if (mounted) {
+        setState(() => _declineError = e is ApiException && e.message.isNotEmpty ? e.message : 'Could not decline the invitation.');
+      }
+    } finally {
+      if (mounted) setState(() => _declining = null);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final invited = _invited, bids = _bids;
@@ -88,10 +123,25 @@ class _MyBidsScreenState extends ConsumerState<MyBidsScreen> {
                             const SectionTitle('Invited tenders'),
                             if (invited.isEmpty)
                               const Text('No invitations yet.', style: TextStyle(color: AppTheme.textSecondary)),
+                            if (_declineError != null) ...[InlineError(_declineError!), const SizedBox(height: 10)],
                             for (final t in invited)
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 10),
-                                child: TenderCard(tender: t, onTap: () => _open(TenderDetailScreen(reference: t.reference, initial: t))),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    TenderCard(tender: t, onTap: () => _open(TenderDetailScreen(reference: t.reference, initial: t))),
+                                    if (t.status == 'OPEN' && t.myBid == null)
+                                      Align(
+                                        alignment: Alignment.centerRight,
+                                        child: TextButton(
+                                          key: Key('decline-${t.id}'),
+                                          onPressed: _declining == t.id ? null : () => _decline(t),
+                                          child: const Text('Not interested'),
+                                        ),
+                                      ),
+                                  ],
+                                ),
                               ),
                             const SectionTitle('My bids'),
                             if (bids.isEmpty)

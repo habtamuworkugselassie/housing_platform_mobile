@@ -1,3 +1,4 @@
+import '../company/company_profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -253,10 +254,24 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
   List<Widget> _attention(WorkspaceAccess a, MyOrganization? org) {
     final rows = <Widget>[];
     if (org != null && !org.approved) {
-      rows.add(const AttentionRow(icon: LucideIcons.hourglass, warn: true, label: 'Your company is under review; complete the profile so it goes live faster'));
+      rows.add(AttentionRow(
+          key: const Key('attention-review'),
+          icon: LucideIcons.hourglass,
+          warn: true,
+          label: 'Your company is under review; complete the profile so it goes live faster',
+          onTap: () => _push(const CompanyProfileScreen())));
     }
-    if (org != null && org.logoUrl == null) rows.add(const AttentionRow(icon: LucideIcons.image, label: 'Add a company logo'));
-    if (org != null && org.description == null) rows.add(const AttentionRow(icon: LucideIcons.notebookPen, label: 'Write a short company description'));
+    if (org != null && org.logoUrl == null) {
+      rows.add(AttentionRow(
+          key: const Key('attention-logo'), icon: LucideIcons.image, label: 'Add a company logo', onTap: () => _push(const CompanyProfileScreen())));
+    }
+    if (org != null && org.description == null) {
+      rows.add(AttentionRow(
+          key: const Key('attention-description'),
+          icon: LucideIcons.notebookPen,
+          label: 'Write a short company description',
+          onTap: () => _push(const CompanyProfileScreen())));
+    }
     if (a.showSell && !_loadingSell) {
       if (_openQuotes > 0) {
         rows.add(AttentionRow(

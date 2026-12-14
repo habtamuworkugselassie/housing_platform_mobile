@@ -28,6 +28,11 @@ class BidService {
   Future<Bid> submit(String tenderId, BidDraft draft) async =>
       Bid.fromJson(_json((await _api.post('/bids/tenders/$tenderId/submit', data: draft.toJson())).data));
 
+  /// Says no to an invitation; the developer sees the invitation as declined.
+  Future<void> decline(String tenderId) async {
+    await _api.post('/bids/tenders/$tenderId/decline');
+  }
+
   Future<Bid> withdraw(String tenderId) async => Bid.fromJson(_json((await _api.post('/bids/tenders/$tenderId/withdraw')).data));
 
   /// Asks the developer a question; the tender comes back with it in its questions.
