@@ -1,4 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:flutter/material.dart' as m show Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -168,6 +171,45 @@ class SavedButton extends ConsumerWidget {
                     ),
                   ),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The floating language switch, as the website's EN / አማ: one tap changes the language.
+class LanguageButton extends ConsumerWidget {
+  const LanguageButton({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final language = ref.watch(languageProvider);
+    final next = language == AppLanguage.amharic ? AppLanguage.english : AppLanguage.amharic;
+    return Semantics(
+      button: true,
+      label: 'Language: ${AppLanguage.names[language]}. Tap for ${AppLanguage.names[next]}.',
+      child: Material(
+        color: AppTheme.surfaceColor,
+        shape: const StadiumBorder(side: BorderSide(color: AppTheme.borderColor)),
+        elevation: 2,
+        shadowColor: Colors.black26,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: const Key('language-button'),
+          onTap: () => ref.read(languageProvider.notifier).set(next),
+          child: SizedBox(
+            height: 42,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(LucideIcons.globe, size: 16, color: AppTheme.textPrimary),
+                const SizedBox(width: 5),
+                // The language's own name is never translated.
+                m.Text(language == AppLanguage.amharic ? 'አማ' : 'EN',
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+              ]),
             ),
           ),
         ),

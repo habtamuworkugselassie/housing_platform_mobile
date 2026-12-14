@@ -9,8 +9,10 @@ import 'i18n.dart';
 /// still be `const`.
 ///
 /// Text that is data (a name, a price, an address) simply has no translation and shows as it is.
+/// [Text.rich] is passed through untranslated: its pieces are usually data.
 class Text extends StatelessWidget {
-  final String data;
+  final String? data;
+  final InlineSpan? textSpan;
   final TextStyle? style;
   final TextAlign? textAlign;
   final int? maxLines;
@@ -20,7 +22,7 @@ class Text extends StatelessWidget {
   final TextScaler? textScaler;
 
   const Text(
-    this.data, {
+    String this.data, {
     super.key,
     this.style,
     this.textAlign,
@@ -29,17 +31,41 @@ class Text extends StatelessWidget {
     this.softWrap,
     this.semanticsLabel,
     this.textScaler,
-  });
+  }) : textSpan = null;
+
+  const Text.rich(
+    InlineSpan this.textSpan, {
+    super.key,
+    this.style,
+    this.textAlign,
+    this.maxLines,
+    this.overflow,
+    this.softWrap,
+    this.semanticsLabel,
+    this.textScaler,
+  }) : data = null;
 
   @override
-  Widget build(BuildContext context) => m.Text(
-        tr(data),
-        style: style,
-        textAlign: textAlign,
-        maxLines: maxLines,
-        overflow: overflow,
-        softWrap: softWrap,
-        semanticsLabel: semanticsLabel,
-        textScaler: textScaler,
-      );
+  Widget build(BuildContext context) {
+    if (textSpan != null) {
+      return m.Text.rich(textSpan!,
+          style: style,
+          textAlign: textAlign,
+          maxLines: maxLines,
+          overflow: overflow,
+          softWrap: softWrap,
+          semanticsLabel: semanticsLabel,
+          textScaler: textScaler);
+    }
+    return m.Text(
+      tr(data!),
+      style: style,
+      textAlign: textAlign,
+      maxLines: maxLines,
+      overflow: overflow,
+      softWrap: softWrap,
+      semanticsLabel: semanticsLabel,
+      textScaler: textScaler,
+    );
+  }
 }

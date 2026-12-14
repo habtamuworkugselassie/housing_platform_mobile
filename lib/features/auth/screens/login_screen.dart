@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/providers/auth_provider.dart';
@@ -105,8 +107,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 
                 TextFormField(
                   controller: _phoneController,
-                  decoration: const InputDecoration(
-                    labelText: 'Phone Number (e.g., +251...)',
+                  decoration: InputDecoration(
+                    labelText: trn('Phone Number (e.g., +251...)'),
                     prefixIcon: Icon(LucideIcons.phone, color: AppTheme.textSecondary),
                   ),
                   keyboardType: TextInputType.phone,

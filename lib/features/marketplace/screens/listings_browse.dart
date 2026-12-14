@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -153,7 +154,7 @@ class _ListingsBrowseState extends ConsumerState<ListingsBrowse> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                child: BrowseSearchField(controller: _search, hint: 'Search $_noun...', onSubmitted: (_) => _load()),
+                child: BrowseSearchField(controller: _search, hint: _isProduct ? 'Search products...' : 'Search services...', onSubmitted: (_) => _load()),
               ),
             ),
             if (categories.isNotEmpty)

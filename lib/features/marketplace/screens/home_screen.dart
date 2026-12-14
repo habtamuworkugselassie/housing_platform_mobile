@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/theme/theme.dart';
@@ -371,8 +373,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       onSubmitted: _performSearch,
                       textInputAction: TextInputAction.search,
                       style: const TextStyle(color: AppTheme.textPrimary),
-                      decoration: const InputDecoration(
-                        hintText: 'Search for properties...',
+                      decoration: InputDecoration(
+                        hintText: trn('Search for properties...'),
                         hintStyle: TextStyle(color: AppTheme.textSecondary),
                         border: InputBorder.none,
                       ),

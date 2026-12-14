@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/data/country_codes.dart';
@@ -229,8 +231,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
           if (_loginWithEmail)
             TextFormField(
               controller: _loginEmailController,
-              decoration: const InputDecoration(
-                labelText: 'Email',
+              decoration: InputDecoration(
+                labelText: trn('Email'),
                 prefixIcon:
                     Icon(LucideIcons.mail, color: AppTheme.textSecondary),
                 border: OutlineInputBorder(),
@@ -260,7 +262,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
             controller: _loginPasswordController,
             obscureText: _obscureLoginPassword,
             decoration: InputDecoration(
-              labelText: 'Password',
+              labelText: trn('Password'),
               prefixIcon:
                   const Icon(LucideIcons.lock, color: AppTheme.textSecondary),
               border: const OutlineInputBorder(),
@@ -303,8 +305,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
               Expanded(
                 child: TextFormField(
                   controller: _regFirstNameController,
-                  decoration: const InputDecoration(
-                      labelText: 'First name *', border: OutlineInputBorder()),
+                  decoration: InputDecoration(
+                      labelText: trn('First name *'), border: OutlineInputBorder()),
                   textCapitalization: TextCapitalization.words,
                 ),
               ),
@@ -312,8 +314,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
               Expanded(
                 child: TextFormField(
                   controller: _regLastNameController,
-                  decoration: const InputDecoration(
-                      labelText: 'Last name *', border: OutlineInputBorder()),
+                  decoration: InputDecoration(
+                      labelText: trn('Last name *'), border: OutlineInputBorder()),
                   textCapitalization: TextCapitalization.words,
                 ),
               ),
@@ -322,8 +324,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
           const SizedBox(height: 16),
           TextFormField(
             controller: _regEmailController,
-            decoration: const InputDecoration(
-              labelText: 'Email *',
+            decoration: InputDecoration(
+              labelText: trn('Email *'),
               prefixIcon: Icon(LucideIcons.mail, color: AppTheme.textSecondary),
               border: OutlineInputBorder(),
             ),
@@ -355,8 +357,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
             initialValue: _regRole,
-            decoration: const InputDecoration(
-              labelText: 'Account type *',
+            decoration: InputDecoration(
+              labelText: trn('Account type *'),
               prefixIcon: Icon(LucideIcons.user, color: AppTheme.textSecondary),
               border: OutlineInputBorder(),
             ),
@@ -376,7 +378,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
             controller: _regPasswordController,
             obscureText: _obscurePassword,
             decoration: InputDecoration(
-              labelText: 'Password * (min 8 characters)',
+              labelText: trn('Password * (min 8 characters)'),
               prefixIcon:
                   const Icon(LucideIcons.lock, color: AppTheme.textSecondary),
               border: const OutlineInputBorder(),

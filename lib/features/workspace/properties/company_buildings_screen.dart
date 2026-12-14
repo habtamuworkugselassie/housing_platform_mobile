@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -172,7 +174,7 @@ class _CompanyBuildingsScreenState extends ConsumerState<CompanyBuildingsScreen>
           const SizedBox(width: 8),
           IconButton(
             key: Key('building-delete-${b.id}'),
-            tooltip: 'Delete',
+            tooltip: trn('Delete'),
             onPressed: () => _delete(b),
             icon: const Icon(LucideIcons.trash2, color: AppTheme.error),
           ),

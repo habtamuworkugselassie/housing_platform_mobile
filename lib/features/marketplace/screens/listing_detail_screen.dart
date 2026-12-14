@@ -1,5 +1,7 @@
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import '../../../core/widgets/action_buttons.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:share_plus/share_plus.dart';
@@ -102,7 +104,7 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
         actions: [
           if (listing != null)
             IconButton(
-              tooltip: 'Share',
+              tooltip: trn('Share'),
               icon: const Icon(LucideIcons.share2, size: 20),
               onPressed: () => Share.share('${listing.title}\n$_webUrl'),
             ),

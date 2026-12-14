@@ -1,3 +1,4 @@
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'package:flutter/material.dart';
 import '../../../core/widgets/custom_bottom_nav.dart';
 import '../../../core/providers/root_tab_provider.dart';
@@ -23,6 +24,7 @@ class _RootScreenState extends ConsumerState<RootScreen> {
   @override
   void initState() {
     super.initState();
+    appStarted = true;
     // Sideload update check: once per launch, after the first frame so it never delays startup.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final update = await ref.read(appUpdateProvider.future);
@@ -58,7 +60,7 @@ class _RootScreenState extends ConsumerState<RootScreen> {
               bottom: false,
               child: Padding(
                 padding: EdgeInsets.only(top: 8),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [SavedButton(), SizedBox(width: 8), AccountButton()]),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [LanguageButton(), SizedBox(width: 8), SavedButton(), SizedBox(width: 8), AccountButton()]),
               ),
             ),
           ),

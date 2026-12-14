@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import '../../../../core/models/property_model.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/property_image.dart';

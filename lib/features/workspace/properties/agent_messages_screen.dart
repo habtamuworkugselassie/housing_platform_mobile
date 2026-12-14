@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -231,7 +233,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                     maxLines: 5,
                     textCapitalization: TextCapitalization.sentences,
                     decoration: InputDecoration(
-                      hintText: 'Write a reply',
+                      hintText: trn('Write a reply'),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppTheme.radiusInput)),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     ),
@@ -244,7 +246,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                   icon: _sending
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(LucideIcons.send, size: 18),
-                  tooltip: 'Send',
+                  tooltip: trn('Send'),
                 ),
               ]),
             ]),

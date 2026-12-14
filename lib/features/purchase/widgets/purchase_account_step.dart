@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pinput/pinput.dart';
 
@@ -346,8 +348,8 @@ class _PurchaseAccountStepState extends ConsumerState<PurchaseAccountStep> {
       );
 
   InputDecoration _decoration(String hint, String? error) => InputDecoration(
-        hintText: hint,
-        errorText: error,
+        hintText: trn(hint),
+        errorText: trn(error),
         filled: true,
         fillColor: AppTheme.surfaceColor,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppTheme.borderColor)),

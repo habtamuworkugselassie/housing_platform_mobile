@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 
 import '../../../core/providers/property_provider.dart';
 import '../../../core/theme/theme.dart';
@@ -73,7 +75,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
       });
 
   InputDecoration _field(String label, {String? suffix}) => InputDecoration(
-        labelText: label,
+        labelText: trn(label),
         suffixText: suffix,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppTheme.radiusInput)),
       );

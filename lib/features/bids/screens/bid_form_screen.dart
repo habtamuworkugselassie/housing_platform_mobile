@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -369,7 +371,7 @@ class _BidFormScreenState extends ConsumerState<BidFormScreen> {
           decoration: orderField('Can start from (optional)').copyWith(
             suffixIcon: _startFrom == null
                 ? const Icon(LucideIcons.calendar, size: 18)
-                : IconButton(tooltip: 'Clear the date', icon: const Icon(LucideIcons.x, size: 18), onPressed: () => setState(() => _startFrom = null)),
+                : IconButton(tooltip: trn('Clear the date'), icon: const Icon(LucideIcons.x, size: 18), onPressed: () => setState(() => _startFrom = null)),
           ),
           isEmpty: _startFrom == null,
           child: Text(_startFrom == null ? '' : bidDay(_startFrom!)),

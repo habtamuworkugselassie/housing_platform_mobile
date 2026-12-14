@@ -1,0 +1,57 @@
+"""Lists every sentence the app shows, for translation.
+
+Run from the repository root:  python3 tool/extract_strings.py
+Writes assets/i18n/strings.json: [{"text": "...", "files": ["lib/..."]}, ...], the same shape as the
+website's /i18n/strings.json, so the website's Settings > Translations can list the app's
+sentences beside its own. Sentences built at run time ('$count orders') cannot be looked up and
+are left out.
+"""
+import json, os, re
+
+# String literals in the places the app's text comes from.
+CALLS = r"(?:\bText|\btr|\btrn|\bSnackBar\(content:\s*Text)\(\s*"
+NAMED = r"\b(?:label|title|subtitle|message|description|hint|eyebrow|labelText|hintText|helperText|tooltip|errorText|counterText|subject|text)\s*:\s*(?:trn?\()?"
+LIT = r"'((?:[^'\\\n]|\\.)*)'|\"((?:[^\"\\\n]|\\.)*)\""
+# Small helpers that take their sentence as a plain argument.
+HELPERS = r"\b(?:SectionTitle|TagChip|_NavItem|_label|_field|orderField|_section|_row|_spec|_stat|_item|_tile|_chip|_title)\((?:[^'\"()]{0,60},\s*)?"
+PATTERNS = [re.compile(CALLS + LIT), re.compile(NAMED + LIT), re.compile(HELPERS + LIT)]
+# Ternaries and returns that pick between sentences: `? 'A' : 'B'`, `return 'A';`, `=> 'A'`.
+EXTRA = [re.compile(r"[?:]\s*" + LIT), re.compile(r"\breturn\s+" + LIT + r"\s*;"), re.compile(r"=>\s*" + LIT + r"\s*[,;)]")]
+
+def is_sentence(s):
+    if not s or '$' in s or len(s) < 2:
+        return False
+    if not re.search(r"[A-Za-z]{2}", s):
+        return False
+    # Codes and keys: UPPER_SNAKE, paths, urls, file names, identifiers.
+    if re.fullmatch(r"[A-Z0-9_]+", s) or re.match(r"(https?:|/|assets/|package:|[a-z]+[A-Z]\w*$)", s):
+        return False
+    if re.fullmatch(r"[a-z_.-]+", s) and ' ' not in s:
+        return False
+    return True
+
+# Not text the reader is shown as a sentence: country names and dial codes, configuration.
+SKIP = {'lib/core/data/country_codes.dart', 'lib/core/config/google_config.dart', 'lib/core/network/api_config.dart'}
+
+found = {}
+for d, _, files in os.walk('lib'):
+    for f in sorted(files):
+        if not f.endswith('.dart'):
+            continue
+        path = os.path.join(d, f)
+        if path in SKIP:
+            continue
+        src = open(path, encoding='utf-8').read()
+        src = re.sub(r"^\s*(//|import ).*$", "", src, flags=re.M)
+        for pat in PATTERNS + EXTRA:
+            for m in pat.finditer(src):
+                text = (m.group(1) if m.group(1) is not None else m.group(2))
+                text = text.replace("\\'", "'").replace('\\"', '"').replace('\\n', '\n')
+                if is_sentence(text):
+                    found.setdefault(text.strip(), set()).add(path)
+
+out = [{"text": t, "files": sorted(fs)} for t, fs in sorted(found.items())]
+os.makedirs('assets/i18n', exist_ok=True)
+with open('assets/i18n/strings.json', 'w', encoding='utf-8') as fh:
+    json.dump(out, fh, ensure_ascii=False, indent=1)
+print(len(out), 'sentences')

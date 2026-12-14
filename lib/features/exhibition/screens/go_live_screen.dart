@@ -1,6 +1,8 @@
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -388,8 +390,8 @@ class _GoLiveScreenState extends ConsumerState<GoLiveScreen> {
           _label('Your name *'),
           TextFormField(
             controller: _nameController,
-            decoration: const InputDecoration(
-              hintText: 'e.g. Abebe Kebede',
+            decoration: InputDecoration(
+              hintText: trn('e.g. Abebe Kebede'),
               border: OutlineInputBorder(),
             ),
           ),
@@ -397,8 +399,8 @@ class _GoLiveScreenState extends ConsumerState<GoLiveScreen> {
           _label('Stream title *'),
           TextFormField(
             controller: _titleController,
-            decoration: const InputDecoration(
-              hintText: 'e.g. Live tour of our booth',
+            decoration: InputDecoration(
+              hintText: trn('e.g. Live tour of our booth'),
               border: OutlineInputBorder(),
             ),
           ),

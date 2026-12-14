@@ -1,6 +1,8 @@
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'action_buttons.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
@@ -329,7 +331,7 @@ class _ReviewFormState extends State<_ReviewForm> {
               minLines: 3,
               maxLines: 5,
               decoration: InputDecoration(
-                hintText: 'Your experience...',
+                hintText: trn('Your experience...'),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppTheme.radiusInput)),
               ),
             ),

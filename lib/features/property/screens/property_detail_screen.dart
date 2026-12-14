@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:share_plus/share_plus.dart';
@@ -98,7 +100,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
           border: Border.all(color: AppTheme.borderColor),
         ),
         child: IconButton(
-          tooltip: tooltip,
+          tooltip: trn(tooltip),
           icon: Icon(icon, color: AppTheme.textPrimary, size: 20),
           onPressed: onPressed,
         ),
@@ -283,7 +285,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
         trailing: property.hasPhone
             ? IconButton(
                 key: const Key('property-call'),
-                tooltip: 'Call',
+                tooltip: trn('Call'),
                 icon: const Icon(LucideIcons.phoneCall, color: AppTheme.success, size: 20),
                 onPressed: () => callNumber(property.agent.phone),
               )

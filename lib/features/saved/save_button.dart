@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -19,7 +21,7 @@ class SaveButton extends ConsumerWidget {
     final saved = ref.watch(savedPropertiesProvider).contains(propertyId);
     final button = IconButton(
       key: Key('save-$propertyId'),
-      tooltip: saved ? 'Remove from saved' : 'Save',
+      tooltip: trn(saved ? 'Remove from saved' : 'Save'),
       constraints: const BoxConstraints(),
       padding: const EdgeInsets.all(8),
       icon: Icon(saved ? Icons.favorite : LucideIcons.heart, size: size, color: saved ? AppTheme.error : AppTheme.textSecondary),

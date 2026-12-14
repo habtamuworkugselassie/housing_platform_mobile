@@ -41,6 +41,9 @@ String tr(String english) {
   return english;
 }
 
+/// [tr] for the optional texts Flutter draws itself (field labels, hints, errors, tooltips).
+String? trn(String? english) => english == null ? null : tr(english);
+
 /// For tests and for the language notifier: replaces the active translations.
 void setActiveTranslations(String language, Map<String, String> translations) {
   _language = language;
@@ -77,42 +80,49 @@ class LanguageStore {
 
 final languageStoreProvider = Provider<LanguageStore>((ref) => LanguageStore());
 
+/// Set once the first screen after the splash is showing; a language change then reopens the
+/// app on that screen instead of replaying the splash.
+bool appStarted = false;
+
+/// Reads the saved language and its shipped translations before the first frame, so an Amharic
+/// reader never sees an English flash. Returns the language to start with.
+Future<String> loadSavedLanguage(LanguageStore store) async {
+  final language = await store.read();
+  setActiveTranslations(language, language == AppLanguage.english ? const {} : await store.shipped(language));
+  return language;
+}
+
 /// The language code in use. Changing it rebuilds the app (see `main.dart`).
 class LanguageNotifier extends StateNotifier<String> {
   final LanguageStore _store;
   final ApiClient _api;
-  LanguageNotifier(this._store, this._api) : super(AppLanguage.english) {
-    _store.read().then((saved) {
-      if (mounted && saved != state) _use(saved);
-    });
+  LanguageNotifier(this._store, this._api, [String initial = AppLanguage.english]) : super(initial) {
+    if (initial != AppLanguage.english) _fetchSaved(initial);
   }
 
   Future<void> set(String language) async {
     if (language == state) return;
     await _store.write(language);
-    await _use(language);
+    setActiveTranslations(language, language == AppLanguage.english ? const {} : await _store.shipped(language));
+    if (mounted) state = language;
+    if (language != AppLanguage.english) _fetchSaved(language);
   }
 
-  Future<void> _use(String language) async {
-    if (language == AppLanguage.english) {
-      setActiveTranslations(language, const {});
-      state = language;
-      return;
-    }
-    final shipped = await _store.shipped(language);
-    setActiveTranslations(language, shipped);
-    if (mounted) state = language;
-    // What an admin saved on the website wins over what was shipped; offline, the shipped text stays.
+  /// What an admin saved on the website wins over what was shipped. It is applied quietly:
+  /// screens opened from now on show it; offline, the shipped text stays.
+  Future<void> _fetchSaved(String language) async {
     try {
       final data = (await _api.get('/public/translations/$language')).data;
-      if (data is Map && data.isNotEmpty && mounted && state == language) {
+      if (data is Map && data.isNotEmpty && _language == language) {
+        final shipped = await _store.shipped(language);
         setActiveTranslations(language, {...shipped, for (final e in data.entries) e.key.toString(): e.value.toString()});
-        state = '';
-        state = language;
       }
     } catch (_) {}
   }
 }
 
-final languageProvider = StateNotifierProvider<LanguageNotifier, String>(
-    (ref) => LanguageNotifier(ref.read(languageStoreProvider), ref.read(apiClientProvider)));
+/// The language the app started in, read by `main()` before the first frame.
+final initialLanguageProvider = Provider<String>((ref) => AppLanguage.english);
+
+final languageProvider = StateNotifierProvider<LanguageNotifier, String>((ref) =>
+    LanguageNotifier(ref.read(languageStoreProvider), ref.read(apiClientProvider), ref.read(initialLanguageProvider)));

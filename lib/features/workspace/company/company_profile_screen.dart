@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -480,7 +482,7 @@ class _CompanyProfileFormState extends ConsumerState<CompanyProfileForm> {
           minLines: lines,
           maxLines: lines == 1 ? 1 : lines + 3,
           keyboardType: keyboard,
-          decoration: orderField(label, error: error).copyWith(hintText: hint),
+          decoration: orderField(label, error: error).copyWith(hintText: trn(hint)),
         ),
       );
 

@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -135,7 +137,7 @@ class _CancelOrderSheetState extends ConsumerState<CancelOrderSheet> {
                 minLines: 2,
                 maxLines: 4,
                 maxLength: 500,
-                decoration: orderField('Reason (optional)').copyWith(hintText: 'Tell the seller why you are cancelling.'),
+                decoration: orderField('Reason (optional)').copyWith(hintText: trn('Tell the seller why you are cancelling.')),
               ),
               if (_error != null) ...[const SizedBox(height: 4), InlineError(_error!)],
               const SizedBox(height: 12),
@@ -277,7 +279,7 @@ class _OrderTextSheetState extends State<_OrderTextSheet> {
               minLines: widget.lines,
               maxLines: widget.lines + 3,
               maxLength: widget.maxLength,
-              decoration: orderField(widget.label).copyWith(hintText: widget.hint, alignLabelWithHint: true),
+              decoration: orderField(widget.label).copyWith(hintText: trn(widget.hint), alignLabelWithHint: true),
             ),
             if (_error != null) ...[const SizedBox(height: 4), InlineError(_error!)],
             const SizedBox(height: 12),

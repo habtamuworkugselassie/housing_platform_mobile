@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 
 import '../../../core/theme/theme.dart';
 import '../../../core/utils/simple_markdown.dart';
@@ -174,9 +176,9 @@ class _AgreementReviewPanelState extends State<AgreementReviewPanel> {
                   textCapitalization: TextCapitalization.words,
                   onChanged: widget.onSignatoryName,
                   decoration: InputDecoration(
-                    hintText: 'As written on your ID',
-                    errorText: nameError ? 'Enter your full name as your signature.' : null,
-                    helperText: nameError ? null : 'Typing your name is your electronic signature.',
+                    hintText: trn('As written on your ID'),
+                    errorText: trn(nameError ? 'Enter your full name as your signature.' : null),
+                    helperText: trn(nameError ? null : 'Typing your name is your electronic signature.'),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 ),

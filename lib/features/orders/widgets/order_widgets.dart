@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/widgets/action_buttons.dart';
@@ -99,8 +101,8 @@ class InlineError extends StatelessWidget {
 }
 
 InputDecoration orderField(String label, {String? error, String? suffix}) => InputDecoration(
-      labelText: label,
-      errorText: error,
+      labelText: trn(label),
+      errorText: trn(error),
       suffixText: suffix,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppTheme.radiusInput)),
     );

@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../network/media_helper.dart';
@@ -24,7 +26,7 @@ class BrowseSearchField extends StatelessWidget {
       onChanged: onChanged,
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
-        hintText: hint,
+        hintText: trn(hint),
         filled: true,
         fillColor: AppTheme.surfaceColor,
         prefixIcon: const Icon(LucideIcons.search, color: AppTheme.textSecondary, size: 20),

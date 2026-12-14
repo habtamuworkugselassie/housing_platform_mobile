@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -98,8 +100,8 @@ class _VisitorBadgeScreenState extends ConsumerState<VisitorBadgeScreen> {
   }
 
   InputDecoration _field(String label, [String? error]) => InputDecoration(
-        labelText: label,
-        errorText: _attempted ? error : null,
+        labelText: trn(label),
+        errorText: trn(_attempted ? error : null),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppTheme.radiusInput)),
       );
 

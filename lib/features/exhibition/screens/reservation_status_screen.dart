@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -212,7 +214,7 @@ class _ReservationStatusScreenState extends ConsumerState<ReservationStatusScree
           if (s != null)
             IconButton(
               key: const Key('reservation-refresh'),
-              tooltip: 'Refresh',
+              tooltip: trn('Refresh'),
               onPressed: _loading ? null : () => _refresh(askProvider: true),
               icon: const Icon(LucideIcons.refreshCw, size: 20),
             ),

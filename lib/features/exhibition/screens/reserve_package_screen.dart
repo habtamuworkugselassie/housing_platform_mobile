@@ -1,6 +1,8 @@
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -335,7 +337,7 @@ class _ReservePackageScreenState extends ConsumerState<ReservePackageScreen> {
         controller: _company,
         maxLength: 200,
         textCapitalization: TextCapitalization.words,
-        decoration: orderField('Company or organization', error: _attempted ? _companyError : null).copyWith(counterText: ''),
+        decoration: orderField('Company or organization', error: _attempted ? _companyError : null).copyWith(counterText: trn('')),
         onChanged: (_) => setState(() => _conflict = null),
       ),
       const SizedBox(height: 12),
@@ -344,7 +346,7 @@ class _ReservePackageScreenState extends ConsumerState<ReservePackageScreen> {
         controller: _contact,
         maxLength: 200,
         textCapitalization: TextCapitalization.words,
-        decoration: orderField('Contact person', error: _attempted ? _contactError : null).copyWith(counterText: ''),
+        decoration: orderField('Contact person', error: _attempted ? _contactError : null).copyWith(counterText: trn('')),
         onChanged: (_) => setState(() {}),
       ),
       const SizedBox(height: 12),
@@ -354,7 +356,7 @@ class _ReservePackageScreenState extends ConsumerState<ReservePackageScreen> {
         maxLength: 255,
         keyboardType: TextInputType.emailAddress,
         autocorrect: false,
-        decoration: orderField('Email', error: _attempted ? _emailError : null).copyWith(counterText: ''),
+        decoration: orderField('Email', error: _attempted ? _emailError : null).copyWith(counterText: trn('')),
         onChanged: (v) {
           setState(() => _conflict = null);
           _onEmailChanged(v);
@@ -365,15 +367,15 @@ class _ReservePackageScreenState extends ConsumerState<ReservePackageScreen> {
         controller: _phone,
         maxLength: 50,
         keyboardType: TextInputType.phone,
-        decoration: orderField('Phone (optional)').copyWith(counterText: '', hintText: '+251 9…'),
+        decoration: orderField('Phone (optional)').copyWith(counterText: trn(''), hintText: trn('+251 9…')),
       ),
       const SizedBox(height: 12),
-      TextField(controller: _tin, maxLength: 40, decoration: orderField('TIN (optional)').copyWith(counterText: '')),
+      TextField(controller: _tin, maxLength: 40, decoration: orderField('TIN (optional)').copyWith(counterText: trn(''))),
       const SizedBox(height: 12),
       TextField(
         controller: _boothPreference,
         maxLength: 200,
-        decoration: orderField('Booth preference (optional)').copyWith(counterText: '', hintText: 'e.g. near the main stage, corner booth'),
+        decoration: orderField('Booth preference (optional)').copyWith(counterText: trn(''), hintText: trn('e.g. near the main stage, corner booth')),
       ),
       const SizedBox(height: 12),
       TextField(
@@ -381,7 +383,7 @@ class _ReservePackageScreenState extends ConsumerState<ReservePackageScreen> {
         minLines: 2,
         maxLines: 4,
         maxLength: 4000,
-        decoration: orderField('Anything we should know? (optional)').copyWith(counterText: ''),
+        decoration: orderField('Anything we should know? (optional)').copyWith(counterText: trn('')),
       ),
       const SizedBox(height: 16),
       if (_updating)

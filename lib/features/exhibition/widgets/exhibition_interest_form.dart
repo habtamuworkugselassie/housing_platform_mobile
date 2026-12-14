@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/data/country_codes.dart';
@@ -148,8 +150,8 @@ class _ExhibitionInterestFormState extends ConsumerState<ExhibitionInterestForm>
         children: [
           TextFormField(
             controller: _emailController,
-            decoration: const InputDecoration(
-              labelText: 'Email *',
+            decoration: InputDecoration(
+              labelText: trn('Email *'),
               border: OutlineInputBorder(),
               prefixIcon: Icon(LucideIcons.mail, color: AppTheme.textSecondary),
             ),
@@ -167,8 +169,8 @@ class _ExhibitionInterestFormState extends ConsumerState<ExhibitionInterestForm>
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
             initialValue: _organizationType,
-            decoration: const InputDecoration(
-              labelText: 'Organization category *',
+            decoration: InputDecoration(
+              labelText: trn('Organization category *'),
               border: OutlineInputBorder(),
             ),
             items: const [
@@ -188,8 +190,8 @@ class _ExhibitionInterestFormState extends ConsumerState<ExhibitionInterestForm>
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
             initialValue: _interestType,
-            decoration: const InputDecoration(
-              labelText: 'I want to participate as *',
+            decoration: InputDecoration(
+              labelText: trn('I want to participate as *'),
               border: OutlineInputBorder(),
             ),
             items: const [
@@ -215,8 +217,8 @@ class _ExhibitionInterestFormState extends ConsumerState<ExhibitionInterestForm>
             else if (_packages.isNotEmpty)
               DropdownButtonFormField<String>(
                 initialValue: _sponsorshipPackageId.isEmpty ? null : _sponsorshipPackageId,
-                decoration: const InputDecoration(
-                  labelText: 'Sponsorship package *',
+                decoration: InputDecoration(
+                  labelText: trn('Sponsorship package *'),
                   border: OutlineInputBorder(),
                 ),
                 hint: const Text('Select a package'),
@@ -245,16 +247,16 @@ class _ExhibitionInterestFormState extends ConsumerState<ExhibitionInterestForm>
           const SizedBox(height: 16),
           TextFormField(
             controller: _companyController,
-            decoration: const InputDecoration(
-              labelText: 'Company (optional)',
+            decoration: InputDecoration(
+              labelText: trn('Company (optional)'),
               border: OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 16),
           TextFormField(
             controller: _messageController,
-            decoration: const InputDecoration(
-              labelText: 'Message (optional)',
+            decoration: InputDecoration(
+              labelText: trn('Message (optional)'),
               border: OutlineInputBorder(),
               alignLabelWithHint: true,
             ),
