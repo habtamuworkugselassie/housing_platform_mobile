@@ -6,9 +6,13 @@ import '../orders/screens/my_quotes_screen.dart';
 import '../purchase/screens/my_purchase_orders_screen.dart';
 import 'banking/banking_dashboard_screen.dart';
 import 'banking/loan_applications_screen.dart';
+import 'construction/inventory_screen.dart';
+import 'construction/material_orders_screen.dart';
+import 'construction/projects_screen.dart';
 import 'screens/seller_listings_screen.dart';
 import 'screens/seller_orders_screen.dart';
 import 'screens/seller_quotes_screen.dart';
+import 'supply/supplier_dashboard_screen.dart';
 import 'workspace_access.dart';
 
 /// One screen of the company workspace, as a tile on its home.
@@ -108,16 +112,61 @@ final List<WorkspaceGroup> workspaceGroups = [
     title: (_) => 'Construction',
     icon: LucideIcons.hardHat,
     visible: (a) => a.showConstruction,
-    // To build: dashboard (realtor), projects, material orders and inventory (realtor || supplier).
-    items: const [],
+    // Not built yet: the construction dashboard (visible: realtor), bill of quantities, material usage.
+    items: [
+      WorkspaceItem(
+        id: 'projects',
+        title: 'Projects',
+        description: 'Construction projects, their phases and progress.',
+        icon: LucideIcons.hardHat,
+        builder: (_) => const ConstructionProjectsScreen(),
+      ),
+      WorkspaceItem(
+        id: 'materialOrders',
+        title: 'Material orders',
+        description: 'Orders for building materials and their delivery.',
+        icon: LucideIcons.truck,
+        visible: (a) => a.realtor || a.supplier,
+        builder: (_) => const MaterialOrdersScreen(),
+      ),
+      WorkspaceItem(
+        id: 'inventory',
+        title: 'Inventory',
+        description: 'Materials in stock, with low stock highlighted.',
+        icon: LucideIcons.boxes,
+        visible: (a) => a.realtor || a.supplier,
+        builder: (_) => const MaterialInventoryScreen(),
+      ),
+    ],
   ),
   WorkspaceGroup(
     id: 'supply',
     title: (_) => 'Supply',
     icon: LucideIcons.truck,
     visible: (a) => a.showSupply,
-    // To build: supplier dashboard, material orders, inventory.
-    items: const [],
+    items: [
+      WorkspaceItem(
+        id: 'supplier',
+        title: 'Supplier dashboard',
+        description: 'Your material orders, revenue and stock at a glance.',
+        icon: LucideIcons.truck,
+        builder: (_) => const SupplierDashboardScreen(),
+      ),
+      WorkspaceItem(
+        id: 'supplyOrders',
+        title: 'Material orders',
+        description: 'Material orders sent to you.',
+        icon: LucideIcons.inbox,
+        builder: (_) => const MaterialOrdersScreen(),
+      ),
+      WorkspaceItem(
+        id: 'supplyInventory',
+        title: 'Inventory',
+        description: 'Materials in stock, with low stock highlighted.',
+        icon: LucideIcons.boxes,
+        builder: (_) => const MaterialInventoryScreen(),
+      ),
+    ],
   ),
   WorkspaceGroup(
     id: 'banking',
