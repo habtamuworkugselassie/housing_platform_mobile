@@ -1,0 +1,180 @@
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../orders/screens/my_orders_screen.dart';
+import '../orders/screens/my_quotes_screen.dart';
+import '../purchase/screens/my_purchase_orders_screen.dart';
+import 'screens/seller_listings_screen.dart';
+import 'screens/seller_orders_screen.dart';
+import 'screens/seller_quotes_screen.dart';
+import 'workspace_access.dart';
+
+/// One screen of the company workspace, as a tile on its home.
+class WorkspaceItem {
+  final String id;
+  final String title;
+
+  /// One line under the title: what the screen is for.
+  final String description;
+  final IconData icon;
+
+  /// Whether this account may open it, on top of its group's rule. Defaults to always.
+  final bool Function(WorkspaceAccess access) visible;
+  final WidgetBuilder builder;
+
+  const WorkspaceItem({
+    required this.id,
+    required this.title,
+    required this.description,
+    required this.icon,
+    required this.builder,
+    this.visible = _always,
+  });
+
+  static bool _always(WorkspaceAccess _) => true;
+}
+
+/// A group of workspace screens (Sell, Tenders, Construction, ...).
+class WorkspaceGroup {
+  final String id;
+  final String Function(WorkspaceAccess access) title;
+  final IconData icon;
+  final bool Function(WorkspaceAccess access) visible;
+
+  /// The screens built so far. A group with none, or none this account may open, is not shown.
+  final List<WorkspaceItem> items;
+
+  const WorkspaceGroup({required this.id, required this.title, required this.icon, required this.visible, required this.items});
+}
+
+/// THE registry of the company workspace: every group the website's workspace has, in the
+/// website's order, with the website's visibility rules (`workspace_access.dart`).
+///
+/// To add a screen, add a [WorkspaceItem] to its group's `items` below, with its own `visible`
+/// rule when the website has one (for example `(a) => a.realtor` for "My tenders"). Groups whose
+/// screens are not built yet are listed with no items, so they are already decided by the same
+/// rules and appear as soon as an item is added.
+final List<WorkspaceGroup> workspaceGroups = [
+  WorkspaceGroup(
+    id: 'properties',
+    title: (_) => 'Properties',
+    icon: LucideIcons.house,
+    visible: (a) => a.showProperties,
+    // To build: properties and agents, submit a property, buildings, messages, purchase orders received.
+    items: const [],
+  ),
+  WorkspaceGroup(
+    id: 'sell',
+    title: (a) => a.sellGroupTitle,
+    icon: LucideIcons.store,
+    visible: (a) => a.showSell,
+    items: [
+      WorkspaceItem(
+        id: 'listings',
+        title: 'My products and services',
+        description: 'Products and services you offer on the marketplace.',
+        icon: LucideIcons.tag,
+        builder: (_) => const SellerListingsScreen(),
+      ),
+      WorkspaceItem(
+        id: 'quotes',
+        title: 'Quote requests',
+        description: 'Price requests from buyers waiting for your answer.',
+        icon: LucideIcons.fileText,
+        builder: (_) => const SellerQuotesScreen(),
+      ),
+      WorkspaceItem(
+        id: 'orders',
+        title: 'Orders',
+        description: 'Orders to accept, confirm and dispatch.',
+        icon: LucideIcons.shoppingBag,
+        visible: (a) => a.showSellerOrders,
+        builder: (_) => const SellerOrdersScreen(),
+      ),
+    ],
+  ),
+  WorkspaceGroup(
+    id: 'tenders',
+    title: (_) => 'Tenders',
+    icon: LucideIcons.gavel,
+    visible: (a) => a.showTenders,
+    // To build: "My tenders" (visible: realtor), "Bids" (visible: org && !banker).
+    items: const [],
+  ),
+  WorkspaceGroup(
+    id: 'construction',
+    title: (_) => 'Construction',
+    icon: LucideIcons.hardHat,
+    visible: (a) => a.showConstruction,
+    // To build: dashboard (realtor), projects, material orders and inventory (realtor || supplier).
+    items: const [],
+  ),
+  WorkspaceGroup(
+    id: 'supply',
+    title: (_) => 'Supply',
+    icon: LucideIcons.truck,
+    visible: (a) => a.showSupply,
+    // To build: supplier dashboard, material orders, inventory.
+    items: const [],
+  ),
+  WorkspaceGroup(
+    id: 'banking',
+    title: (_) => 'Banking',
+    icon: LucideIcons.landmark,
+    visible: (a) => a.showBanking,
+    // To build: banking dashboard, loan applications.
+    items: const [],
+  ),
+  WorkspaceGroup(
+    id: 'buy',
+    title: (_) => 'Buy',
+    icon: LucideIcons.shoppingCart,
+    visible: (a) => a.showBuy,
+    // Loans (visible: buyer) is not built yet.
+    items: [
+      WorkspaceItem(
+        id: 'myOrders',
+        title: 'My orders',
+        description: 'Products you ordered and their status.',
+        icon: LucideIcons.package,
+        builder: (_) => const MyOrdersScreen(),
+      ),
+      WorkspaceItem(
+        id: 'myQuotes',
+        title: 'My quotes',
+        description: 'Prices you asked sellers for.',
+        icon: LucideIcons.messagesSquare,
+        builder: (_) => const MyQuotesScreen(),
+      ),
+      WorkspaceItem(
+        id: 'purchases',
+        title: 'My purchase orders',
+        description: 'Property purchase orders and reservations.',
+        icon: LucideIcons.fileSignature,
+        visible: (a) => a.buyer,
+        builder: (_) => const MyPurchaseOrdersScreen(),
+      ),
+    ],
+  ),
+  WorkspaceGroup(
+    id: 'company',
+    title: (_) => 'Company',
+    icon: LucideIcons.badgeCheck,
+    visible: (a) => a.showCompany,
+    // To build: company profile (logo, description, media, expo reservations).
+    items: const [],
+  ),
+];
+
+/// The groups this account sees, each with only the items it may open; empty groups dropped.
+List<WorkspaceGroup> visibleWorkspaceGroups(WorkspaceAccess access, [List<WorkspaceGroup>? groups]) => [
+      for (final g in groups ?? workspaceGroups)
+        if (g.visible(access))
+          WorkspaceGroup(
+            id: g.id,
+            title: g.title,
+            icon: g.icon,
+            visible: g.visible,
+            items: [for (final i in g.items) if (i.visible(access)) i],
+          ),
+    ].where((g) => g.items.isNotEmpty).toList();
