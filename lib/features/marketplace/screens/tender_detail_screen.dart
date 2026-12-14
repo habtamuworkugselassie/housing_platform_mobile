@@ -12,12 +12,16 @@ import '../../../core/providers/market_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/browse_widgets.dart';
 import '../../../core/widgets/custom_back_button.dart';
+import '../../bids/screens/bid_form_screen.dart';
+import '../../bids/widgets/bid_widgets.dart';
+import '../../orders/widgets/order_widgets.dart' show InlineError, ensureSignedIn;
 import '../widgets/tender_card.dart';
 import 'listing_detail_screen.dart' show FactRows;
 import 'organization_detail_screen.dart';
 
-/// A tender, to read: scope, dates, who may bid, documents and answered questions.
-/// Bidding is done on the website, where a company's documents and team are at hand.
+/// A tender: scope, dates, who may bid, documents, questions, and the way in to bidding.
+/// The main button follows what the server says the reader may do: submit a bid, update it,
+/// or read it; a reader who may not bid sees why.
 class TenderDetailScreen extends ConsumerStatefulWidget {
   final String reference;
   final Tender? initial;
@@ -31,6 +35,11 @@ class _TenderDetailScreenState extends ConsumerState<TenderDetailScreen> {
   Tender? _tender;
   String? _error;
 
+  /// True once the server has answered for this reader. A tender handed over from a list does
+  /// not say who may bid.
+  bool _fresh = false;
+  bool _loading = false;
+
   @override
   void initState() {
     super.initState();
@@ -39,13 +48,63 @@ class _TenderDetailScreenState extends ConsumerState<TenderDetailScreen> {
   }
 
   Future<void> _load() async {
-    setState(() => _error = null);
+    setState(() {
+      _error = null;
+      _loading = true;
+    });
     try {
       final fresh = await ref.read(marketServiceProvider).tender(widget.reference);
-      if (mounted) setState(() => _tender = fresh);
+      if (mounted) {
+        setState(() {
+          _tender = fresh;
+          _fresh = true;
+          _loading = false;
+        });
+      }
     } catch (_) {
-      if (mounted && _tender == null) setState(() => _error = 'Could not load this tender.');
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _fresh = false;
+          _error = 'Could not load this tender.';
+        });
+      }
     }
+  }
+
+  Future<void> _openBid(Tender t) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => BidFormScreen(reference: t.reference)));
+    if (mounted) _load();
+  }
+
+  /// The sign-in door for a visitor; the tender is read again as the person who signed in.
+  Future<void> _signIn() async {
+    if (await ensureSignedIn(context, ref) && mounted) _load();
+  }
+
+  /// The page's main action, from what the server allows.
+  List<Widget> _actions(Tender t) {
+    final e = _fresh ? t.eligibility : null;
+    if (e == null) {
+      return [PrimaryAction(key: const Key('tender-bid-button'), label: 'Submit a bid', icon: LucideIcons.gavel, loading: _loading, onPressed: null)];
+    }
+    if (e.canBid) {
+      return [
+        PrimaryAction(
+          key: const Key('tender-bid-button'),
+          label: t.myBid?.live == true ? 'Update my bid' : 'Submit a bid',
+          icon: LucideIcons.gavel,
+          onPressed: () => _openBid(t),
+        ),
+      ];
+    }
+    if (t.myBid != null) {
+      return [PrimaryAction(key: const Key('tender-bid-button'), label: 'View my bid', icon: LucideIcons.fileText, onPressed: () => _openBid(t))];
+    }
+    return [
+      if (!e.signedIn) SecondaryAction(key: const Key('tender-sign-in'), label: 'Sign in to bid', icon: LucideIcons.logIn, onPressed: _signIn),
+      const PrimaryAction(key: Key('tender-bid-button'), label: 'Submit a bid', icon: LucideIcons.gavel, onPressed: null),
+    ];
   }
 
   String get _webUrl => '${ApiConfig.baseOrigin}/marketplace/tenders/${widget.reference}';
@@ -76,16 +135,92 @@ class _TenderDetailScreenState extends ConsumerState<TenderDetailScreen> {
       body: tender == null
           ? (_error != null ? LoadErrorView(message: _error, onRetry: _load) : const Center(child: CircularProgressIndicator()))
           : _body(context, tender),
-      bottomNavigationBar: tender == null
-          ? null
-          : BottomActionBar(children: [
-              PrimaryAction(
-                key: const Key('tender-web-button'),
-                label: tender.acceptingBids ? 'Bid on the website' : 'Open on the website',
-                icon: LucideIcons.externalLink,
-                onPressed: () => launchUrl(Uri.parse(_webUrl), mode: LaunchMode.externalApplication),
-              ),
-            ]),
+      bottomNavigationBar: tender == null ? null : BottomActionBar(children: _actions(tender)),
+    );
+  }
+
+  /// "Can you bid?": the checklist, the reader's own bid when there is one, and the website link.
+  Widget _bidding(Tender t) {
+    final e = _fresh ? t.eligibility : null;
+    final bid = _fresh ? t.myBid : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (e != null)
+          EligibilityChecklist(tender: t, eligibility: e)
+        else if (_error != null) ...[
+          const InlineError('Could not check whether you can bid. Check your connection and try again.'),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(key: const Key('tender-retry'), onPressed: _load, icon: const Icon(LucideIcons.refreshCw, size: 18), label: const Text('Retry')),
+          ),
+        ] else if (!_fresh)
+          const Text('Checking whether you can bid.', style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+        if (bid != null) ...[
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              const Text('Your bid', style: TextStyle(fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+              const SizedBox(width: 8),
+              BidStatusChip(bid.status),
+              if (bid.unsealed && bid.totalAmount != null) ...[
+                const SizedBox(width: 8),
+                Expanded(child: Text(bid.amountLabel, textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w700))),
+              ],
+            ],
+          ),
+        ],
+        const SizedBox(height: 4),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            key: const Key('tender-web-button'),
+            onPressed: () => launchUrl(Uri.parse(_webUrl), mode: LaunchMode.externalApplication),
+            icon: const Icon(LucideIcons.externalLink, size: 16),
+            label: const Text('Open on the website'),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _questions(Tender t) {
+    final canAsk = _fresh && t.eligibility?.canBid == true && t.status == 'OPEN';
+    final closed = t.questionsDeadline != null && DateTime.now().isAfter(t.questionsDeadline!);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Published answers are visible to every bidder.', style: TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
+        const SizedBox(height: 10),
+        if (t.questions.isEmpty)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 12),
+            child: Text('No questions yet.', style: TextStyle(color: AppTheme.textSecondary)),
+          ),
+        for (final q in t.questions)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(q.question, style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                if (q.mine || q.askedAt != null)
+                  Text([if (q.askedAt != null) _day(q.askedAt!), if (q.mine) 'your question'].join(' · '),
+                      style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                const SizedBox(height: 2),
+                if (q.answer != null)
+                  Text(q.answer!, style: const TextStyle(color: AppTheme.textSecondary, height: 1.4))
+                else
+                  const Text("Awaiting the developer's answer",
+                      style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: AppTheme.textSecondary)),
+              ],
+            ),
+          ),
+        if (canAsk && closed)
+          Text('Questions closed on ${_day(t.questionsDeadline!)}.', style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary))
+        else if (canAsk)
+          AskQuestionForm(tenderId: t.id, onAsked: (fresh) => setState(() => _tender = fresh)),
+      ],
     );
   }
 
@@ -110,7 +245,6 @@ class _TenderDetailScreenState extends ConsumerState<TenderDetailScreen> {
       if (t.openedAt != null) 'Bids received': '${t.bidCount}',
       if (t.awardedTo != null) 'Awarded to': t.awardedTo!,
     };
-    final answered = t.questions.where((q) => q.answer != null).toList();
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       children: [
@@ -160,6 +294,7 @@ class _TenderDetailScreenState extends ConsumerState<TenderDetailScreen> {
             trailing: const Icon(LucideIcons.chevronRight, size: 18, color: AppTheme.textSecondary),
           ),
         ),
+        _section('Can you bid?', _bidding(t)),
         if (t.scope != null) _section('Scope', Text(t.scope!, style: const TextStyle(color: AppTheme.textPrimary, height: 1.5))),
         _section('Terms', FactRows(terms)),
         if (dates.isNotEmpty) _section('Dates', FactRows(dates)),
@@ -184,27 +319,7 @@ class _TenderDetailScreenState extends ConsumerState<TenderDetailScreen> {
               ],
             ),
           ),
-        if (answered.isNotEmpty)
-          _section(
-            'Questions and answers',
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final q in answered)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(q.question, style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
-                        const SizedBox(height: 2),
-                        Text(q.answer!, style: const TextStyle(color: AppTheme.textSecondary, height: 1.4)),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
+        _section('Questions and answers', _questions(t)),
       ],
     );
   }
