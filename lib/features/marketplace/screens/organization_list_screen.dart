@@ -6,6 +6,7 @@ import '../../../core/network/media_helper.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/custom_back_button.dart';
+import '../../../core/widgets/browse_widgets.dart';
 import 'organization_detail_screen.dart';
 
 class OrganizationListScreen extends ConsumerStatefulWidget {
@@ -26,6 +27,8 @@ class _OrganizationListScreenState extends ConsumerState<OrganizationListScreen>
   List<OrganizationModel> _organizations = [];
   List<SupplierSubcategoryRef> _subcategories = [];
   String? _selectedSubcategoryId;
+  final _search = TextEditingController();
+  String _query = '';
   bool _loading = true;
   String? _error;
 
@@ -33,6 +36,32 @@ class _OrganizationListScreenState extends ConsumerState<OrganizationListScreen>
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  /// The same fields the web's directory search looks in.
+  List<OrganizationModel> get _visible {
+    final q = _query.trim().toLowerCase();
+    if (q.isEmpty) return _organizations;
+    return _organizations.where((o) {
+      final text = [
+        o.name,
+        o.description,
+        o.address,
+        o.city,
+        o.country,
+        o.email,
+        o.website,
+        ...o.supplierSubcategories.map((s) => s.name),
+        ...?o.phoneNumbers?.map((p) => p.display),
+      ].whereType<String>().join(' ').toLowerCase();
+      return text.contains(q);
+    }).toList();
   }
 
   Future<void> _load() async {
@@ -90,6 +119,14 @@ class _OrganizationListScreenState extends ConsumerState<OrganizationListScreen>
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                        child: BrowseSearchField(
+                          controller: _search,
+                          hint: 'Search ${widget.title.toLowerCase()}...',
+                          onChanged: (q) => setState(() => _query = q),
+                        ),
+                      ),
                       if (widget.organizationType == 'SUPPLIER' && _subcategories.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -120,13 +157,13 @@ class _OrganizationListScreenState extends ConsumerState<OrganizationListScreen>
                           ),
                         ),
                       Expanded(
-                        child: _organizations.isEmpty
+                        child: _visible.isEmpty
                             ? _emptyView()
                             : ListView.builder(
                                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                itemCount: _organizations.length,
+                                itemCount: _visible.length,
                                 itemBuilder: (context, index) =>
-                                    _OrganizationTile(organization: _organizations[index]),
+                                    _OrganizationTile(organization: _visible[index]),
                               ),
                       ),
                     ],
@@ -171,7 +208,7 @@ class _OrganizationListScreenState extends ConsumerState<OrganizationListScreen>
             Icon(LucideIcons.building2, size: 48, color: Colors.grey.shade400),
             const SizedBox(height: 16),
             Text(
-              'No organizations in this category yet',
+              _query.trim().isEmpty ? 'No organizations in this category yet' : 'No company matches your search',
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.grey.shade600),
             ),

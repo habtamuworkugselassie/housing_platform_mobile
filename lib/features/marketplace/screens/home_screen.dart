@@ -9,7 +9,7 @@ import '../widgets/property_card.dart';
 import '../widgets/category_selector.dart';
 import '../widgets/sponsor_carousel_widget.dart';
 import '../widgets/filter_bottom_sheet.dart';
-import '../screens/marketplace_screen.dart';
+import '../../../core/providers/market_provider.dart';
 import '../../property/screens/property_detail_screen.dart';
 import '../../auth/screens/auth_screen.dart';
 import '../../exhibition/widgets/exhibition_info_section.dart';
@@ -93,8 +93,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  void _goToExploreTab() {
-    ref.read(rootTabIndexProvider.notifier).state = 1;
+  /// "See all": the Properties section of the Marketplace tab.
+  void _goToExploreTab() => _openMarketplace(0);
+
+  void _openMarketplace(int section) {
+    ref.read(marketSectionProvider.notifier).state = section;
+    ref.read(rootTabIndexProvider.notifier).state = RootTab.marketplace;
   }
 
   @override
@@ -190,7 +194,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () => ref.read(rootTabIndexProvider.notifier).state = 3,
+        onTap: () => ref.read(rootTabIndexProvider.notifier).state = RootTab.live,
         child: BrandPanel(
           color: AppTheme.brandDeep,
           borderRadius: BorderRadius.circular(AppTheme.radiusCard),
@@ -256,7 +260,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           const Spacer(),
           if (auth.isAuthenticated)
             GestureDetector(
-              onTap: () => ref.read(rootTabIndexProvider.notifier).state = 5,
+              onTap: () => ref.read(rootTabIndexProvider.notifier).state = RootTab.profile,
               child: Container(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
@@ -292,48 +296,76 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  /// Marketplace entry: one card that opens the organizations-by-category screen.
+  /// Two doors: what is on offer (Marketplace) and who is on the platform (Directory).
   Widget _buildMarketplaceEntry(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Material(
-        color: AppTheme.surfaceColor,
+      child: Column(
+        children: [
+          _entryCard(
+            context,
+            key: const Key('home-marketplace'),
+            icon: LucideIcons.store,
+            title: 'Marketplace',
+            subtitle: 'Properties, products, services and tenders',
+            onTap: () => ref.read(rootTabIndexProvider.notifier).state = RootTab.marketplace,
+          ),
+          const SizedBox(height: 10),
+          _entryCard(
+            context,
+            key: const Key('home-directory'),
+            icon: LucideIcons.building2,
+            title: 'Directory',
+            subtitle: 'Developers, banks, contractors, suppliers and more',
+            onTap: () => ref.read(rootTabIndexProvider.notifier).state = RootTab.directory,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _entryCard(
+    BuildContext context, {
+    required Key key,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      key: key,
+      color: AppTheme.surfaceColor,
+      borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+      child: InkWell(
         borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-          onTap: () {
-            Navigator.push(context, MaterialPageRoute(builder: (context) => const MarketplaceScreen()));
-          },
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-              border: Border.all(color: AppTheme.borderColor),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: const BoxDecoration(color: AppTheme.violet50, shape: BoxShape.circle),
-                  child: const Icon(LucideIcons.store, color: AppTheme.primaryColorDark, size: 20),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+            border: Border.all(color: AppTheme.borderColor),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: const BoxDecoration(color: AppTheme.violet50, shape: BoxShape.circle),
+                child: Icon(icon, color: AppTheme.primaryColorDark, size: 20),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 2),
+                    Text(subtitle, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+                  ],
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Marketplace',
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 2),
-                      const Text('Banks, contractors, suppliers and more by category',
-                          style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
-                    ],
-                  ),
-                ),
-                const Icon(LucideIcons.chevronRight, color: AppTheme.textSecondary, size: 20),
-              ],
-            ),
+              ),
+              const Icon(LucideIcons.chevronRight, color: AppTheme.textSecondary, size: 20),
+            ],
           ),
         ),
       ),

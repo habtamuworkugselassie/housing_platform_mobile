@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import '../../../core/widgets/custom_bottom_nav.dart';
 import '../../../core/providers/root_tab_provider.dart';
 import 'home_screen.dart';
-import 'explore_screen.dart';
-import '../../exhibition/screens/enquiry_screen.dart';
+import 'marketplace_tab_screen.dart';
+import '../../directory/screens/directory_screen.dart';
 import '../../exhibition/screens/live_broadcasts_screen.dart';
 import '../../profile/screens/profile_screen.dart';
 
@@ -38,14 +38,12 @@ class _RootScreenState extends ConsumerState<RootScreen> {
     final isAuthenticated = ref.watch(authProvider).isAuthenticated;
     final currentIndex = ref.watch(rootTabIndexProvider);
 
-    // Live is a public tab at a fixed index (3) so it stays put whether or not
-    // the auth-only Saved/Profile tabs are present.
+    // The order is RootTab's: the public tabs keep their place whether or not Profile is present.
     final List<Widget> activeScreens = [
       const HomeScreen(),
-      const ExploreScreen(),
-      const EnquiryScreen(),
+      const MarketplaceTabScreen(),
+      const DirectoryScreen(),
       const LiveBroadcastsScreen(showBackButton: false),
-      if (isAuthenticated) const Scaffold(body: Center(child: Text('Saved Properties Placeholder'))),
       if (isAuthenticated) const ProfileScreen(),
     ];
 

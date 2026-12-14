@@ -162,6 +162,18 @@ class PropertyModel {
   // Display price getter
   double get price => priceETB > 0 ? priceETB : priceUSD;
 
+  /// "ETB 4,500,000", "ETB 25,000 / mo" for a rental, or "USD 80,000" when only a dollar price is set.
+  String get priceLabel {
+    final whole = price.toStringAsFixed(0);
+    final digits = StringBuffer();
+    for (var i = 0; i < whole.length; i++) {
+      if (i > 0 && (whole.length - i) % 3 == 0) digits.write(',');
+      digits.write(whole[i]);
+    }
+    final rental = (category ?? '').toUpperCase() == 'FOR_RENTAL';
+    return '${priceETB > 0 ? 'ETB' : 'USD'} $digits${rental ? ' / mo' : ''}';
+  }
+
   /// True if we should show a verification badge (FULL or HALF).
   bool get showVerificationBadge =>
       realEstateCompanyVerificationLevel == 'FULL' ||

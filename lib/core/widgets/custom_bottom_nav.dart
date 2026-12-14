@@ -20,10 +20,9 @@ class CustomBottomNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = <_NavItem>[
       const _NavItem(LucideIcons.house, 'Home'),
-      const _NavItem(LucideIcons.search, 'Explore'),
-      const _NavItem(LucideIcons.messageCircle, 'Enquiry'),
+      const _NavItem(LucideIcons.store, 'Marketplace'),
+      const _NavItem(LucideIcons.building2, 'Directory'),
       const _NavItem(LucideIcons.radio, 'Live'),
-      if (isAuthenticated) const _NavItem(LucideIcons.heart, 'Saved'),
       if (isAuthenticated) const _NavItem(LucideIcons.user, 'Profile'),
     ];
 

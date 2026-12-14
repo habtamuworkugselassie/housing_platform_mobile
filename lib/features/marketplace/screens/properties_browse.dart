@@ -6,17 +6,17 @@ import '../../../core/models/property_model.dart';
 import '../../../core/providers/property_provider.dart';
 import '../widgets/property_card.dart';
 import '../../property/screens/property_detail_screen.dart';
-import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/browse_widgets.dart';
 
-/// Full list of properties (Explore tab). Used when user taps "See All" from Home.
-class ExploreScreen extends ConsumerStatefulWidget {
-  const ExploreScreen({Key? key}) : super(key: key);
+/// Every available property: the Properties section of the Marketplace tab.
+class PropertiesBrowse extends ConsumerStatefulWidget {
+  const PropertiesBrowse({Key? key}) : super(key: key);
 
   @override
-  ConsumerState<ExploreScreen> createState() => _ExploreScreenState();
+  ConsumerState<PropertiesBrowse> createState() => _PropertiesBrowseState();
 }
 
-class _ExploreScreenState extends ConsumerState<ExploreScreen> {
+class _PropertiesBrowseState extends ConsumerState<PropertiesBrowse> {
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
 
@@ -45,43 +45,16 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   Widget build(BuildContext context) {
     final propertyState = ref.watch(explorePropertyProvider);
 
-    return Scaffold(
-      backgroundColor: AppTheme.scaffoldBackgroundColor,
-      body: SafeArea(
-        child: CustomScrollView(
+    return CustomScrollView(
           controller: _scrollController,
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SectionHeader(
-                      eyebrow: 'Properties',
-                      title: 'Explore',
-                      subtitle: 'Browse every available listing from developers and agents.',
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: _searchController,
-                      onSubmitted: (q) => ref.read(explorePropertyProvider.notifier).loadInitial(searchTerm: q),
-                      decoration: InputDecoration(
-                        hintText: 'Search properties...',
-                        prefixIcon: const Icon(LucideIcons.search, color: AppTheme.textSecondary),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(999)),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(999),
-                          borderSide: const BorderSide(color: AppTheme.borderColor),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(999),
-                          borderSide: const BorderSide(color: AppTheme.primaryColor, width: 2),
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                      ),
-                    ),
-                  ],
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                child: BrowseSearchField(
+                  controller: _searchController,
+                  hint: 'Search properties...',
+                  onSubmitted: (q) => ref.read(explorePropertyProvider.notifier).loadInitial(searchTerm: q),
                 ),
               ),
             ),
@@ -89,7 +62,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Text('Error: ${propertyState.error}', style: const TextStyle(color: AppTheme.error)),
+                  child: Text('${propertyState.error}', style: const TextStyle(color: AppTheme.error)),
                 ),
               ),
             if (propertyState.isLoading && propertyState.properties.isEmpty)
@@ -97,20 +70,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 child: Center(child: CircularProgressIndicator()),
               )
             else if (propertyState.properties.isEmpty)
-              SliverFillRemaining(
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(LucideIcons.home, size: 48, color: Colors.grey.shade400),
-                      const SizedBox(height: 16),
-                      Text(
-                        'No properties found',
-                        style: TextStyle(color: Colors.grey.shade600),
-                      ),
-                    ],
-                  ),
-                ),
+              const SliverFillRemaining(
+                hasScrollBody: false,
+                child: EmptyView(icon: LucideIcons.house, message: 'No properties found'),
               )
             else
               SliverPadding(
@@ -141,9 +103,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   ),
                 ),
               ),
+            const SliverToBoxAdapter(child: SizedBox(height: 24)),
           ],
-        ),
-      ),
     );
   }
 

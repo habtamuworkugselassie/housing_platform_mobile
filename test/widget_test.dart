@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:housing_platform_mobile/core/providers/root_tab_provider.dart';
 import 'package:housing_platform_mobile/core/theme/theme.dart';
 import 'package:housing_platform_mobile/core/widgets/brand.dart';
 import 'package:housing_platform_mobile/core/widgets/custom_bottom_nav.dart';
@@ -33,18 +34,27 @@ void main() {
     expect(find.text('Register'), findsNothing);
   });
 
-  testWidgets('bottom nav shows four public tabs and two more when signed in', (tester) async {
+  testWidgets('bottom nav shows four public tabs and Profile when signed in', (tester) async {
     int? tapped;
     await tester.pumpWidget(wrap(CustomBottomNavBar(currentIndex: 0, isAuthenticated: false, onTap: (i) => tapped = i)));
-    expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Live'), findsOneWidget);
+    for (final label in ['Home', 'Marketplace', 'Directory', 'Live']) {
+      expect(find.text(label), findsOneWidget);
+    }
     expect(find.text('Profile'), findsNothing);
+    // The tabs the separation replaced are gone.
+    for (final label in ['Explore', 'Enquiry', 'Saved']) {
+      expect(find.text(label), findsNothing);
+    }
+    await tester.tap(find.text('Marketplace'));
+    expect(tapped, RootTab.marketplace);
+    await tester.tap(find.text('Directory'));
+    expect(tapped, RootTab.directory);
     await tester.tap(find.text('Live'));
-    expect(tapped, 3);
+    expect(tapped, RootTab.live);
 
-    await tester.pumpWidget(wrap(CustomBottomNavBar(currentIndex: 5, isAuthenticated: true, onTap: (i) => tapped = i)));
-    expect(find.text('Saved'), findsOneWidget);
-    expect(find.text('Profile'), findsOneWidget);
+    await tester.pumpWidget(wrap(CustomBottomNavBar(currentIndex: 4, isAuthenticated: true, onTap: (i) => tapped = i)));
+    await tester.tap(find.text('Profile'));
+    expect(tapped, RootTab.profile);
   });
 
   testWidgets('theme buttons are pills', (tester) async {

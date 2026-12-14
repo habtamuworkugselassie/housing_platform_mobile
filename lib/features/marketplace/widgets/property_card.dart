@@ -141,7 +141,7 @@ class PropertyCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      '\$${property.price.toStringAsFixed(0)}',
+                      property.priceLabel,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             color: AppTheme.primaryColorDark,
                             fontWeight: FontWeight.w800,
@@ -229,7 +229,7 @@ class PropertyCard extends StatelessWidget {
                         _buildSpec(context, LucideIcons.bath,
                             '${property.bathrooms} Baths'),
                         _buildSpec(context, LucideIcons.maximize,
-                            '${property.area} sqft'),
+                            '${property.area} m²'),
                       ],
                     )
                   ],
@@ -353,7 +353,7 @@ class PropertyCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      '\$${property.price.toStringAsFixed(0)}',
+                      property.priceLabel,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             color: AppTheme.primaryColorDark,
                             fontWeight: FontWeight.w800,
@@ -371,7 +371,7 @@ class PropertyCard extends StatelessWidget {
                             isSmall: true),
                         const SizedBox(width: 12),
                         _buildSpec(context, LucideIcons.maximize,
-                            '${property.area} sqft',
+                            '${property.area} m²',
                             isSmall: true),
                       ],
                     )

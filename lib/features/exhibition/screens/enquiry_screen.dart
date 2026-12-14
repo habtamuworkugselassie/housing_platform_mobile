@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/theme.dart';
 import '../widgets/exhibition_interest_form.dart';
 import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/custom_back_button.dart';
 
-/// Enquiry tab: Exhibition stakeholder registration form.
+/// The expo "register your interest" form, opened from Home.
 class EnquiryScreen extends StatelessWidget {
   const EnquiryScreen({Key? key}) : super(key: key);
 
@@ -11,14 +12,18 @@ class EnquiryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
+      appBar: AppBar(
+        leading: const CustomBackButton(),
+        backgroundColor: AppTheme.scaffoldBackgroundColor,
+        elevation: 0,
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.only(top: 8, bottom: 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SafeArea(bottom: false, child: SizedBox.shrink()),
             const Padding(
-              padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 0),
               child: SectionHeader(
                 eyebrow: 'Ethio Build Connect Expo · 2027',
                 title: 'Register your interest',
