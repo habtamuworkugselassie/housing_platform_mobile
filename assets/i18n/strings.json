@@ -3782,6 +3782,12 @@
   ]
  },
  {
+  "text": "Floor {1}",
+  "files": [
+   "lib/core/models/property_model.dart"
+  ]
+ },
+ {
   "text": "Floors",
   "files": [
    "lib/features/property/screens/building_detail_screen.dart"
@@ -3951,6 +3957,12 @@
   "text": "Government",
   "files": [
    "lib/core/models/expo_model.dart"
+  ]
+ },
+ {
+  "text": "Ground floor",
+  "files": [
+   "lib/core/models/property_model.dart"
   ]
  },
  {
@@ -6669,6 +6681,7 @@
   "files": [
    "lib/core/models/compare_model.dart",
    "lib/core/models/market_model.dart",
+   "lib/core/models/property_model.dart",
    "lib/features/property/screens/property_detail_screen.dart"
   ]
  },
@@ -8385,6 +8398,12 @@
   "text": "Shipping",
   "files": [
    "lib/features/workspace/construction/material_orders_screen.dart"
+  ]
+ },
+ {
+  "text": "Shop",
+  "files": [
+   "lib/core/models/property_workspace_model.dart"
   ]
  },
  {

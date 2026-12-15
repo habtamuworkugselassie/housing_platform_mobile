@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:housing_platform_mobile/core/models/property_model.dart';
 import 'package:housing_platform_mobile/core/network/api_exceptions.dart';
 import 'package:housing_platform_mobile/core/widgets/action_buttons.dart';
 import 'package:housing_platform_mobile/features/workspace/properties/agent_messages_screen.dart';
@@ -260,6 +261,41 @@ void main() {
       await tapKey(tester, 'property-save');
       expect(find.text('Title too long'), findsOneWidget);
       expect(find.text('90000'), findsOneWidget);
+    });
+  });
+
+  group('shops', () {
+    test('a shop has no rooms, shows its floor, and ETB 1 reads as price on request', () {
+      final shop = PropertyModel.fromJson({
+        'id': 's1', 'title': 'Ground Floor Shop #1', 'type': 'SHOP', 'priceETB': 1, 'floorNumber': 0, 'area': 12,
+        'address': 'Piassa', 'city': 'Addis Ababa', 'country': 'Ethiopia',
+      });
+      expect(shop.hasRooms, isFalse);
+      expect(shop.floorLabel, 'Ground floor');
+      expect(shop.priceLabel, 'Price on request');
+      final flat = PropertyModel.fromJson({'id': 'a1', 'title': 'Flat', 'type': 'APARTMENT', 'priceETB': 5400000, 'floorNumber': 3});
+      expect(flat.hasRooms, isTrue);
+      expect(flat.floorLabel, 'Floor 3');
+      expect(flat.priceLabel, startsWith('ETB 5,400,000'));
+    });
+
+    testWidgets('choosing Shop hides bedrooms, bathrooms and furnished, and sends none', (tester) async {
+      final ws = FakePropertyWorkspaceService();
+      await pumpProperty(tester, PropertyFormScreen(existing: ownProperty()), workspace: ws);
+      expect(find.byKey(const Key('property-bedrooms')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('property-type')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Shop').last);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('property-bedrooms')), findsNothing);
+      expect(find.byKey(const Key('property-bathrooms')), findsNothing);
+      expect(find.byKey(const Key('property-furnished')), findsNothing);
+      await tapKey(tester, 'property-save');
+      final sent = ws.bodies.last;
+      expect(sent['type'], 'SHOP');
+      expect(sent['bedrooms'], isNull);
+      expect(sent['bathrooms'], isNull);
+      expect(sent['isFullyFurnished'], isFalse);
     });
   });
 

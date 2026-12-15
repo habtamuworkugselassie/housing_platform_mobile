@@ -10,6 +10,7 @@ import '../../../core/widgets/action_buttons.dart';
 import '../../../core/models/building_model.dart';
 import '../../../core/models/property_model.dart';
 import '../../../core/models/property_tour_model.dart';
+import '../../../core/models/property_workspace_model.dart' show propertyTypeLabels;
 import '../../../core/network/api_config.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/property_provider.dart';
@@ -306,10 +307,15 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
       ],
       Row(
         children: [
-          _spec(LucideIcons.bed, '${property.bedrooms} beds'),
-          const SizedBox(width: 8),
-          _spec(LucideIcons.bath, '${property.bathrooms} baths'),
-          const SizedBox(width: 8),
+          if (property.hasRooms) ...[
+            _spec(LucideIcons.bed, '${property.bedrooms} beds'),
+            const SizedBox(width: 8),
+            _spec(LucideIcons.bath, '${property.bathrooms} baths'),
+            const SizedBox(width: 8),
+          ] else if (property.floorLabel != null) ...[
+            _spec(LucideIcons.layers, property.floorLabel!),
+            const SizedBox(width: 8),
+          ],
           _spec(LucideIcons.maximize, '${_area()} m²'),
         ],
       ),
@@ -402,7 +408,8 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                 valueKey: const Key('property-price'),
                 note: property.priceETB > 0 && property.priceUSD > 0 ? 'USD ${property.priceUSD.toStringAsFixed(0)}' : null),
             const VerticalDivider(width: 1, color: AppTheme.borderColor),
-            _fact('Bedrooms', '${property.bedrooms}'),
+            // A shop or land: the floor instead of bedrooms.
+            property.hasRooms ? _fact('Bedrooms', '${property.bedrooms}') : _fact('Floor', property.floorLabel ?? '—'),
           ]),
         ),
         const Divider(height: 1, indent: 14, endIndent: 14, color: AppTheme.borderColor),
@@ -410,7 +417,11 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             _fact('Size', '${_area()} m²'),
             const VerticalDivider(width: 1, color: AppTheme.borderColor),
-            property.hasVirtualTour ? _fact('Virtual tour', '360°', valueKey: const Key('property-fact-tour')) : _fact('Bathrooms', '${property.bathrooms}'),
+            property.hasVirtualTour
+                ? _fact('Virtual tour', '360°', valueKey: const Key('property-fact-tour'))
+                : property.hasRooms
+                    ? _fact('Bathrooms', '${property.bathrooms}')
+                    : _fact('Type', propertyTypeLabels[property.type.toUpperCase()] ?? property.type),
           ]),
         ),
       ]),

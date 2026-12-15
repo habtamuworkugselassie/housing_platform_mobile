@@ -158,6 +158,7 @@ const propertyTypeLabels = {
   'CONDOMINIUM': 'Condominium',
   'TOWNHOUSE': 'Townhouse',
   'LAND': 'Land',
+  'SHOP': 'Shop',
   'COMMERCIAL': 'Commercial',
 };
 const propertyCategoryLabels = {'FOR_SALE': 'For sale', 'FOR_RENTAL': 'For rent'};

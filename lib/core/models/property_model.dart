@@ -190,7 +190,18 @@ class PropertyModel {
   double get price => priceETB > 0 ? priceETB : priceUSD;
 
   /// "ETB 4,500,000", "ETB 25,000 / mo" for a rental, or "USD 80,000" when only a dollar price is set.
+  /// No published price: the platform stores ETB 1 for "Price on request" (the smallest price the
+  /// server accepts), which is not a price anyone should read as one.
+  bool get priceOnRequest => priceUSD <= 0 && priceETB <= 1;
+
+  /// A shop (commercial unit) and land have no bedrooms, bathrooms or furnishing.
+  bool get hasRooms => !const {'SHOP', 'LAND'}.contains(type.toUpperCase());
+
+  /// "Ground floor" for floor 0, else "Floor 3"; null when the floor is not given.
+  String? get floorLabel => floorNumber == null ? null : (floorNumber == 0 ? 'Ground floor' : 'Floor $floorNumber');
+
   String get priceLabel {
+    if (priceOnRequest) return 'Price on request';
     final whole = price.toStringAsFixed(0);
     final digits = StringBuffer();
     for (var i = 0; i < whole.length; i++) {

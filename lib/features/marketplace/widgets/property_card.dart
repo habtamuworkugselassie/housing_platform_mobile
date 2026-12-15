@@ -210,10 +210,14 @@ class PropertyCard extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        _buildSpec(context, LucideIcons.bed,
-                            '${property.bedrooms} Beds'),
-                        _buildSpec(context, LucideIcons.bath,
-                            '${property.bathrooms} Baths'),
+                        // A shop or land shows its floor, not rooms.
+                        if (property.hasRooms) ...[
+                          _buildSpec(context, LucideIcons.bed,
+                              '${property.bedrooms} Beds'),
+                          _buildSpec(context, LucideIcons.bath,
+                              '${property.bathrooms} Baths'),
+                        ] else if (property.floorLabel != null)
+                          _buildSpec(context, LucideIcons.layers, property.floorLabel!),
                         _buildSpec(context, LucideIcons.maximize,
                             '${property.area} m²'),
                       ],
@@ -352,14 +356,19 @@ class PropertyCard extends StatelessWidget {
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        _buildSpec(
-                            context, LucideIcons.bed, '${property.bedrooms}',
-                            isSmall: true),
-                        const SizedBox(width: 12),
-                        _buildSpec(
-                            context, LucideIcons.bath, '${property.bathrooms}',
-                            isSmall: true),
-                        const SizedBox(width: 12),
+                        if (property.hasRooms) ...[
+                          _buildSpec(
+                              context, LucideIcons.bed, '${property.bedrooms}',
+                              isSmall: true),
+                          const SizedBox(width: 12),
+                          _buildSpec(
+                              context, LucideIcons.bath, '${property.bathrooms}',
+                              isSmall: true),
+                          const SizedBox(width: 12),
+                        ] else if (property.floorLabel != null) ...[
+                          _buildSpec(context, LucideIcons.layers, property.floorLabel!, isSmall: true),
+                          const SizedBox(width: 12),
+                        ],
                         _buildSpec(context, LucideIcons.maximize,
                             '${property.area} m²',
                             isSmall: true),

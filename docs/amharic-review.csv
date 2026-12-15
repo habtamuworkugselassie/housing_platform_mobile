@@ -1,4 +1,7 @@
 ﻿English,Amharic in the app,Where it came from,Note,Where it appears,Correct? (yes/no),Better Amharic (if no)
+Floor {1},{1}ኛ ፎቅ,new: translated for the app,{1} is the floor number; keep it,"marketplace/widgets/property_card, property/screens/property_detail_screen",,
+Ground floor,ምድር ቤት,new: translated for the app,,"marketplace/widgets/property_card, property/screens/property_detail_screen",,
+Shop,ሱቅ,new: translated for the app,,"marketplace/widgets/property_card, property/screens/property_detail_screen",,
 Property submitted. Add pictures and a 360° tour below.,ንብረቱ ገብቷል። ከታች ሥዕሎችንና የ360° ጉብኝት ያክሉ።,new: translated for the app,,workspace/properties/property_form_screen,,
 (until {1}),(እስከ {1}),new: translated for the app,"{1}, {2}… are values filled in by the app (a number, amount, date or name); keep them",core/models/order_model,,
 ", plus VAT",፣ ከቫት ጋር,new: translated for the app,,features/workspace/screens/seller_quotes_screen,,
