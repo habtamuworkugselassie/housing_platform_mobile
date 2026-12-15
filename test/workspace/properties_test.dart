@@ -355,4 +355,99 @@ void main() {
       expect(find.text('Building deleted.'), findsOneWidget);
     });
   });
+
+  group('360° tour', () {
+    List<String> sceneTitles(WidgetTester tester) => [
+          for (final e in tester.widgetList<Container>(find.byWidgetPredicate((w) => w is Container && w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('tour-scene-'))))
+            (e.key as ValueKey<String>).value.substring('tour-scene-'.length)
+        ];
+
+    testWidgets('a new property offers the tour once it is saved', (tester) async {
+      await pumpProperty(tester, const PropertyFormScreen(), workspace: FakePropertyWorkspaceService());
+      expect(find.byKey(const Key('property-tour-after-save')), findsOneWidget);
+      expect(find.byKey(const Key('tour-editor')), findsNothing);
+    });
+
+    testWidgets('adds, renames, reorders and deletes scenes; a refused photo is explained in the sheet', (tester) async {
+      final ws = FakePropertyWorkspaceService();
+      var n = 0;
+      Future<XFile?> pick() async => XFile.fromData(Uint8List.fromList([1, 2, 3]), name: 'room${++n}.jpg', path: 'room$n.jpg');
+      await pumpProperty(tester, PropertyFormScreen(existing: ownProperty(), pickTourImage: pick), workspace: ws);
+      expect(find.byKey(const Key('tour-empty')), findsOneWidget);
+
+      // A title is required, and the server's refusal stays in the sheet.
+      await tapKey(tester, 'tour-add-scene');
+      expect(find.text('room1.jpg'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('tour-scene-save')));
+      await settle(tester);
+      expect(find.text('Give the scene a title, for example Living room.'), findsOneWidget);
+      ws.tourFailure = const ApiException('A 360° photo is twice as wide as it is high (for example 6000 × 3000).');
+      await tester.enterText(find.byKey(const Key('tour-scene-title')), 'Living room');
+      await tester.tap(find.byKey(const Key('tour-scene-save')));
+      await settle(tester);
+      expect(find.byKey(const Key('tour-sheet-error')), findsOneWidget);
+      expect(find.text('A 360° photo is twice as wide as it is high (for example 6000 × 3000).'), findsOneWidget);
+      ws.tourFailure = null;
+      await tester.tap(find.byKey(const Key('tour-scene-save')));
+      await settle(tester);
+      expect(ws.calls, contains('addScene:p1:room1.jpg:Living room'));
+      expect(find.byKey(const Key('tour-scene-s1')), findsOneWidget);
+      expect(find.text('Living room'), findsOneWidget);
+
+      await tapKey(tester, 'tour-add-scene');
+      await tester.enterText(find.byKey(const Key('tour-scene-title')), 'Kitchen');
+      await tester.tap(find.byKey(const Key('tour-scene-save')));
+      await settle(tester);
+      expect(sceneTitles(tester), ['s1', 's2']);
+
+      // Kitchen moves up: both scenes get their new places.
+      await tapKey(tester, 'tour-up-s2');
+      expect(ws.calls, containsAll(['updateScene:s2::0', 'updateScene:s1::1']));
+      expect(sceneTitles(tester), ['s2', 's1']);
+
+      // Rename starts from the current title.
+      await tapKey(tester, 'tour-rename-s1');
+      final field = tester.widget<TextField>(find.byKey(const Key('tour-scene-title')));
+      expect(field.controller!.text, 'Living room');
+      await tester.enterText(find.byKey(const Key('tour-scene-title')), 'Lounge');
+      await tester.tap(find.byKey(const Key('tour-scene-save')));
+      await settle(tester);
+      expect(ws.calls, contains('updateScene:s1:Lounge:'));
+      expect(find.text('Lounge'), findsOneWidget);
+
+      // Delete is confirmed first.
+      await tapKey(tester, 'tour-delete-s2');
+      expect(ws.calls.where((c) => c.startsWith('deleteScene')), isEmpty);
+      await tester.tap(find.byKey(const Key('action-sheet-submit')));
+      await settle(tester);
+      expect(ws.calls, contains('deleteScene:s2'));
+      expect(sceneTitles(tester), ['s1']);
+    });
+
+    testWidgets('sets and clears the external link; the server message is shown in the section', (tester) async {
+      final ws = FakePropertyWorkspaceService();
+      await pumpProperty(tester, PropertyFormScreen(existing: ownProperty()), workspace: ws);
+      await tester.enterText(find.byKey(const Key('tour-link')), 'http://kuula.co/share/abc');
+      await tapKey(tester, 'tour-link-save');
+      expect(find.text('The tour link must start with https://'), findsOneWidget);
+      expect(ws.calls.where((c) => c.startsWith('tourLink')), isEmpty);
+
+      ws.tourFailure = const ApiException('This tour host is not supported.');
+      await tester.enterText(find.byKey(const Key('tour-link')), 'https://example.com/tour');
+      await tapKey(tester, 'tour-link-save');
+      expect(find.byKey(const Key('tour-error')), findsOneWidget);
+      expect(find.text('This tour host is not supported.'), findsOneWidget);
+
+      ws.tourFailure = null;
+      await tester.enterText(find.byKey(const Key('tour-link')), 'https://kuula.co/share/abc');
+      await tapKey(tester, 'tour-link-save');
+      expect(ws.calls, contains('tourLink:https://kuula.co/share/abc'));
+      expect(find.text('Tour link saved.'), findsOneWidget);
+
+      await tapKey(tester, 'tour-link-clear');
+      expect(ws.calls.last, 'tourLink:');
+      expect(ws.tourLink, isNull);
+      expect(find.byKey(const Key('tour-link-clear')), findsNothing);
+    });
+  });
 }

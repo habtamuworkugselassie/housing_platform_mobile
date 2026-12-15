@@ -80,7 +80,10 @@ class PropertyModel {
   final int? totalFloors;
   final String? buildingId;
   final String? buildingName;
-  
+
+  /// True when the property has a 360° virtual tour: uploaded scenes or an external tour link.
+  final bool hasVirtualTour;
+
   // Custom composite properties
   final AgentModel agent;
   final bool isFeatured;
@@ -119,6 +122,7 @@ class PropertyModel {
     this.totalFloors,
     this.buildingId,
     this.buildingName,
+    this.hasVirtualTour = false,
     required this.agent,
     this.isFeatured = false,
   });
@@ -176,6 +180,7 @@ class PropertyModel {
       totalFloors: (json['totalFloors'] as num?)?.toInt(),
       buildingId: json['buildingId']?.toString(),
       buildingName: json['buildingName'] as String?,
+      hasVirtualTour: json['hasVirtualTour'] == true,
       agent: agent,
       isFeatured: json['isSponsored'] as bool? ?? false, // using isSponsored for featured highlight
     );
@@ -210,6 +215,9 @@ class PropertyModel {
     return null;
   }
   
+  /// The tour alone, full screen, on the website: what the app opens in its in-app browser.
+  String get tourUrl => '${ApiConfig.baseOrigin}/properties/$id/tour';
+
   bool get hasPhone => agent.phone.trim().isNotEmpty;
 
   /// Every picture, the primary one first. Empty when the property has none.

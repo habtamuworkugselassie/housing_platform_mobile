@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../models/building_model.dart';
 import '../models/property_model.dart';
+import '../models/property_tour_model.dart';
 import '../models/property_workspace_model.dart';
 import '../network/api_client.dart';
 import '../network/api_exceptions.dart';
@@ -56,6 +57,36 @@ class PropertyWorkspaceService {
   }
 
   Future<PropertyModel> removeImage(String id, String imageId) async => _property(await _api.delete('/properties/$id/images/$imageId'));
+
+  // ---------------------------------------------------------------- 360° tour
+
+  PropertyTour _tour(Response r) => PropertyTour.fromJson(_json(r.data));
+
+  /// The property's tour as it stands (the same public read the website uses).
+  Future<PropertyTour> tour(String id) async => _tour(await _api.get('/properties/$id/tour'));
+
+  /// Uploads one 360° photo (twice as wide as it is high) as a new scene. Returns the whole tour.
+  Future<PropertyTour> addTourScene(String id, UploadFile file, String title) async {
+    final form = FormData.fromMap({
+      'title': title.trim(),
+      'file': MultipartFile.fromBytes(file.bytes, filename: file.name),
+    });
+    return _tour(await _api.postForm('/properties/$id/tour/scenes', data: form));
+  }
+
+  /// Renames a scene or moves it ([sortOrder]); only what is given changes.
+  Future<PropertyTour> updateTourScene(String id, String sceneId, {String? title, int? sortOrder}) async => _tour(await _api.patch(
+        '/properties/$id/tour/scenes/$sceneId',
+        data: {if (title != null) 'title': title.trim(), if (sortOrder != null) 'sortOrder': sortOrder},
+      ));
+
+  Future<PropertyTour> deleteTourScene(String id, String sceneId) async => _tour(await _api.delete('/properties/$id/tour/scenes/$sceneId'));
+
+  /// Sets the external tour link (Kuula, Matterport, …); null or blank clears it.
+  Future<PropertyTour> setTourLink(String id, String? url) async {
+    final link = url?.trim();
+    return _tour(await _api.put('/properties/$id/tour', data: {'externalUrl': link == null || link.isEmpty ? null : link}));
+  }
 
   // ---------------------------------------------------------------- buildings
 

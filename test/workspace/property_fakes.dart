@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:housing_platform_mobile/core/models/building_model.dart';
 import 'package:housing_platform_mobile/core/models/page_model.dart';
 import 'package:housing_platform_mobile/core/models/property_model.dart';
+import 'package:housing_platform_mobile/core/models/property_tour_model.dart';
 import 'package:housing_platform_mobile/core/models/property_workspace_model.dart';
 import 'package:housing_platform_mobile/core/models/purchase_model.dart';
 import 'package:housing_platform_mobile/core/network/api_client.dart';
@@ -243,6 +244,58 @@ class FakePropertyWorkspaceService extends PropertyWorkspaceService {
     _guard();
     calls.add('removeImage:$id:$imageId');
     return ownProperty(id: id);
+  }
+
+  /// The tour as the server holds it, rebuilt after each change the way the server answers.
+  List<Map<String, dynamic>> tourScenes = [];
+  String? tourLink;
+  Object? tourFailure;
+
+  PropertyTour _tourNow(String id) {
+    final rows = [...tourScenes]..sort((a, b) => (a['sortOrder'] as int).compareTo(b['sortOrder'] as int));
+    return PropertyTour.fromJson({'externalUrl': tourLink, 'scenes': rows});
+  }
+
+  void _tourGuard() {
+    if (tourFailure != null) throw tourFailure!;
+  }
+
+  @override
+  Future<PropertyTour> tour(String id) async => _tourNow(id);
+
+  @override
+  Future<PropertyTour> addTourScene(String id, UploadFile file, String title) async {
+    _tourGuard();
+    calls.add('addScene:$id:${file.name}:$title');
+    final n = tourScenes.length + 1;
+    tourScenes.add({'id': 's$n', 'title': title, 'imageUrl': '/api/v1/uploads/properties/$id/s$n.jpg', 'sortOrder': tourScenes.length});
+    return _tourNow(id);
+  }
+
+  @override
+  Future<PropertyTour> updateTourScene(String id, String sceneId, {String? title, int? sortOrder}) async {
+    _tourGuard();
+    calls.add('updateScene:$sceneId:${title ?? ''}:${sortOrder ?? ''}');
+    final row = tourScenes.firstWhere((s) => s['id'] == sceneId);
+    if (title != null) row['title'] = title;
+    if (sortOrder != null) row['sortOrder'] = sortOrder;
+    return _tourNow(id);
+  }
+
+  @override
+  Future<PropertyTour> deleteTourScene(String id, String sceneId) async {
+    _tourGuard();
+    calls.add('deleteScene:$sceneId');
+    tourScenes.removeWhere((s) => s['id'] == sceneId);
+    return _tourNow(id);
+  }
+
+  @override
+  Future<PropertyTour> setTourLink(String id, String? url) async {
+    _tourGuard();
+    calls.add('tourLink:${url ?? ''}');
+    tourLink = url == null || url.trim().isEmpty ? null : url.trim();
+    return _tourNow(id);
   }
 
   @override

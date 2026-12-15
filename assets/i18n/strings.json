@@ -36,6 +36,19 @@
   ]
  },
  {
+  "text": "360° tour",
+  "files": [
+   "lib/features/property/screens/property_detail_screen.dart",
+   "lib/features/workspace/properties/property_form_screen.dart"
+  ]
+ },
+ {
+  "text": "360° virtual tour",
+  "files": [
+   "lib/features/property/screens/property_detail_screen.dart"
+  ]
+ },
+ {
   "text": "5 days",
   "files": [
    "lib/features/exhibition/widgets/exhibition_info_section.dart"
@@ -95,6 +108,12 @@
   "text": "A square PNG with a transparent background works best. It appears in the sponsor strip and on your profile.",
   "files": [
    "lib/features/workspace/company/company_profile_screen.dart"
+  ]
+ },
+ {
+  "text": "A tour holds at most 30 scenes.",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
   ]
  },
  {
@@ -209,6 +228,18 @@
   "text": "Add",
   "files": [
    "lib/features/workspace/construction/inventory_screen.dart"
+  ]
+ },
+ {
+  "text": "Add 360° photos, one per room. A 360° photo is twice as wide as it is high (for example 6000 × 3000). Visitors look around the property from its page.",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
+  "text": "Add a 360° photo",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
   ]
  },
  {
@@ -351,7 +382,6 @@
   "files": [
    "lib/features/marketplace/screens/organization_detail_screen.dart",
    "lib/features/orders/screens/product_order_detail_screen.dart",
-   "lib/features/property/screens/property_detail_screen.dart",
    "lib/features/workspace/construction/projects_screen.dart",
    "lib/features/workspace/screens/seller_order_detail_screen.dart"
   ]
@@ -446,7 +476,8 @@
  {
   "text": "Amenities",
   "files": [
-   "lib/features/property/screens/building_detail_screen.dart"
+   "lib/features/property/screens/building_detail_screen.dart",
+   "lib/features/property/screens/property_detail_screen.dart"
   ]
  },
  {
@@ -658,6 +689,24 @@
   "text": "Ask",
   "files": [
    "lib/features/bids/widgets/bid_widgets.dart"
+  ]
+ },
+ {
+  "text": "Ask a question",
+  "files": [
+   "lib/features/property/screens/property_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Ask the company a question or arrange a visit.",
+  "files": [
+   "lib/features/property/screens/property_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Ask the company a question, arrange a visit, or place a purchase order.",
+  "files": [
+   "lib/features/property/screens/property_detail_screen.dart"
   ]
  },
  {
@@ -952,7 +1001,8 @@
  {
   "text": "Bathrooms",
   "files": [
-   "lib/features/marketplace/widgets/filter_bottom_sheet.dart"
+   "lib/features/marketplace/widgets/filter_bottom_sheet.dart",
+   "lib/features/property/screens/property_detail_screen.dart"
   ]
  },
  {
@@ -965,7 +1015,8 @@
  {
   "text": "Bedrooms",
   "files": [
-   "lib/features/marketplace/widgets/filter_bottom_sheet.dart"
+   "lib/features/marketplace/widgets/filter_bottom_sheet.dart",
+   "lib/features/property/screens/property_detail_screen.dart"
   ]
  },
  {
@@ -2104,6 +2155,12 @@
   ]
  },
  {
+  "text": "Could not delete the scene.",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
   "text": "Could not load live streams",
   "files": [
    "lib/features/exhibition/screens/live_broadcasts_screen.dart"
@@ -2119,6 +2176,12 @@
   "text": "Could not load reviews.",
   "files": [
    "lib/core/widgets/record_sections.dart"
+  ]
+ },
+ {
+  "text": "Could not load the 360° tour.",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
   ]
  },
  {
@@ -2155,6 +2218,18 @@
   "text": "Could not move the application to review.",
   "files": [
    "lib/features/workspace/banking/loan_applications_screen.dart"
+  ]
+ },
+ {
+  "text": "Could not move the scene.",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
+  "text": "Could not open the 360° tour. Please try again.",
+  "files": [
+   "lib/features/property/screens/property_detail_screen.dart"
   ]
  },
  {
@@ -2201,6 +2276,18 @@
   ]
  },
  {
+  "text": "Could not remove the tour link.",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
+  "text": "Could not rename the scene.",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
   "text": "Could not save the refund account. Please try again.",
   "files": [
    "lib/features/orders/widgets/order_aftercare.dart"
@@ -2210,6 +2297,12 @@
   "text": "Could not save the scores.",
   "files": [
    "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Could not save the tour link.",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
   ]
  },
  {
@@ -2260,6 +2353,12 @@
   "text": "Could not submit the property.",
   "files": [
    "lib/features/workspace/properties/property_form_screen.dart"
+  ]
+ },
+ {
+  "text": "Could not upload the 360° photo.",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
   ]
  },
  {
@@ -2490,7 +2589,8 @@
    "lib/features/profile/screens/profile_screen.dart",
    "lib/features/workspace/banking/credit_products_screen.dart",
    "lib/features/workspace/banking/financing_offers_screen.dart",
-   "lib/features/workspace/properties/company_buildings_screen.dart"
+   "lib/features/workspace/properties/company_buildings_screen.dart",
+   "lib/features/workspace/properties/property_tour_editor.dart"
   ]
  },
  {
@@ -2524,6 +2624,12 @@
   ]
  },
  {
+  "text": "Delete scene",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
   "text": "Delete the building \"{1}\"?",
   "files": [
    "lib/features/workspace/properties/company_buildings_screen.dart"
@@ -2545,6 +2651,12 @@
   "text": "Delete this picture?",
   "files": [
    "lib/features/workspace/properties/property_form_screen.dart"
+  ]
+ },
+ {
+  "text": "Delete this scene?",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
   ]
  },
  {
@@ -2641,7 +2753,6 @@
   "text": "Description",
   "files": [
    "lib/features/marketplace/screens/listing_detail_screen.dart",
-   "lib/features/property/screens/property_detail_screen.dart",
    "lib/features/workspace/construction/project_detail_screen.dart",
    "lib/features/workspace/construction/projects_screen.dart",
    "lib/features/workspace/properties/property_form_screen.dart"
@@ -2800,6 +2911,12 @@
   "text": "Draft saved. It is not submitted yet.",
   "files": [
    "lib/features/bids/screens/bid_form_screen.dart"
+  ]
+ },
+ {
+  "text": "Drag to look around",
+  "files": [
+   "lib/features/property/screens/property_detail_screen.dart"
   ]
  },
  {
@@ -3769,6 +3886,12 @@
   ]
  },
  {
+  "text": "Gallery",
+  "files": [
+   "lib/features/property/screens/property_detail_screen.dart"
+  ]
+ },
+ {
   "text": "General order",
   "files": [
    "lib/features/workspace/construction/material_orders_screen.dart"
@@ -3784,6 +3907,12 @@
   "text": "Give at least one price.",
   "files": [
    "lib/features/workspace/properties/property_form_screen.dart"
+  ]
+ },
+ {
+  "text": "Give the scene a title, for example Living room.",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
   ]
  },
  {
@@ -4026,6 +4155,12 @@
   ]
  },
  {
+  "text": "Interested in this property?",
+  "files": [
+   "lib/features/property/screens/property_detail_screen.dart"
+  ]
+ },
+ {
   "text": "International card",
   "files": [
    "lib/features/purchase/widgets/purchase_payment_widgets.dart"
@@ -4148,6 +4283,12 @@
   ]
  },
  {
+  "text": "Its 360° photo is removed from the tour.",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
   "text": "Jump to the end",
   "files": [
    "lib/features/purchase/widgets/agreement_review_panel.dart"
@@ -4167,9 +4308,21 @@
   ]
  },
  {
+  "text": "Keep the title to 80 characters or fewer.",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
   "text": "Kept on this phone. Tap the heart on a property to add or remove it.",
   "files": [
    "lib/features/saved/saved_properties_screen.dart"
+  ]
+ },
+ {
+  "text": "Kuula, Matterport, Momento360, CloudPano, Theasys, Panoee, TourMkr or a YouTube 360° video.",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
   ]
  },
  {
@@ -4332,6 +4485,12 @@
   ]
  },
  {
+  "text": "Living room",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
   "text": "Load more",
   "files": [
    "lib/features/marketplace/screens/home_screen.dart"
@@ -4429,6 +4588,12 @@
   "text": "Logout",
   "files": [
    "lib/features/profile/screens/profile_screen.dart"
+  ]
+ },
+ {
+  "text": "Look around every room before you visit.",
+  "files": [
+   "lib/features/property/screens/property_detail_screen.dart"
   ]
  },
  {
@@ -4677,9 +4842,27 @@
   ]
  },
  {
+  "text": "More properties from {1}",
+  "files": [
+   "lib/features/property/screens/property_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Most relevant",
   "files": [
    "lib/features/marketplace/screens/listings_browse.dart"
+  ]
+ },
+ {
+  "text": "Move down",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
+  "text": "Move up",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
   ]
  },
  {
@@ -4846,6 +5029,12 @@
    "lib/features/property/screens/building_detail_screen.dart",
    "lib/features/property/screens/property_detail_screen.dart",
    "lib/features/workspace/screens/seller_listing_form_screen.dart"
+  ]
+ },
+ {
+  "text": "No 360° photos yet.",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
   ]
  },
  {
@@ -5552,6 +5741,12 @@
   ]
  },
  {
+  "text": "Or link a tour hosted elsewhere",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
   "text": "Order",
   "files": [
    "lib/features/orders/screens/product_order_create_screen.dart",
@@ -5699,6 +5894,12 @@
   "files": [
    "lib/features/purchase/widgets/balance_section.dart",
    "lib/features/workspace/properties/seller_balance_section.dart"
+  ]
+ },
+ {
+  "text": "Overview",
+  "files": [
+   "lib/features/property/screens/property_detail_screen.dart"
   ]
  },
  {
@@ -6365,6 +6566,7 @@
   "text": "Please wait…",
   "files": [
    "lib/features/workspace/company/company_profile_screen.dart",
+   "lib/features/workspace/properties/property_tour_editor.dart",
    "lib/features/workspace/widgets/workspace_widgets.dart"
   ]
  },
@@ -6428,6 +6630,7 @@
   "text": "Price",
   "files": [
    "lib/features/marketplace/widgets/filter_bottom_sheet.dart",
+   "lib/features/property/screens/property_detail_screen.dart",
    "lib/features/purchase/widgets/balance_section.dart",
    "lib/features/workspace/properties/property_form_screen.dart",
    "lib/features/workspace/properties/received_purchase_order_detail_screen.dart",
@@ -6465,7 +6668,8 @@
   "text": "Price on request",
   "files": [
    "lib/core/models/compare_model.dart",
-   "lib/core/models/market_model.dart"
+   "lib/core/models/market_model.dart",
+   "lib/features/property/screens/property_detail_screen.dart"
   ]
  },
  {
@@ -7286,6 +7490,12 @@
   ]
  },
  {
+  "text": "Remove link",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
   "text": "Remove this document?",
   "files": [
    "lib/features/workspace/tenders/developer_tender_form_screen.dart"
@@ -7301,6 +7511,18 @@
   "text": "Removed from saved.",
   "files": [
    "lib/features/saved/save_button.dart"
+  ]
+ },
+ {
+  "text": "Rename",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
+  "text": "Rename scene",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
   ]
  },
  {
@@ -7680,6 +7902,12 @@
   ]
  },
  {
+  "text": "Save link",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
   "text": "Save payment method",
   "files": [
    "lib/features/profile/screens/payment_preferences_screen.dart"
@@ -7722,6 +7950,12 @@
   ]
  },
  {
+  "text": "Save title",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
   "text": "Saved",
   "files": [
    "lib/features/saved/saved_properties_screen.dart"
@@ -7757,6 +7991,30 @@
   "files": [
    "lib/features/profile/screens/password_screen.dart",
    "lib/features/profile/screens/payment_preferences_screen.dart"
+  ]
+ },
+ {
+  "text": "Scene added.",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
+  "text": "Scene deleted.",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
+  "text": "Scene renamed.",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
+  "text": "Scene title *",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
   ]
  },
  {
@@ -7896,6 +8154,12 @@
   "text": "See all",
   "files": [
    "lib/features/marketplace/screens/home_screen.dart"
+  ]
+ },
+ {
+  "text": "See details",
+  "files": [
+   "lib/features/property/screens/property_detail_screen.dart"
   ]
  },
  {
@@ -8279,6 +8543,12 @@
   ]
  },
  {
+  "text": "Size",
+  "files": [
+   "lib/features/property/screens/property_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Size and layout",
   "files": [
    "lib/features/workspace/properties/property_form_screen.dart"
@@ -8392,6 +8662,12 @@
   ]
  },
  {
+  "text": "Start 360° tour",
+  "files": [
+   "lib/features/property/screens/property_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Start the review",
   "files": [
    "lib/features/workspace/banking/loan_applications_screen.dart"
@@ -8479,6 +8755,12 @@
   "text": "Submit review",
   "files": [
    "lib/core/widgets/record_sections.dart"
+  ]
+ },
+ {
+  "text": "Submit the property first, then add a 360° tour.",
+  "files": [
+   "lib/features/workspace/properties/property_form_screen.dart"
   ]
  },
  {
@@ -9008,6 +9290,12 @@
   ]
  },
  {
+  "text": "The tour link must start with https://",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
   "text": "This badge was cancelled. Contact the organizers.",
   "files": [
    "lib/features/exhibition/screens/visitor_badge_screen.dart"
@@ -9166,6 +9454,24 @@
   ]
  },
  {
+  "text": "Tour link",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
+  "text": "Tour link removed.",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
+  "text": "Tour link saved.",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
   "text": "Townhouse",
   "files": [
    "lib/core/models/property_workspace_model.dart"
@@ -9202,6 +9508,7 @@
    "lib/features/purchase/screens/my_purchase_orders_screen.dart",
    "lib/features/purchase/screens/purchase_order_detail_screen.dart",
    "lib/features/purchase/screens/purchase_order_screen.dart",
+   "lib/features/workspace/properties/property_tour_editor.dart",
    "lib/features/workspace/properties/seller_balance_section.dart"
   ]
  },
@@ -9333,6 +9640,12 @@
   ]
  },
  {
+  "text": "Untitled scene",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
   "text": "Up to {1}. You can pay in several parts.",
   "files": [
    "lib/features/purchase/widgets/balance_section.dart"
@@ -9366,6 +9679,12 @@
   "text": "Upload logo",
   "files": [
    "lib/features/workspace/company/company_profile_screen.dart"
+  ]
+ },
+ {
+  "text": "Upload scene",
+  "files": [
+   "lib/features/workspace/properties/property_tour_editor.dart"
   ]
  },
  {
@@ -9587,6 +9906,12 @@
   ]
  },
  {
+  "text": "Virtual tour",
+  "files": [
+   "lib/features/property/screens/property_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Visa, Mastercard and every other method Chapa offers",
   "files": [
    "lib/core/models/purchase_model.dart"
@@ -9661,6 +9986,12 @@
   "text": "Waived",
   "files": [
    "lib/core/models/purchase_model.dart"
+  ]
+ },
+ {
+  "text": "Walk through it from your phone",
+  "files": [
+   "lib/features/property/screens/property_detail_screen.dart"
   ]
  },
  {

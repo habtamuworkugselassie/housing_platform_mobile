@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:housing_platform_mobile/core/models/building_model.dart';
 import 'package:housing_platform_mobile/core/models/organization_model.dart';
 import 'package:housing_platform_mobile/core/models/property_model.dart';
+import 'package:housing_platform_mobile/core/models/property_tour_model.dart';
+import 'package:housing_platform_mobile/core/network/api_config.dart';
 import 'package:housing_platform_mobile/core/models/review_model.dart';
 import 'package:housing_platform_mobile/core/network/api_client.dart';
 import 'package:housing_platform_mobile/core/network/api_exceptions.dart';
@@ -18,6 +20,7 @@ import 'package:housing_platform_mobile/core/widgets/record_sections.dart';
 import 'package:housing_platform_mobile/features/marketplace/screens/organization_detail_screen.dart';
 import 'package:housing_platform_mobile/features/property/screens/building_detail_screen.dart';
 import 'package:housing_platform_mobile/features/property/screens/property_detail_screen.dart';
+import 'package:housing_platform_mobile/features/marketplace/widgets/property_card.dart';
 
 import 'market_fakes.dart';
 
@@ -49,13 +52,17 @@ class _Properties extends PropertyService {
   List<ReviewModel> reviews = [];
   Object? reviewFailure;
   final List<String> submitted = [];
+  PropertyTour tour = PropertyTour.empty;
+  List<PropertyModel>? more;
 
   @override
   Future<PropertyModel> getPropertyById(String id) async => fresh ?? (throw Exception('offline'));
   @override
   Future<List<FinancingOffer>> getFinancingOffers(String propertyId) async => offers;
   @override
-  Future<List<PropertyModel>> getPropertiesByOrganization(String organizationId) async => [property({})];
+  Future<List<PropertyModel>> getPropertiesByOrganization(String organizationId) async => more ?? [property({})];
+  @override
+  Future<PropertyTour> getTour(String propertyId) async => tour;
   @override
   Future<List<BuildingModel>> getBuildingsByOrganization(String organizationId) async => buildings;
   @override
@@ -215,6 +222,96 @@ void main() {
       await settle(tester);
       expect(service.submitted, ['4:Great location']);
       expect(find.byKey(const Key('review-comment')), findsNothing);
+    });
+  });
+
+  group('360° virtual tour', () {
+    test('the property says whether it has a tour, and where the tour page is', () {
+      expect(property({}).hasVirtualTour, isFalse);
+      expect(property({'hasVirtualTour': false}).hasVirtualTour, isFalse);
+      expect(property({'hasVirtualTour': true}).hasVirtualTour, isTrue);
+      expect(property({}).tourUrl, '${ApiConfig.baseOrigin}/properties/p1/tour');
+    });
+
+    test('the tour parses its scenes in order and its link', () {
+      final tour = PropertyTour.fromJson({
+        'externalUrl': 'https://kuula.co/share/abc',
+        'scenes': [
+          {'id': 'b', 'title': 'Kitchen', 'imageUrl': '/api/v1/uploads/properties/p1/b.jpg', 'sortOrder': 1, 'initialYaw': 90},
+          {'id': 'a', 'title': 'Living room', 'imageUrl': '/api/v1/uploads/properties/p1/a.jpg', 'sortOrder': 0, 'initialYaw': null},
+        ],
+      });
+      expect(tour.externalUrl, 'https://kuula.co/share/abc');
+      expect(tour.scenes.map((s) => s.title), ['Living room', 'Kitchen']);
+      expect(tour.scenes.first.fullImageUrl, '${ApiConfig.baseOrigin}/api/v1/uploads/properties/p1/a.jpg');
+      expect(tour.scenes.last.initialYaw, 90);
+      expect(tour.scenes.first.initialYaw, isNull);
+      final blank = PropertyTour.fromJson({'externalUrl': '  ', 'scenes': []});
+      expect(blank.externalUrl, isNull);
+      expect(blank.isEmpty, isTrue);
+    });
+
+    testWidgets('no tour: no tour card, button or badge', (tester) async {
+      await pump(tester, PropertyDetailScreen(property: property({}), openUrl: (_) async => fail('nothing to open')), _Properties());
+      expect(find.byKey(const Key('property-tour')), findsNothing);
+      expect(find.byKey(const Key('property-hero-tour')), findsNothing);
+      expect(find.byKey(const Key('property-fact-tour')), findsNothing);
+      expect(find.byKey(const Key('property-hero-details')), findsOneWidget);
+    });
+
+    testWidgets('a tour shows its card with the rooms and opens the tour page in the app', (tester) async {
+      final opened = <Uri>[];
+      final service = _Properties()
+        ..tour = PropertyTour.fromJson({
+          'scenes': [
+            {'id': 'a', 'title': 'Living room', 'imageUrl': '/api/v1/uploads/properties/p1/a.jpg', 'sortOrder': 0},
+            {'id': 'b', 'title': 'Kitchen', 'imageUrl': '/api/v1/uploads/properties/p1/b.jpg', 'sortOrder': 1},
+          ]
+        });
+      await pump(
+          tester,
+          PropertyDetailScreen(
+              property: property({'hasVirtualTour': true}),
+              openUrl: (u) async {
+                opened.add(u);
+                return true;
+              }),
+          service);
+      expect(find.byKey(const Key('property-tour')), findsOneWidget);
+      expect(find.byKey(const Key('property-fact-tour')), findsOneWidget);
+      expect(find.text('Living room'), findsOneWidget);
+      expect(find.text('Kitchen'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('property-tour-start')));
+      await tester.tap(find.byKey(const Key('property-tour-start')));
+      await settle(tester);
+      expect(opened.single.toString(), '${ApiConfig.baseOrigin}/properties/p1/tour');
+
+      await tester.ensureVisible(find.byKey(const Key('property-hero-tour')));
+      await tester.tap(find.byKey(const Key('property-hero-tour')));
+      await settle(tester);
+      expect(opened, hasLength(2));
+      expect(find.byKey(const Key('property-tour-error')), findsNothing);
+    });
+
+    testWidgets('a tour that cannot be opened says so in its card', (tester) async {
+      await pump(tester, PropertyDetailScreen(property: property({'hasVirtualTour': true}), openUrl: (_) async => false), _Properties());
+      await tester.ensureVisible(find.byKey(const Key('property-tour-start')));
+      await tester.tap(find.byKey(const Key('property-tour-start')));
+      await settle(tester);
+      expect(find.byKey(const Key('property-tour-error')), findsOneWidget);
+    });
+
+    testWidgets('cards of properties with a tour carry the 360° badge', (tester) async {
+      final service = _Properties()
+        ..more = [
+          property({'id': 'p2', 'title': 'Villa in CMC', 'hasVirtualTour': true}),
+          property({'id': 'p3', 'title': 'Studio in Bole'}),
+        ];
+      await pump(tester, PropertyDetailScreen(property: property({})), service);
+      expect(find.byKey(const Key('property-more-p2')), findsOneWidget);
+      expect(find.byKey(const Key('property-more-p3')), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const Key('property-more-p2')), matching: find.byType(TourBadge)), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const Key('property-more-p3')), matching: find.byType(TourBadge)), findsNothing);
     });
   });
 
