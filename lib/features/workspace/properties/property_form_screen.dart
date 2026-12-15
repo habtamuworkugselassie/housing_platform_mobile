@@ -18,10 +18,11 @@ import '../../../core/widgets/custom_back_button.dart';
 import '../../../core/widgets/record_sections.dart';
 import '../../orders/widgets/order_widgets.dart';
 import '../widgets/workspace_widgets.dart';
+import 'property_tour_editor.dart';
 
 /// Submits a new property, or edits one of the company's, with the fields the website's forms
 /// have. A new property may be placed in one of the company's buildings (its address is copied
-/// from the building). Pictures are added once the property has been saved.
+/// from the building). Pictures and the 360° tour are added once the property has been saved.
 ///
 /// Credit offers, property documents and the map pin are managed on the website.
 class PropertyFormScreen extends ConsumerStatefulWidget {
@@ -33,7 +34,10 @@ class PropertyFormScreen extends ConsumerStatefulWidget {
 
   /// Picks pictures from the gallery; replaced in tests.
   final Future<List<XFile>> Function()? pickImages;
-  const PropertyFormScreen({super.key, this.existing, this.buildingId, this.pickImages});
+
+  /// Picks one 360° photo for the tour; replaced in tests.
+  final Future<XFile?> Function()? pickTourImage;
+  const PropertyFormScreen({super.key, this.existing, this.buildingId, this.pickImages, this.pickTourImage});
 
   @override
   ConsumerState<PropertyFormScreen> createState() => _PropertyFormScreenState();
@@ -411,6 +415,12 @@ class _PropertyFormScreenState extends ConsumerState<PropertyFormScreen> {
           const Text('Submit the property first, then add pictures.', key: Key('property-images-after-save'), style: TextStyle(color: AppTheme.textSecondary))
         else
           _images(_saved!),
+        const SectionTitle('360° tour'),
+        if (_saved == null)
+          const Text('Submit the property first, then add a 360° tour.',
+              key: Key('property-tour-after-save'), style: TextStyle(color: AppTheme.textSecondary))
+        else
+          PropertyTourEditor(key: ValueKey('tour-${_saved!.id}'), propertyId: _saved!.id, pickImage: widget.pickTourImage),
         const SizedBox(height: 8),
         const Text('Credit offers, documents and the map location are managed on the website.',
             style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),

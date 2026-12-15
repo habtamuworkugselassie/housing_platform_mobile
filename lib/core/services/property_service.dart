@@ -1,6 +1,7 @@
 import '../network/api_client.dart';
 import '../models/building_model.dart';
 import '../models/property_model.dart';
+import '../models/property_tour_model.dart';
 import '../models/page_model.dart';
 import '../models/review_model.dart';
 
@@ -120,6 +121,10 @@ class PropertyService {
   /// Banks' loans offered on this property. Public.
   Future<List<FinancingOffer>> getFinancingOffers(String propertyId) async =>
       _list((await _apiClient.get('/properties/$propertyId/financing-offers')).data, FinancingOffer.fromJson);
+
+  /// Public: the property's 360° tour (scenes and external link).
+  Future<PropertyTour> getTour(String propertyId) async =>
+      PropertyTour.fromJson(_json((await _apiClient.get('/properties/$propertyId/tour')).data));
 
   /// Public: a company's buildings.
   Future<List<BuildingModel>> getBuildingsByOrganization(String organizationId) async =>

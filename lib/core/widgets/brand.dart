@@ -42,13 +42,17 @@ class EyebrowPill extends StatelessWidget {
             decoration: const BoxDecoration(color: AppTheme.goldBright, shape: BoxShape.circle),
           ),
           const SizedBox(width: 8),
-          Text(
-            tr(text).toUpperCase(),
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.2,
-              color: onDark ? Colors.white : AppTheme.primaryColorDark,
+          Flexible(
+            child: Text(
+              tr(text).toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.2,
+                color: onDark ? Colors.white : AppTheme.primaryColorDark,
+              ),
             ),
           ),
         ],

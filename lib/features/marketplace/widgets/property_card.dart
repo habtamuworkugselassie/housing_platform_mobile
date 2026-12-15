@@ -56,6 +56,8 @@ class PropertyCard extends StatelessWidget {
                   right: 12,
                   child: SaveButton(propertyId: property.id, onPhoto: true),
                 ),
+                if (property.hasVirtualTour)
+                  const Positioned(bottom: 12, right: 12, child: TourBadge()),
                 if (property.isFeatured)
                   Positioned(
                     top: 12,
@@ -236,16 +238,21 @@ class PropertyCard extends StatelessWidget {
         child: Row(
           children: [
             // Image Left Side
-            ClipRRect(
-              borderRadius:
-                  const BorderRadius.horizontal(left: Radius.circular(AppTheme.radiusCard)),
-              child: PropertyImage(
-                imageUrl: property.imageUrl,
-                propertyType: property.type,
-                height: 120,
-                width: 120,
-                fit: BoxFit.cover,
-              ),
+            Stack(
+              children: [
+                ClipRRect(
+                  borderRadius:
+                      const BorderRadius.horizontal(left: Radius.circular(AppTheme.radiusCard)),
+                  child: PropertyImage(
+                    imageUrl: property.imageUrl,
+                    propertyType: property.type,
+                    height: 120,
+                    width: 120,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                if (property.hasVirtualTour) const Positioned(left: 8, bottom: 8, child: TourBadge()),
+              ],
             ),
             // Content Right Side
             Expanded(
@@ -382,6 +389,32 @@ class PropertyCard extends StatelessWidget {
               ),
         ),
       ],
+    );
+  }
+}
+
+/// The small "360°" pill on a property's photo when it has a virtual tour.
+class TourBadge extends StatelessWidget {
+  const TourBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('tour-badge'),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppTheme.brandDeep.withValues(alpha: 0.82),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppTheme.goldBright.withValues(alpha: 0.7)),
+      ),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(LucideIcons.rotate3d, size: 12, color: AppTheme.goldBright),
+          SizedBox(width: 4),
+          Text('360°', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
+        ],
+      ),
     );
   }
 }
