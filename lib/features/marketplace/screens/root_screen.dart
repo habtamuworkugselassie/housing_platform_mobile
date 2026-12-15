@@ -10,6 +10,8 @@ import '../../../core/widgets/account_button.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/update/app_update.dart';
+import '../../../core/providers/auth_provider.dart';
+import '../../auth/screens/auth_screen.dart';
 
 class RootScreen extends ConsumerStatefulWidget {
   const RootScreen({Key? key}) : super(key: key);
@@ -37,6 +39,11 @@ class _RootScreenState extends ConsumerState<RootScreen> {
   @override
   Widget build(BuildContext context) {
     final currentIndex = ref.watch(rootTabIndexProvider);
+    final showLogin = ref.watch(rootLoginProvider) && !ref.watch(authProvider).isAuthenticated;
+    // Signing in (here, by Google, or through the phone code screens) puts the tab back.
+    ref.listen<AuthState>(authProvider, (prev, next) {
+      if (next.isAuthenticated && ref.read(rootLoginProvider)) ref.read(rootLoginProvider.notifier).state = false;
+    });
 
     // The order is RootTab's. Signing in changes nothing here: the account is the floating button.
     const List<Widget> activeScreens = [
@@ -52,15 +59,22 @@ class _RootScreenState extends ConsumerState<RootScreen> {
       body: Stack(
         children: [
           IndexedStack(index: safeIndex, children: activeScreens),
-          // Top right of every tab: saved properties, then "Sign in" or the account menu.
-          const Positioned(
+          if (showLogin) const Positioned.fill(child: AuthScreen(embedded: true)),
+          // Top right of every tab: saved properties, then "Sign in" or the account menu. Over the
+          // sign-in page only the language button stays.
+          Positioned(
             top: 0,
             right: 12,
             child: SafeArea(
               bottom: false,
               child: Padding(
-                padding: EdgeInsets.only(top: 8),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [LanguageButton(), SizedBox(width: 8), SavedButton(), SizedBox(width: 8), AccountButton()]),
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: showLogin
+                      ? const [LanguageButton()]
+                      : const [LanguageButton(), SizedBox(width: 8), SavedButton(), SizedBox(width: 8), AccountButton()],
+                ),
               ),
             ),
           ),
@@ -68,7 +82,10 @@ class _RootScreenState extends ConsumerState<RootScreen> {
       ),
       bottomNavigationBar: CustomBottomNavBar(
         currentIndex: safeIndex,
-        onTap: (index) => ref.read(rootTabIndexProvider.notifier).state = index,
+        onTap: (index) {
+          ref.read(rootLoginProvider.notifier).state = false;
+          ref.read(rootTabIndexProvider.notifier).state = index;
+        },
       ),
     );
   }

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:housing_platform_mobile/core/models/seller_model.dart';
+import 'package:housing_platform_mobile/core/providers/seller_provider.dart';
+
+import '../workspace/seller_fakes.dart' show FakeMyOrganizationService;
 import 'package:housing_platform_mobile/core/models/bid_model.dart';
 import 'package:housing_platform_mobile/core/models/market_model.dart';
 import 'package:housing_platform_mobile/core/network/api_client.dart';
@@ -138,7 +142,7 @@ class _Me implements UserService {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Future<void> pump(WidgetTester tester, Widget screen, FakeBids bids, {Tender? shown, bool signedIn = true}) async {
+Future<void> pump(WidgetTester tester, Widget screen, FakeBids bids, {Tender? shown, bool signedIn = true, bool company = false}) async {
   tester.view.physicalSize = const Size(1080, 6400);
   tester.view.devicePixelRatio = 2.5;
   addTearDown(tester.view.reset);
@@ -147,6 +151,9 @@ Future<void> pump(WidgetTester tester, Widget screen, FakeBids bids, {Tender? sh
       bidServiceProvider.overrideWithValue(bids),
       marketServiceProvider.overrideWithValue(FakeMarketService()..allTenders = [shown ?? tender()]),
       if (signedIn) authProvider.overrideWith((ref) => AuthNotifier(_Auth(), _Me())),
+      if (company)
+        myOrganizationServiceProvider.overrideWithValue(
+            FakeMyOrganizationService(const MyOrganization(id: 'o1', name: 'Abay Contractors', type: 'CONTRACTOR'))),
     ],
     child: MaterialApp(home: screen),
   ));
@@ -427,8 +434,8 @@ void main() {
       expect(find.text('Lift supply, Block C'), findsNothing);
     });
 
-    testWidgets('is one item in the account menu', (tester) async {
-      await pump(tester, const Scaffold(body: AccountButton()), FakeBids());
+    testWidgets('is one item in the account menu of a company that can bid', (tester) async {
+      await pump(tester, const Scaffold(body: AccountButton()), FakeBids(), company: true);
       await tester.tap(find.byKey(const Key('account-button')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('menu-bids')));

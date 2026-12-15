@@ -12,11 +12,16 @@ import '../widgets/country_code_phone_input.dart';
 import '../widgets/google_sign_in_button.dart';
 import '../../marketplace/screens/root_screen.dart';
 import '../../../core/widgets/brand.dart';
+import '../../../core/providers/root_tab_provider.dart';
 
 /// Unified auth screen with Login and Register tabs (aligned with frontend).
 /// Supports Buyer and other roles; country code + phone validation.
 class AuthScreen extends ConsumerStatefulWidget {
-  const AuthScreen({Key? key}) : super(key: key);
+  /// Shown inside the main screen (after logging out), with the bottom bar: no back button, and
+  /// signing in returns to the tab instead of leaving a page.
+  final bool embedded;
+
+  const AuthScreen({Key? key, this.embedded = false}) : super(key: key);
 
   @override
   ConsumerState<AuthScreen> createState() => _AuthScreenState();
@@ -66,11 +71,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     super.dispose();
   }
 
+  /// After signing in or registering: back to where the reader was, not to a fresh home screen.
   void _enterApp() {
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const RootScreen()),
-      (route) => false,
-    );
+    if (widget.embedded) {
+      ref.read(rootLoginProvider.notifier).state = false;
+      return;
+    }
+    final nav = Navigator.of(context);
+    if (nav.canPop()) {
+      nav.pop(true);
+    } else {
+      nav.pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const RootScreen()), (route) => false);
+    }
   }
 
   Future<void> _submitLogin() async {
@@ -99,10 +111,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     final success =
         await ref.read(authProvider.notifier).login(username, password);
     if (success && mounted) {
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const RootScreen()),
-        (route) => false,
-      );
+      _enterApp();
     }
   }
 
@@ -145,10 +154,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     }
     final success = await ref.read(authProvider.notifier).register(request);
     if (success && mounted) {
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const RootScreen()),
-        (route) => false,
-      );
+      _enterApp();
     }
   }
 
@@ -168,7 +174,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     return Scaffold(
       backgroundColor: AppTheme.violet50,
       appBar: AppBar(
-        leading: const CustomBackButton(),
+        leading: widget.embedded ? null : const CustomBackButton(),
+        automaticallyImplyLeading: false,
         backgroundColor: Colors.transparent,
         elevation: 0,
       ),

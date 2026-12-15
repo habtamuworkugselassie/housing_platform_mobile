@@ -31,8 +31,21 @@ class ProfileScreen extends ConsumerWidget {
     final isAuthenticated = ref.watch(authProvider).isAuthenticated;
 
     if (!isAuthenticated) {
+      // Signed out here (a session that ended): a way back and a way in, never a dead end.
       return Scaffold(
         backgroundColor: AppTheme.scaffoldBackgroundColor,
+        appBar: AppBar(leading: const CustomBackButton(), backgroundColor: AppTheme.scaffoldBackgroundColor, elevation: 0),
+        bottomNavigationBar: BottomActionBar(children: [
+          PrimaryAction(
+            key: const Key('profile-sign-in'),
+            label: 'Sign in',
+            icon: LucideIcons.logIn,
+            onPressed: () {
+              ref.read(rootLoginProvider.notifier).state = true;
+              Navigator.of(context).popUntil((route) => route.isFirst);
+            },
+          ),
+        ]),
         body: SafeArea(
           child: Center(
             child: Column(
@@ -230,7 +243,7 @@ class _ProfileContent extends ConsumerWidget {
     if (confirm == true && context.mounted) {
       await ref.read(authProvider.notifier).logout();
       if (context.mounted) {
-        ref.read(rootTabIndexProvider.notifier).state = 0;
+        ref.read(rootLoginProvider.notifier).state = true;
         Navigator.of(context).popUntil((route) => route.isFirst);
       }
     }
@@ -263,7 +276,7 @@ class _ProfileContent extends ConsumerWidget {
       await ref.read(userServiceProvider).deleteAccount();
       await ref.read(authProvider.notifier).logout();
       if (context.mounted) {
-        ref.read(rootTabIndexProvider.notifier).state = 0;
+        ref.read(rootLoginProvider.notifier).state = true;
         Navigator.of(context).popUntil((route) => route.isFirst);
       }
     } catch (e) {

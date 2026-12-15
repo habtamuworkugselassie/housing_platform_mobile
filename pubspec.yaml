@@ -114,7 +114,13 @@ flutter:
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/custom-fonts/#from-packages
 
+# The app icon is the Ethio Build Connect wordmark in white on the brand purple (#523F7F), as the
+# owner supplied it. Android uses it as an adaptive icon, the wordmark inside the safe zone, so no
+# launcher shape clips it.
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: assets/branding/ethio-build-connect-logo.png
+  image_path: assets/branding/app-icon.png
+  remove_alpha_ios: true
+  adaptive_icon_background: "#523F7F"
+  adaptive_icon_foreground: assets/branding/app-icon-foreground.png
