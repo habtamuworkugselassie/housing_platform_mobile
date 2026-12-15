@@ -396,4 +396,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(opened?.path, '/buildings/b1/tour');
   });
+
+  testWidgets('a photo opens full screen on top, and the close button closes it', (tester) async {
+    final properties = _Properties()
+      ..buildings = [
+        BuildingModel.fromJson({
+          'id': 'b1',
+          'name': 'Merit Piassa Shops',
+          'images': [
+            {'id': 'm1', 'imageUrl': '/api/v1/uploads/buildings/b1/front.webp', 'isPrimary': true},
+            {'id': 'm2', 'imageUrl': '/api/v1/uploads/buildings/b1/lobby.webp'}
+          ],
+        })
+      ]
+      ..units = [];
+    await pump(tester, const BuildingDetailScreen(buildingId: 'b1'), properties);
+    await tester.tap(find.byKey(const Key('building-photo-0')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('photo-viewer')), findsOneWidget);
+    expect(find.textContaining('1 / 2'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('photo-viewer-close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('photo-viewer')), findsNothing);
+  });
 }

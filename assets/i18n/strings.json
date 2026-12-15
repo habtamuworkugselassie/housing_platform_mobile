@@ -1711,6 +1711,7 @@
  {
   "text": "Close",
   "files": [
+   "lib/core/widgets/photo_viewer.dart",
    "lib/features/exhibition/screens/reserve_package_screen.dart",
    "lib/features/purchase/widgets/purchase_payment_widgets.dart",
    "lib/features/workspace/properties/received_purchase_order_detail_screen.dart"

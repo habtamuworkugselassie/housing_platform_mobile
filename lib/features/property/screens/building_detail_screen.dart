@@ -7,6 +7,7 @@ import '../../../core/models/building_model.dart';
 import '../../../core/models/property_model.dart';
 import '../../../core/providers/property_provider.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/photo_viewer.dart';
 import '../../../core/widgets/action_buttons.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/browse_widgets.dart';
@@ -309,11 +310,15 @@ class _BuildingPhotosState extends State<_BuildingPhotos> {
           PageView.builder(
             itemCount: widget.photos.length,
             onPageChanged: (i) => setState(() => _page = i),
-            itemBuilder: (_, i) => Container(
-              color: AppTheme.violet50,
-              child: Image.network(widget.photos[i],
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const Center(child: Icon(LucideIcons.image, color: AppTheme.textMuted))),
+            itemBuilder: (_, i) => GestureDetector(
+              key: Key('building-photo-$i'),
+              onTap: () => showPhotoViewer(context, widget.photos, start: i),
+              child: Container(
+                color: AppTheme.violet50,
+                child: Image.network(widget.photos[i],
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const Center(child: Icon(LucideIcons.image, color: AppTheme.textMuted))),
+              ),
             ),
           ),
           if (widget.photos.length > 1)
