@@ -1,4 +1,5 @@
 ﻿English,Amharic in the app,Where it came from,Note,Where it appears,Correct? (yes/no),Better Amharic (if no)
+Property submitted. Add pictures and a 360° tour below.,ንብረቱ ገብቷል። ከታች ሥዕሎችንና የ360° ጉብኝት ያክሉ።,new: translated for the app,,workspace/properties/property_form_screen,,
 (until {1}),(እስከ {1}),new: translated for the app,"{1}, {2}… are values filled in by the app (a number, amount, date or name); keep them",core/models/order_model,,
 ", plus VAT",፣ ከቫት ጋር,new: translated for the app,,features/workspace/screens/seller_quotes_screen,,
 ", VAT included",፣ ቫትን ጨምሮ,new: translated for the app,,features/workspace/screens/seller_quotes_screen,,
@@ -964,7 +965,6 @@ Properties you are buying,የሚገዟቸው ንብረቶች,new: translated for
 "Properties, products, services and tenders",ንብረቶች፣ ምርቶች፣ አገልግሎቶች እና ጨረታዎች,new: translated for the app,,features/marketplace/screens/home_screen,,
 Property documents,የንብረት ሰነዶች,new: translated for the app,,features/purchase/widgets/purchase_payment_widgets,,
 Property purchase orders and reservations.,የንብረት ግዢ ትዕዛዞችና ማስያዣዎች።,new: translated for the app,,features/workspace/workspace_groups,,
-Property submitted. Add pictures below.,ንብረቱ ገብቷል። ከታች ሥዕሎችን ያክሉ።,new: translated for the app,,features/workspace/properties/property_form_screen,,
 Property updated.,ንብረቱ ተዘምኗል።,new: translated for the app,,features/workspace/properties/property_form_screen,,
 Property {1},ንብረት {1},new: translated for the app,"{1}, {2}… are values filled in by the app; keep them",features/workspace/banking/financing_offers_screen,,
 Public,ይፋዊ,new: translated for the app,,"features/workspace/tenders/developer_tender_detail_screen, features/workspace/tenders/developer_tender_form_screen",,
