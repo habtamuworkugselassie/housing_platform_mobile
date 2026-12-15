@@ -228,6 +228,24 @@ void main() {
       expect(find.byKey(const Key('property-p1')), findsNothing);
     });
 
+    testWidgets('deletes a property once confirmed; a refusal stays in the sheet', (tester) async {
+      final ws = FakePropertyWorkspaceService()..failure = const ApiException('This property has purchase orders');
+      await pumpProperty(tester, const MyPropertiesScreen(), workspace: ws);
+      await tapKey(tester, 'property-delete-p1');
+      expect(find.textContaining('Delete the property'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('action-sheet-submit')));
+      await settle(tester);
+      expect(find.text('This property has purchase orders'), findsOneWidget);
+      expect(ws.calls, isNot(contains('deleteProperty:p1')));
+
+      ws.failure = null;
+      await tester.tap(find.byKey(const Key('action-sheet-submit')));
+      await settle(tester);
+      expect(ws.calls, contains('deleteProperty:p1'));
+      expect(find.text('Property deleted.'), findsOneWidget);
+      expect(find.byKey(const Key('property-p1')), findsNothing);
+    });
+
     testWidgets('edits a property, adds and deletes a picture', (tester) async {
       final ws = FakePropertyWorkspaceService();
       final picked = [XFile.fromData(Uint8List.fromList([1, 2, 3]), name: 'front.jpg', path: 'front.jpg')];

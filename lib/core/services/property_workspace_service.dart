@@ -99,7 +99,11 @@ class PropertyWorkspaceService {
   Future<BuildingModel> updateBuilding(String id, String companyId, BuildingRequest body) async =>
       BuildingModel.fromJson(_json((await _api.put('/buildings/$id/companies/$companyId', data: body.toJson())).data));
 
+  /// Deletes a building and all its properties.
   Future<void> deleteBuilding(String id, String companyId) async => _api.delete('/buildings/$id/companies/$companyId');
+
+  /// Deletes a property with its pictures, documents, tour and reviews. Refused when it has purchase orders.
+  Future<void> deleteProperty(String id) async => _api.delete('/properties/$id');
 
   // ---------------------------------------------------------------- buyer conversations
 

@@ -438,6 +438,12 @@
   ]
  },
  {
+  "text": "All its properties are deleted with it. This cannot be undone.",
+  "files": [
+   "lib/features/workspace/properties/company_buildings_screen.dart"
+  ]
+ },
+ {
   "text": "All material orders",
   "files": [
    "lib/features/workspace/supply/supplier_dashboard_screen.dart"
@@ -2590,6 +2596,7 @@
    "lib/features/workspace/banking/credit_products_screen.dart",
    "lib/features/workspace/banking/financing_offers_screen.dart",
    "lib/features/workspace/properties/company_buildings_screen.dart",
+   "lib/features/workspace/properties/my_properties_screen.dart",
    "lib/features/workspace/properties/property_tour_editor.dart"
   ]
  },
@@ -2624,6 +2631,12 @@
   ]
  },
  {
+  "text": "Delete property",
+  "files": [
+   "lib/features/workspace/properties/my_properties_screen.dart"
+  ]
+ },
+ {
   "text": "Delete scene",
   "files": [
    "lib/features/workspace/properties/property_tour_editor.dart"
@@ -2645,6 +2658,12 @@
   "text": "Delete the product",
   "files": [
    "lib/features/workspace/banking/credit_products_screen.dart"
+  ]
+ },
+ {
+  "text": "Delete the property \"{1}\"?",
+  "files": [
+   "lib/features/workspace/properties/my_properties_screen.dart"
   ]
  },
  {
@@ -3561,6 +3580,12 @@
   ]
  },
  {
+  "text": "Failed to delete property",
+  "files": [
+   "lib/features/workspace/properties/my_properties_screen.dart"
+  ]
+ },
+ {
   "text": "Failed to load",
   "files": [
    "lib/features/marketplace/screens/organization_detail_screen.dart"
@@ -4298,6 +4323,12 @@
   "text": "Its 360° photo is removed from the tour.",
   "files": [
    "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
+  "text": "Its pictures, documents, 360° tour and reviews are deleted with it. This cannot be undone.",
+  "files": [
+   "lib/features/workspace/properties/my_properties_screen.dart"
   ]
  },
  {
@@ -9324,12 +9355,6 @@
   "text": "This bid can no longer be changed: {1}.",
   "files": [
    "lib/features/bids/screens/bid_form_screen.dart"
-  ]
- },
- {
-  "text": "This cannot be undone.",
-  "files": [
-   "lib/features/workspace/properties/company_buildings_screen.dart"
   ]
  },
  {
