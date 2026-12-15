@@ -33,6 +33,7 @@ class DepositFakeService extends FakePurchaseService {
   String? paidMethod;
   String? paidPurpose;
   String? transferPurpose;
+  String? transferPaidTo;
   PurchaseBalance balance = PurchaseBalance.fromJson(balanceJson());
 
   @override
@@ -66,8 +67,9 @@ class DepositFakeService extends FakePurchaseService {
 
   @override
   Future<PurchaseBalance> reportTransfer(String orderId,
-      {required double amount, required String reference, String? paidOn, required List<int> receipt, required String receiptName, String purpose = 'BALANCE'}) async {
+      {required double amount, required String reference, String? paidOn, required List<int> receipt, required String receiptName, String purpose = 'BALANCE', String? paidTo}) async {
     transferPurpose = purpose;
+    transferPaidTo = paidTo;
     return PurchaseBalance.fromJson(balanceJson(inProgress: amount));
   }
 }
@@ -220,6 +222,11 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('tab-transfer')));
     await tester.pump();
+    // A transfer goes to the seller unless the buyer says otherwise; this seller gave no account.
+    expect(find.byKey(const Key('no-bank-account')), findsOneWidget);
+    expect(find.text('1000123456789'), findsNothing);
+    await tester.tap(find.byKey(const Key('paid-to-PLATFORM')));
+    await tester.pump();
     expect(find.text('1000123456789'), findsOneWidget);
     expect(find.textContaining('PPO-2026-1F99D681-BAL'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('transfer-reference')), 'FT26092512');
@@ -228,6 +235,7 @@ void main() {
     await tester.tap(find.byKey(const Key('transfer-submit')));
     await tester.pumpAndSettle();
     expect(service.transferPurpose, 'BALANCE');
+    expect(service.transferPaidTo, 'PLATFORM');
     expect(find.text('Awaiting confirmation'), findsOneWidget);
   });
 

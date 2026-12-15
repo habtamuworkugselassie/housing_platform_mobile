@@ -102,6 +102,12 @@ class ProductOrder {
   final String? cancelReason;
   final bool checkoutAvailable;
   final SellerBankAccount? bankAccount;
+
+  /// The seller's own account, for a transfer sent straight to them.
+  final SellerBankAccount? sellerBankAccount;
+
+  /// For a transfer already reported: whose account it was sent to ('SELLER' or 'PLATFORM').
+  final String? paidTo;
   final String? transferReference;
   final bool hasSlip;
   final List<OrderItem> items;
@@ -156,6 +162,8 @@ class ProductOrder {
     this.cancelReason,
     this.checkoutAvailable = false,
     this.bankAccount,
+    this.sellerBankAccount,
+    this.paidTo,
     this.transferReference,
     this.hasSlip = false,
     this.items = const [],
@@ -204,6 +212,8 @@ class ProductOrder {
         cancelReason: _s(j['cancelReason']),
         checkoutAvailable: j['checkoutAvailable'] == true,
         bankAccount: j['bankAccount'] is Map ? SellerBankAccount.fromJson(_m(j['bankAccount'])) : null,
+        sellerBankAccount: j['sellerBankAccount'] is Map ? SellerBankAccount.fromJson(_m(j['sellerBankAccount'])) : null,
+        paidTo: _s(j['paidTo']),
         transferReference: _s(j['transferReference']),
         hasSlip: j['hasSlip'] == true,
         items: _l(j['items']).map(OrderItem.fromJson).toList(),

@@ -122,12 +122,15 @@ class PurchaseService {
     required List<int> receipt,
     required String receiptName,
     String purpose = 'BALANCE',
+    /// Whose account the money was sent to: 'SELLER' or 'PLATFORM'. The seller when not said.
+    String? paidTo,
   }) async {
     final form = FormData.fromMap({
       'amount': amount.toString(),
       'reference': reference,
       if (paidOn != null) 'paidOn': paidOn,
       'purpose': purpose,
+      if (paidTo != null) 'paidTo': paidTo,
       'slip': MultipartFile.fromBytes(receipt, filename: receiptName),
     });
     final response = await _apiClient.postForm('/purchase-orders/$orderId/balance/transfers', data: form);

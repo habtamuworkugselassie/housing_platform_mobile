@@ -871,6 +871,9 @@ class PurchaseBalance {
   final double? onlineMaxPerPayment;
   final List<String> paymentMethods;
   final ProviderBankAccount? bankAccount;
+
+  /// The seller's own account, for a transfer sent straight to them.
+  final ProviderBankAccount? sellerBankAccount;
   final String transferReference;
   final List<BalanceInstalment> instalments;
   final List<BalancePayment> payments;
@@ -891,6 +894,7 @@ class PurchaseBalance {
     this.onlineMaxPerPayment,
     required this.paymentMethods,
     this.bankAccount,
+    this.sellerBankAccount,
     required this.transferReference,
     required this.instalments,
     required this.payments,
@@ -914,6 +918,7 @@ class PurchaseBalance {
         onlineMaxPerPayment: _dn(j['onlineMaxPerPayment']),
         paymentMethods: List<String>.from(j['paymentMethods'] as List? ?? DepositMethods.all),
         bankAccount: j['bankAccount'] == null ? null : ProviderBankAccount.fromJson(j['bankAccount'] as Map<String, dynamic>),
+        sellerBankAccount: j['sellerBankAccount'] == null ? null : ProviderBankAccount.fromJson(j['sellerBankAccount'] as Map<String, dynamic>),
         transferReference: j['transferReference'] as String? ?? '',
         instalments: (j['instalments'] as List? ?? []).map((e) => BalanceInstalment.fromJson(e as Map<String, dynamic>)).toList(),
         payments: (j['payments'] as List? ?? []).map((e) => BalancePayment.fromJson(e as Map<String, dynamic>)).toList(),

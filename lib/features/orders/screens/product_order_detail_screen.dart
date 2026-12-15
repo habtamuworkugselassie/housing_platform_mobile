@@ -109,6 +109,11 @@ class _ProductOrderDetailScreenState extends ConsumerState<ProductOrderDetailScr
     }
   }
 
+  /// Whose account a bank transfer goes to. The seller unless the buyer says the platform.
+  String _paidTo = 'SELLER';
+
+  SellerBankAccount? _transferAccount(ProductOrder o) => _paidTo == 'PLATFORM' ? o.bankAccount : o.sellerBankAccount;
+
   Future<void> _sendReceipt() async {
     final picked = await (widget.pickReceipt ?? () => ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85, maxWidth: 2400))();
     if (picked == null) return;
@@ -118,7 +123,7 @@ class _ProductOrderDetailScreenState extends ConsumerState<ProductOrderDetailScr
     }
     final bytes = await picked.readAsBytes();
     await _act(
-      () => ref.read(orderServiceProvider).uploadSlip(widget.orderId, bytes, picked.name.isEmpty ? 'receipt.jpg' : picked.name, reference: _order?.transferReference),
+      () => ref.read(orderServiceProvider).uploadSlip(widget.orderId, bytes, picked.name.isEmpty ? 'receipt.jpg' : picked.name, reference: _order?.transferReference, paidTo: _paidTo),
       'Could not send the receipt. Please try again.',
     );
   }
@@ -228,15 +233,36 @@ class _ProductOrderDetailScreenState extends ConsumerState<ProductOrderDetailScr
           'Method': paymentMethodLabels[o.paymentMethod] ?? o.paymentMethod,
           'Status': o.paymentStatusLabel,
         }),
-        if (o.can('uploadSlip') && o.bankAccount != null) ...[
+        if (o.can('uploadSlip')) ...[
           const SizedBox(height: 10),
-          FactRows({
-            'Bank': o.bankAccount!.bankName,
-            if (o.bankAccount!.accountName != null) 'Account name': o.bankAccount!.accountName!,
-            'Account number': o.bankAccount!.accountNumber,
-            if (o.bankAccount!.branch != null) 'Branch': o.bankAccount!.branch!,
-            if (o.transferReference != null) 'Reference to write': o.transferReference!,
-          }),
+          const Text('Where are you sending the money?', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          Wrap(spacing: 8, children: [
+            ChoiceChip(key: const Key('paid-to-SELLER'), label: const Text('To the seller'), selected: _paidTo == 'SELLER', onSelected: (_) => setState(() => _paidTo = 'SELLER')),
+            ChoiceChip(
+              key: const Key('paid-to-PLATFORM'),
+              label: const Text('To Ethio Build Connect'),
+              selected: _paidTo == 'PLATFORM',
+              onSelected: o.bankAccount == null ? null : (_) => setState(() => _paidTo = 'PLATFORM'),
+            ),
+          ]),
+          const SizedBox(height: 10),
+          if (_transferAccount(o) != null)
+            FactRows({
+              'Bank': _transferAccount(o)!.bankName,
+              if (_transferAccount(o)!.accountName != null) 'Account name': _transferAccount(o)!.accountName!,
+              'Account number': _transferAccount(o)!.accountNumber,
+              if (_transferAccount(o)!.branch != null) 'Branch': _transferAccount(o)!.branch!,
+              if (o.transferReference != null) 'Reference to write': o.transferReference!,
+            })
+          else
+            Text(
+              _paidTo == 'PLATFORM'
+                  ? 'Ethio Build Connect has no bank account set up for transfers yet.'
+                  : 'The seller has not given their bank account here yet. Ask them for it, then send the receipt.',
+              key: const Key('no-bank-account'),
+              style: const TextStyle(fontSize: 12, color: Color(0xFF92400E)),
+            ),
         ],
         if (_error != null) ...[const SizedBox(height: 12), InlineError(_error!)],
         const SizedBox(height: 12),

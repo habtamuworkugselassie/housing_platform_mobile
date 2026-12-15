@@ -72,10 +72,12 @@ class OrderService {
   /// Asks the server what the provider says about the payment just made.
   Future<ProductOrder> confirmPayment(String id) async => _order(await _api.post('/market/orders/$id/confirm-payment'));
 
-  Future<ProductOrder> uploadSlip(String id, List<int> bytes, String fileName, {String? reference}) async {
+  /// [paidTo]: whose account the money was sent to, 'SELLER' or 'PLATFORM'. The seller when not said.
+  Future<ProductOrder> uploadSlip(String id, List<int> bytes, String fileName, {String? reference, String? paidTo}) async {
     final form = FormData.fromMap({
       'file': MultipartFile.fromBytes(bytes, filename: fileName),
       if (reference != null && reference.isNotEmpty) 'reference': reference,
+      if (paidTo != null) 'paidTo': paidTo,
     });
     return _order(await _api.postForm('/market/orders/$id/slip', data: form));
   }

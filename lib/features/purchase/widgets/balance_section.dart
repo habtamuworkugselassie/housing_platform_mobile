@@ -36,6 +36,9 @@ class _BalanceSectionState extends ConsumerState<BalanceSection> with WidgetsBin
   String? _outcome;
   String _purpose = 'BALANCE';
   bool _transfer = false;
+
+  /// Whose account a bank transfer goes to. The seller unless the buyer says the platform.
+  String _paidTo = 'SELLER';
   String? _method;
   final _amount = TextEditingController();
   final _reference = TextEditingController();
@@ -186,6 +189,7 @@ class _BalanceSectionState extends ConsumerState<BalanceSection> with WidgetsBin
               receipt: bytes,
               receiptName: _receipt!.name,
               purpose: _purpose,
+              paidTo: _purpose == 'FEES' ? 'PLATFORM' : _paidTo,
             );
         _reference.clear();
         _receipt = null;
@@ -333,7 +337,9 @@ class _BalanceSectionState extends ConsumerState<BalanceSection> with WidgetsBin
 
   List<Widget> _payForm(PurchaseBalance b) {
     final c = b.currency;
-    final account = b.bankAccount;
+    // The service fee is the platform's own money, so it has one destination.
+    final toPlatform = _purpose == 'FEES' || _paidTo == 'PLATFORM';
+    final account = toPlatform ? b.bankAccount : b.sellerBankAccount;
     final reference = _purpose == 'FEES' ? b.transferReference.replaceAll(RegExp(r'-BAL$'), '-FEE') : b.transferReference;
     return [
       const SizedBox(height: 14),
@@ -399,6 +405,16 @@ class _BalanceSectionState extends ConsumerState<BalanceSection> with WidgetsBin
           ),
         ],
       ] else ...[
+        if (_purpose != 'FEES') ...[
+          const Align(alignment: Alignment.centerLeft, child: Text('Where are you sending the money?', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textSecondary))),
+          const SizedBox(height: 6),
+          Row(children: [
+            Expanded(child: _choice(key: const Key('paid-to-SELLER'), selected: _paidTo == 'SELLER', title: 'To the seller', subtitle: 'The seller confirms it', onTap: () => setState(() => _paidTo = 'SELLER'))),
+            const SizedBox(width: 8),
+            Expanded(child: _choice(key: const Key('paid-to-PLATFORM'), selected: _paidTo == 'PLATFORM', title: 'To Ethio Build Connect', subtitle: 'Held for the seller', onTap: b.bankAccount == null ? () {} : () => setState(() => _paidTo = 'PLATFORM'))),
+          ]),
+          const SizedBox(height: 10),
+        ],
         if (account != null)
           Container(
             key: const Key('bank-account'),
@@ -415,7 +431,13 @@ class _BalanceSectionState extends ConsumerState<BalanceSection> with WidgetsBin
             ]),
           )
         else
-          const Text("The provider's bank details are not published yet. Contact support before transferring.", style: TextStyle(fontSize: 12, color: Color(0xFF92400E))),
+          Text(
+            toPlatform
+                ? 'Ethio Build Connect has no bank account set up for transfers yet.'
+                : 'The seller has not given their bank account here yet. Ask them for it, then send the receipt.',
+            key: const Key('no-bank-account'),
+            style: const TextStyle(fontSize: 12, color: Color(0xFF92400E)),
+          ),
         const SizedBox(height: 10),
         TextField(key: const Key('transfer-reference'), controller: _reference, onChanged: (_) => setState(() {}), decoration: fieldDecoration('Bank transaction reference')),
         const SizedBox(height: 8),

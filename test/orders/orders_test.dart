@@ -142,9 +142,9 @@ class FakeOrders extends OrderService {
   }
 
   @override
-  Future<ProductOrder> uploadSlip(String id, List<int> bytes, String fileName, {String? reference}) async {
+  Future<ProductOrder> uploadSlip(String id, List<int> bytes, String fileName, {String? reference, String? paidTo}) async {
     _guard();
-    calls.add('slip:$fileName:$reference:${bytes.length}');
+    calls.add('slip:$fileName:$reference:${bytes.length}:$paidTo');
     return current;
   }
 
@@ -301,6 +301,10 @@ void main() {
         ProductOrderDetailScreen(orderId: 'o1', pickReceipt: () async => XFile.fromData(Uint8List(12), name: 'slip.jpg')),
         orders,
       );
+      // A transfer goes to the seller unless the buyer says otherwise; this seller gave no account.
+      expect(find.byKey(const Key('no-bank-account')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('paid-to-PLATFORM')));
+      await tester.pump();
       expect(find.text('Awash Bank'), findsOneWidget);
       expect(find.text('0132000'), findsOneWidget);
       await tester.runAsync(() async {
@@ -309,7 +313,7 @@ void main() {
       });
       await tester.pumpAndSettle();
       // The test file has no name; the app then sends it as receipt.jpg.
-      expect(orders.calls, ['slip:receipt.jpg:ORD-2026-0001:12']);
+      expect(orders.calls, ['slip:receipt.jpg:ORD-2026-0001:12:PLATFORM']);
     });
 
     testWidgets('cancel shows what is refunded first; a failure stays in the sheet with the reason typed', (tester) async {
