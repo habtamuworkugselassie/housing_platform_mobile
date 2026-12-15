@@ -320,6 +320,13 @@ class FakePropertyWorkspaceService extends PropertyWorkspaceService {
   }
 
   @override
+  Future<void> deleteProperty(String id) async {
+    _guard();
+    calls.add('deleteProperty:$id');
+    properties = properties.where((p) => p.id != id).toList();
+  }
+
+  @override
   Future<void> deleteBuilding(String id, String companyId) async {
     _guard();
     calls.add('deleteBuilding:$id:$companyId');

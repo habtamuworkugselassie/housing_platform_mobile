@@ -77,7 +77,7 @@ class _CompanyBuildingsScreenState extends ConsumerState<CompanyBuildingsScreen>
       context,
       key: const Key('building-delete-sheet'),
       title: 'Delete the building "${b.name}"?',
-      help: 'This cannot be undone.',
+      help: 'All its properties are deleted with it. This cannot be undone.',
       submitLabel: 'Delete building',
       danger: true,
       submit: (_) async {

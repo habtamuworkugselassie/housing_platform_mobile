@@ -51,6 +51,9 @@ class _PropertyFormScreenState extends ConsumerState<PropertyFormScreen> {
   String? _loadError;
 
   String? _type;
+
+  /// A shop or land has no bedrooms, bathrooms or furnishing: those fields are hidden and not sent.
+  bool get _hasRooms => !const {'SHOP', 'LAND'}.contains(_type);
   String? _category;
   String? _constructionStatus;
   bool _furnished = false;
@@ -222,12 +225,12 @@ class _PropertyFormScreenState extends ConsumerState<PropertyFormScreen> {
       category: _category,
       constructionStatus: _constructionStatus,
       constructionPercentage: parseWhole(_percentage.text),
-      isFullyFurnished: _furnished,
+      isFullyFurnished: _hasRooms && _furnished,
       priceETB: parseAmount(_priceEtb.text),
       priceUSD: parseAmount(_priceUsd.text),
       area: parseAmount(_area.text),
-      bedrooms: parseWhole(_bedrooms.text),
-      bathrooms: parseWhole(_bathrooms.text),
+      bedrooms: _hasRooms ? parseWhole(_bedrooms.text) : null,
+      bathrooms: _hasRooms ? parseWhole(_bathrooms.text) : null,
       floorNumber: parseWhole(_floor.text),
       totalFloors: parseWhole(_totalFloors.text),
       address: _address.text.trim(),
@@ -368,13 +371,14 @@ class _PropertyFormScreenState extends ConsumerState<PropertyFormScreen> {
         _choice('constructionStatus', 'Construction status', constructionStatusLabels, _constructionStatus, (v) => _constructionStatus = v,
             required: isNewRecord),
         _number(_percentage, 'Construction progress (%)', key: 'percentage', whole: true),
-        SwitchListTile(
-          key: const Key('property-furnished'),
-          contentPadding: EdgeInsets.zero,
-          title: const Text('Fully furnished'),
-          value: _furnished,
-          onChanged: (v) => setState(() => _furnished = v),
-        ),
+        if (_hasRooms)
+          SwitchListTile(
+            key: const Key('property-furnished'),
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Fully furnished'),
+            value: _furnished,
+            onChanged: (v) => setState(() => _furnished = v),
+          ),
         const SectionTitle('Price'),
         const Text('Give at least one price.', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
         const SizedBox(height: 10),
@@ -382,8 +386,10 @@ class _PropertyFormScreenState extends ConsumerState<PropertyFormScreen> {
         _number(_priceUsd, 'Price (USD)', key: 'priceUsd'),
         const SectionTitle('Size and layout'),
         _number(_area, 'Area (m²)', key: 'area', required: isNewRecord),
-        _number(_bedrooms, 'Bedrooms', key: 'bedrooms', whole: true),
-        _number(_bathrooms, 'Bathrooms', key: 'bathrooms', whole: true),
+        if (_hasRooms) ...[
+          _number(_bedrooms, 'Bedrooms', key: 'bedrooms', whole: true),
+          _number(_bathrooms, 'Bathrooms', key: 'bathrooms', whole: true),
+        ],
         _number(_floor, 'Floor', key: 'floor', whole: true),
         _number(_totalFloors, 'Total floors', key: 'totalFloors', whole: true),
         if (isNewRecord) ...[

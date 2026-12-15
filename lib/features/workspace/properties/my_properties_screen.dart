@@ -1,3 +1,4 @@
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,7 +19,7 @@ import 'property_form_screen.dart';
 
 /// Every property of the agent's company, whoever listed it. The counts at the top filter the
 /// list (all, available, reserved, sold) and the search narrows it by title, city or type, as
-/// on the website. A property opens in the edit form.
+/// on the website. A property opens in the edit form; the bin deletes it.
 ///
 /// Agents, sponsorship applications, credit offers and property documents are managed on the
 /// website.
@@ -32,6 +33,7 @@ class MyPropertiesScreen extends ConsumerStatefulWidget {
 class _MyPropertiesScreenState extends ConsumerState<MyPropertiesScreen> {
   List<PropertyModel>? _rows;
   String? _error;
+  String? _notice;
   String _filter = 'ALL';
   final _search = TextEditingController();
 
@@ -54,6 +56,26 @@ class _MyPropertiesScreenState extends ConsumerState<MyPropertiesScreen> {
       if (mounted) setState(() => _rows = rows);
     } catch (e) {
       if (mounted) setState(() => _error = failureText(e, 'Could not load your properties.'));
+    }
+  }
+
+  Future<void> _delete(PropertyModel p) async {
+    final ok = await showActionSheet<bool>(
+      context,
+      key: const Key('property-delete-sheet'),
+      title: 'Delete the property "${p.title}"?',
+      help: 'Its pictures, documents, 360° tour and reviews are deleted with it. This cannot be undone.',
+      submitLabel: 'Delete property',
+      danger: true,
+      submit: (_) async {
+        await ref.read(propertyWorkspaceServiceProvider).deleteProperty(p.id);
+        return true;
+      },
+      fallbackError: 'Failed to delete property',
+    );
+    if (ok == true && mounted) {
+      setState(() => _notice = 'Property deleted.');
+      _load();
     }
   }
 
@@ -107,6 +129,7 @@ class _MyPropertiesScreenState extends ConsumerState<MyPropertiesScreen> {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         if (_error != null) ...[InlineError(_error!), const SizedBox(height: 10)],
+        if (_notice != null) ...[InlineNotice(_notice!), const SizedBox(height: 10)],
         TileGrid(children: [
           stat('ALL', 'Company properties', rows.length),
           stat('AVAILABLE', 'Available', count('AVAILABLE')),
@@ -172,6 +195,12 @@ class _MyPropertiesScreenState extends ConsumerState<MyPropertiesScreen> {
                     PropertyStatusChip(p.status),
                   ]),
                 ]),
+              ),
+              IconButton(
+                key: Key('property-delete-${p.id}'),
+                tooltip: trn('Delete'),
+                onPressed: () => _delete(p),
+                icon: const Icon(LucideIcons.trash2, color: AppTheme.error),
               ),
             ]),
           ),

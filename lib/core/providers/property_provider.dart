@@ -55,6 +55,8 @@ class PropertyFilters {
         return 'CONDOMINIUM';
       case 'Land':
         return 'LAND';
+      case 'Shop':
+        return 'SHOP';
       default:
         return type!.toUpperCase();
     }
