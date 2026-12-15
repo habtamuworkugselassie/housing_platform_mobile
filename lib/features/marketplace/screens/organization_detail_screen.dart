@@ -1,6 +1,7 @@
 import '../../../core/widgets/action_buttons.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:housing_platform_mobile/core/i18n/text.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -462,7 +463,7 @@ class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScr
                   ],
                   for (final (kind, title) in const [('PRODUCT', 'Products'), ('SERVICE', 'Services')])
                     if (_listings.any((l) => l.kind == kind)) ...[
-                      SectionTitle('$title (${_listings.where((l) => l.kind == kind).length})'),
+                      SectionTitle('${tr(title)} (${_listings.where((l) => l.kind == kind).length})'),
                       for (final listing in _listings.where((l) => l.kind == kind))
                         Padding(
                           padding: const EdgeInsets.only(bottom: 12),

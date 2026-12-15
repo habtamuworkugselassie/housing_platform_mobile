@@ -175,7 +175,7 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
                         ? const TagChip('Approved', key: Key('org-status'), background: Color(0xFFD1FAE5), foreground: Color(0xFF047857))
                         : const TagChip('Under review', key: Key('org-status'), background: Color(0xFFFEF3C7), foreground: AppTheme.goldText),
                     if (org.sponsorshipType != null)
-                      TagChip('${org.sponsorshipType} sponsor', background: AppTheme.goldBright, foreground: AppTheme.brandDeep),
+                      TagChip(_sponsorChip(org.sponsorshipType!), background: AppTheme.goldBright, foreground: AppTheme.brandDeep),
                     if (org.verificationLevel == 'FULL')
                       const TagChip('Verified', background: Color(0xFFDBEAFE), foreground: Color(0xFF1D4ED8)),
                   ]),
@@ -357,3 +357,13 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
     );
   }
 }
+
+/// The sponsor badge, one sentence per tier so each is translated whole.
+String _sponsorChip(String type) => switch (type.toUpperCase()) {
+      'EXCLUSIVE' => 'Exclusive sponsor',
+      'PLATINUM' || 'PREMIUM' => 'Platinum sponsor',
+      'GOLD' => 'Gold sponsor',
+      'SILVER' => 'Silver sponsor',
+      'BRONZE' => 'Bronze sponsor',
+      _ => 'Sponsor',
+    };

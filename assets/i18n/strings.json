@@ -98,6 +98,12 @@
   ]
  },
  {
+  "text": "API: {1}",
+  "files": [
+   "lib/features/profile/screens/profile_screen.dart"
+  ]
+ },
+ {
   "text": "About",
   "files": [
    "lib/features/marketplace/screens/organization_detail_screen.dart",
@@ -341,6 +347,12 @@
   ]
  },
  {
+  "text": "Adjust {1}",
+  "files": [
+   "lib/features/workspace/construction/inventory_screen.dart"
+  ]
+ },
+ {
   "text": "Agreement",
   "files": [
    "lib/features/purchase/widgets/purchase_form_steps.dart",
@@ -501,6 +513,12 @@
   ]
  },
  {
+  "text": "Application #{1}",
+  "files": [
+   "lib/core/models/banking_model.dart"
+  ]
+ },
+ {
   "text": "Application submitted",
   "files": [
    "lib/core/models/purchase_model.dart"
@@ -565,6 +583,12 @@
  },
  {
   "text": "Archive",
+  "files": [
+   "lib/features/workspace/screens/seller_listings_screen.dart"
+  ]
+ },
+ {
+  "text": "Archive \"{1}\"?",
   "files": [
    "lib/features/workspace/screens/seller_listings_screen.dart"
   ]
@@ -989,6 +1013,12 @@
   ]
  },
  {
+  "text": "Block {1}",
+  "files": [
+   "lib/features/exhibition/widgets/booth_picker.dart"
+  ]
+ },
+ {
   "text": "Booth",
   "files": [
    "lib/features/exhibition/screens/reservation_status_screen.dart"
@@ -1029,6 +1059,12 @@
   "text": "Brochures, datasheets and drawings are added on the website.",
   "files": [
    "lib/features/workspace/screens/seller_listing_form_screen.dart"
+  ]
+ },
+ {
+  "text": "Bronze sponsor",
+  "files": [
+   "lib/features/workspace/screens/workspace_screen.dart"
   ]
  },
  {
@@ -1079,10 +1115,22 @@
   ]
  },
  {
+  "text": "Building {1}",
+  "files": [
+   "lib/features/workspace/banking/financing_offers_screen.dart"
+  ]
+ },
+ {
   "text": "Buildings",
   "files": [
    "lib/features/workspace/properties/company_buildings_screen.dart",
    "lib/features/workspace/workspace_groups.dart"
+  ]
+ },
+ {
+  "text": "Buildings ({1})",
+  "files": [
+   "lib/features/marketplace/screens/organization_detail_screen.dart"
   ]
  },
  {
@@ -1308,6 +1356,14 @@
   "text": "Cancelled by the seller",
   "files": [
    "lib/features/orders/screens/product_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Cancelled: {1}",
+  "files": [
+   "lib/features/orders/screens/product_order_detail_screen.dart",
+   "lib/features/workspace/screens/seller_order_detail_screen.dart",
+   "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
   ]
  },
  {
@@ -2292,6 +2348,12 @@
   ]
  },
  {
+  "text": "Declined: {1}",
+  "files": [
+   "lib/features/workspace/screens/seller_order_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Defaults to the submission deadline; may only be later, never earlier.",
   "files": [
    "lib/features/workspace/tenders/developer_tender_form_screen.dart"
@@ -2304,6 +2366,12 @@
    "lib/features/workspace/banking/credit_products_screen.dart",
    "lib/features/workspace/banking/financing_offers_screen.dart",
    "lib/features/workspace/properties/company_buildings_screen.dart"
+  ]
+ },
+ {
+  "text": "Delete \"{1}\"?",
+  "files": [
+   "lib/features/workspace/banking/credit_products_screen.dart"
   ]
  },
  {
@@ -2352,6 +2420,12 @@
   "text": "Delete this picture?",
   "files": [
    "lib/features/workspace/properties/property_form_screen.dart"
+  ]
+ },
+ {
+  "text": "Delete {1}?",
+  "files": [
+   "lib/features/workspace/banking/financing_offers_screen.dart"
   ]
  },
  {
@@ -2590,6 +2664,12 @@
   "text": "Due by {1}",
   "files": [
    "lib/features/purchase/screens/purchase_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Due {1}",
+  "files": [
+   "lib/features/purchase/widgets/balance_section.dart"
   ]
  },
  {
@@ -2971,6 +3051,12 @@
   ]
  },
  {
+  "text": "Error: {1}",
+  "files": [
+   "lib/features/marketplace/screens/home_screen.dart"
+  ]
+ },
+ {
   "text": "Est. instalment",
   "files": [
    "lib/features/purchase/screens/purchase_order_detail_screen.dart",
@@ -3070,6 +3156,12 @@
   "text": "Exclusive",
   "files": [
    "lib/features/marketplace/widgets/sponsor_carousel_widget.dart"
+  ]
+ },
+ {
+  "text": "Exclusive sponsor",
+  "files": [
+   "lib/features/workspace/screens/workspace_screen.dart"
   ]
  },
  {
@@ -3480,6 +3572,12 @@
   ]
  },
  {
+  "text": "Gold sponsor",
+  "files": [
+   "lib/features/workspace/screens/workspace_screen.dart"
+  ]
+ },
+ {
   "text": "Goods",
   "files": [
    "lib/features/orders/screens/product_order_create_screen.dart"
@@ -3804,6 +3902,12 @@
   "files": [
    "lib/features/orders/screens/product_order_detail_screen.dart",
    "lib/features/workspace/screens/seller_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Items ({1})",
+  "files": [
+   "lib/features/workspace/construction/material_orders_screen.dart"
   ]
  },
  {
@@ -4998,6 +5102,12 @@
   ]
  },
  {
+  "text": "Offer #{1}",
+  "files": [
+   "lib/core/models/banking_model.dart"
+  ]
+ },
+ {
   "text": "Offers waiting for approval",
   "files": [
    "lib/features/workspace/banking/banking_dashboard_screen.dart"
@@ -5223,6 +5333,12 @@
   "text": "Orders to act on",
   "files": [
    "lib/features/workspace/screens/workspace_screen.dart"
+  ]
+ },
+ {
+  "text": "Orders · {1}",
+  "files": [
+   "lib/features/workspace/construction/project_orders_screen.dart"
   ]
  },
  {
@@ -5551,6 +5667,12 @@
   ]
  },
  {
+  "text": "Pay {1}",
+  "files": [
+   "lib/features/exhibition/screens/reservation_status_screen.dart"
+  ]
+ },
+ {
   "text": "Pay {1} now",
   "files": [
    "lib/features/purchase/widgets/balance_section.dart"
@@ -5705,6 +5827,12 @@
   ]
  },
  {
+  "text": "Phases ({1})",
+  "files": [
+   "lib/features/workspace/construction/project_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Phone",
   "files": [
    "lib/features/exhibition/widgets/exhibition_interest_form.dart",
@@ -5758,6 +5886,12 @@
   ]
  },
  {
+  "text": "PhoneParts({1}, {2})",
+  "files": [
+   "lib/core/utils/phone_number.dart"
+  ]
+ },
+ {
   "text": "Photos",
   "files": [
    "lib/features/workspace/company/company_profile_screen.dart"
@@ -5808,6 +5942,12 @@
   ]
  },
  {
+  "text": "Placed {1}",
+  "files": [
+   "lib/features/workspace/properties/received_purchase_order_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Planned",
   "files": [
    "lib/core/models/property_workspace_model.dart"
@@ -5823,6 +5963,12 @@
   "text": "Platinum",
   "files": [
    "lib/features/marketplace/widgets/sponsor_carousel_widget.dart"
+  ]
+ },
+ {
+  "text": "Platinum sponsor",
+  "files": [
+   "lib/features/workspace/screens/workspace_screen.dart"
   ]
  },
  {
@@ -6160,6 +6306,12 @@
   ]
  },
  {
+  "text": "Properties ({1})",
+  "files": [
+   "lib/features/marketplace/screens/organization_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Properties you are buying",
   "files": [
    "lib/features/profile/screens/profile_screen.dart"
@@ -6205,6 +6357,12 @@
   "text": "Property updated.",
   "files": [
    "lib/features/workspace/properties/property_form_screen.dart"
+  ]
+ },
+ {
+  "text": "Property {1}",
+  "files": [
+   "lib/features/workspace/banking/financing_offers_screen.dart"
   ]
  },
  {
@@ -6504,6 +6662,12 @@
   ]
  },
  {
+  "text": "Received {1}",
+  "files": [
+   "lib/features/workspace/properties/seller_balance_section.dart"
+  ]
+ },
+ {
   "text": "Recent credit products",
   "files": [
    "lib/features/workspace/banking/banking_dashboard_screen.dart"
@@ -6594,6 +6758,12 @@
    "lib/core/models/purchase_model.dart",
    "lib/features/orders/widgets/order_aftercare.dart",
    "lib/features/workspace/screens/seller_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Regarding: {1}",
+  "files": [
+   "lib/features/workspace/properties/agent_messages_screen.dart"
   ]
  },
  {
@@ -7206,6 +7376,12 @@
   ]
  },
  {
+  "text": "Score · {1}",
+  "files": [
+   "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Scores from 0 to 100. The price score is worked out from the bid amounts.",
   "files": [
    "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
@@ -7299,6 +7475,12 @@
   "text": "Search tenders...",
   "files": [
    "lib/features/marketplace/screens/tenders_browse.dart"
+  ]
+ },
+ {
+  "text": "Search {1}...",
+  "files": [
+   "lib/features/marketplace/screens/organization_list_screen.dart"
   ]
  },
  {
@@ -7649,6 +7831,12 @@
   ]
  },
  {
+  "text": "Silver sponsor",
+  "files": [
+   "lib/features/workspace/screens/workspace_screen.dart"
+  ]
+ },
+ {
   "text": "Similar work you have done",
   "files": [
    "lib/features/bids/screens/bid_form_screen.dart"
@@ -7709,7 +7897,8 @@
  {
   "text": "Sponsor",
   "files": [
-   "lib/features/marketplace/widgets/sponsor_carousel_widget.dart"
+   "lib/features/marketplace/widgets/sponsor_carousel_widget.dart",
+   "lib/features/workspace/screens/workspace_screen.dart"
   ]
  },
  {
@@ -8475,6 +8664,12 @@
   ]
  },
  {
+  "text": "Total: {1}",
+  "files": [
+   "lib/features/workspace/screens/seller_quotes_screen.dart"
+  ]
+ },
+ {
   "text": "Townhouse",
   "files": [
    "lib/core/models/property_workspace_model.dart"
@@ -8531,6 +8726,12 @@
   "text": "US dollars (USD)",
   "files": [
    "lib/features/purchase/widgets/purchase_payment_widgets.dart"
+  ]
+ },
+ {
+  "text": "USD {1}",
+  "files": [
+   "lib/features/property/screens/property_detail_screen.dart"
   ]
  },
  {
@@ -8598,6 +8799,12 @@
   "text": "Unit price ({1})",
   "files": [
    "lib/features/workspace/screens/seller_quotes_screen.dart"
+  ]
+ },
+ {
+  "text": "Units ({1})",
+  "files": [
+   "lib/features/property/screens/building_detail_screen.dart"
   ]
  },
  {
@@ -9845,12 +10052,6 @@
   "text": "{1} sealed bids",
   "files": [
    "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
-  ]
- },
- {
-  "text": "{1} sponsor",
-  "files": [
-   "lib/features/workspace/screens/workspace_screen.dart"
   ]
  },
  {

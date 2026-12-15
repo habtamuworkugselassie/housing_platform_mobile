@@ -66,7 +66,7 @@ for d, _, files in os.walk('lib'):
                     # Only sentences: words of their own, not a URL, a path, a key or a lone value.
                     if '$' in text or not re.search(r"[A-Za-z]{3,}", fixed) or re.search(r"https?:|/api/|\{\d+\}/|attr\.|mailto:|receipt-", text):
                         continue
-                    if not re.search(r"[A-Za-z]{3,}\s+[A-Za-z]{2,}|\b[a-z]{3,}\b", fixed):
+                    if not re.search(r"[A-Za-z]{3,}", fixed):
                         continue
                     found.setdefault(text.strip(), set()).add(path)
                     continue

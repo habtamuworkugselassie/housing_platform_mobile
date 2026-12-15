@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/i18n/i18n.dart';
 import '../../../core/models/market_model.dart';
 import '../../../core/providers/market_provider.dart';
 import '../../../core/theme/theme.dart';
@@ -33,7 +34,7 @@ class _MarketplaceTabScreenState extends ConsumerState<MarketplaceTabScreen> {
 
   String _label(int i, MarketSummary? s) {
     final count = switch (i) { 1 => s?.products, 2 => s?.services, 3 => s?.openTenders, _ => null };
-    return count == null || count == 0 ? _titles[i] : '${_titles[i]} ($count)';
+    return count == null || count == 0 ? _titles[i] : '${tr(_titles[i])} ($count)';
   }
 
   @override

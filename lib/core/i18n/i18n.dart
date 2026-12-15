@@ -51,9 +51,12 @@ List<(RegExp, String, bool)> _compilePatterns(Map<String, String> translations) 
       ..write(r'$');
     // A short pattern ("{1} days", "from {1}") could also match text people typed, such as a
     // listing title; it only applies when its values hold a number.
-    final words = RegExp(r'[A-Za-z]{2,}').allMatches(english.replaceAll(_slot, '')).length;
+    // Punctuation around a value ("Cancelled: {1}", "Delete "{1}"?") is specific enough.
+    final fixed = english.replaceAll(_slot, '');
+    final words = RegExp(r'[A-Za-z]{2,}').allMatches(fixed).length;
+    final bare = RegExp(r'^[A-Za-z ]*$').hasMatch(fixed);
     try {
-      out.add((RegExp(source.toString(), dotAll: true), translated, words < 3));
+      out.add((RegExp(source.toString(), dotAll: true), translated, words < 3 && bare));
     } catch (_) {
       // A pattern that repeats a slot number cannot be compiled; it is left out.
     }
