@@ -414,7 +414,10 @@ void main() {
     await tester.tap(find.byKey(const Key('building-photo-0')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('photo-viewer')), findsOneWidget);
-    expect(find.textContaining('1 / 2'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('photo-viewer')), matching: find.text('1 / 2')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('photo-viewer-next')));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: find.byKey(const Key('photo-viewer')), matching: find.text('2 / 2')), findsOneWidget);
     await tester.tap(find.byKey(const Key('photo-viewer-close')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('photo-viewer')), findsNothing);
