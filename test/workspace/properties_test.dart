@@ -299,7 +299,7 @@ void main() {
       expect(body['priceETB'], 3200000);
       expect(body['realEstateCompanyId'], 'org-9');
       expect(body['category'], 'FOR_SALE');
-      expect(find.text('Property submitted. Add pictures below.'), findsOneWidget);
+      expect(find.text('Property submitted. Add pictures and a 360° tour below.'), findsOneWidget);
       expect(find.byKey(const Key('property-add-images')), findsOneWidget);
     });
 

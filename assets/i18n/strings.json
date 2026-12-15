@@ -6902,7 +6902,7 @@
   ]
  },
  {
-  "text": "Property submitted. Add pictures below.",
+  "text": "Property submitted. Add pictures and a 360° tour below.",
   "files": [
    "lib/features/workspace/properties/property_form_screen.dart"
   ]

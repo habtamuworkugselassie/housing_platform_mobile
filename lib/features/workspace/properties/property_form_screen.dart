@@ -262,7 +262,7 @@ class _PropertyFormScreenState extends ConsumerState<PropertyFormScreen> {
       setState(() {
         final created = _saved == null;
         _saved = saved;
-        _notice = created ? 'Property submitted. Add pictures below.' : 'Property updated.';
+        _notice = created ? 'Property submitted. Add pictures and a 360° tour below.' : 'Property updated.';
       });
     } catch (e) {
       if (mounted) setState(() => _error = failureText(e, _saved == null ? 'Could not submit the property.' : 'Failed to update property.'));
