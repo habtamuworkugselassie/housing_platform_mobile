@@ -1,6 +1,7 @@
 import '../company/company_profile_screen.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:housing_platform_mobile/core/i18n/text.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -162,7 +163,7 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
                 const Text('YOUR WORKSPACE',
                     style: TextStyle(fontSize: 11, letterSpacing: 1.6, fontWeight: FontWeight.w700, color: AppTheme.primaryColorDark)),
                 const SizedBox(height: 2),
-                Text(org?.name ?? (first.isEmpty ? 'Hello' : 'Hello $first'),
+                Text(org?.name ?? (first.isEmpty ? 'Hello' : '${tr('Hello')} $first'),
                     style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
                 if (orgState.isLoading) const Padding(padding: EdgeInsets.only(top: 8), child: LinearProgressIndicator()),
                 if (org != null) ...[
@@ -174,7 +175,7 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
                         ? const TagChip('Approved', key: Key('org-status'), background: Color(0xFFD1FAE5), foreground: Color(0xFF047857))
                         : const TagChip('Under review', key: Key('org-status'), background: Color(0xFFFEF3C7), foreground: AppTheme.goldText),
                     if (org.sponsorshipType != null)
-                      TagChip('${org.sponsorshipType} sponsor', background: AppTheme.goldBright, foreground: AppTheme.brandDeep),
+                      TagChip(_sponsorChip(org.sponsorshipType!), background: AppTheme.goldBright, foreground: AppTheme.brandDeep),
                     if (org.verificationLevel == 'FULL')
                       const TagChip('Verified', background: Color(0xFFDBEAFE), foreground: Color(0xFF1D4ED8)),
                   ]),
@@ -356,3 +357,13 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
     );
   }
 }
+
+/// The sponsor badge, one sentence per tier so each is translated whole.
+String _sponsorChip(String type) => switch (type.toUpperCase()) {
+      'EXCLUSIVE' => 'Exclusive sponsor',
+      'PLATINUM' || 'PREMIUM' => 'Platinum sponsor',
+      'GOLD' => 'Gold sponsor',
+      'SILVER' => 'Silver sponsor',
+      'BRONZE' => 'Bronze sponsor',
+      _ => 'Sponsor',
+    };
