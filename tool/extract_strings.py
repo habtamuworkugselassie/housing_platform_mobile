@@ -16,7 +16,9 @@ LIT = r"'((?:[^'\\\n]|\\.)*)'|\"((?:[^\"\\\n]|\\.)*)\""
 HELPERS = r"\b(?:SectionTitle|TagChip|EyebrowPill|SwashText|InlineError|_NavItem|_label|_field|orderField|fieldDecoration|fieldLabel|stepHeader|_section|_row|row|_kv|_spec|_stat|stat|_fact|_note|_legend|_small|_banner|_confirm|_quoted|_inputDecoration|_upload|_item|_tile|_chip|_title)\((?:[^'\"()]{0,60},\s*)?"
 PATTERNS = [re.compile(CALLS + LIT), re.compile(NAMED + LIT), re.compile(HELPERS + LIT),
             # A directory category: its code, then the name shown.
-            re.compile(r"\bDirectoryCategory\(\s*'[A-Z_]+',\s*" + LIT)]
+            re.compile(r"\bDirectoryCategory\(\s*'[A-Z_]+',\s*" + LIT),
+            # Labels of fact rows written as maps: {'Type': ..., if (x) 'Address': ...}.
+            re.compile(r"(?:[{,]|\)|^)\s*'([A-Z][A-Za-z][^'\\\n]*)'\s*:\s*(?!')", re.M)]
 # Ternaries and returns that pick between sentences: `? 'A' : 'B'`, `return 'A';`, `=> 'A'`.
 EXTRA = [re.compile(r"[?:]\s*" + LIT), re.compile(r"\breturn\s+" + LIT + r"\s*;"), re.compile(r"=>\s*" + LIT + r"\s*[,;)]")]
 
@@ -44,7 +46,7 @@ def is_sentence(s):
     return True
 
 # Not text the reader is shown as a sentence: country names and dial codes, configuration.
-SKIP = {'lib/core/data/country_codes.dart', 'lib/core/config/google_config.dart', 'lib/core/network/api_config.dart'}
+SKIP = {'lib/core/network/api_client.dart', 'lib/core/data/country_codes.dart', 'lib/core/config/google_config.dart', 'lib/core/network/api_config.dart'}
 
 found = {}
 for d, _, files in os.walk('lib'):

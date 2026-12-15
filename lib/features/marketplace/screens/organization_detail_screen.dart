@@ -14,6 +14,7 @@ import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/market_provider.dart';
 import '../../../core/providers/property_provider.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/social_icons.dart';
 import '../../../core/widgets/custom_back_button.dart';
 import '../../../core/widgets/enquiry_sheet.dart';
 import '../../../core/widgets/record_sections.dart';
@@ -406,15 +407,15 @@ class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScr
                       runSpacing: 6,
                       children: [
                         if (_normalizeExternalUrl(org.facebookUrl) != null)
-                          _SocialUrlChip(label: 'FB', uri: Uri.parse(_normalizeExternalUrl(org.facebookUrl)!)),
+                          _SocialUrlChip(network: SocialNetwork.facebook, uri: Uri.parse(_normalizeExternalUrl(org.facebookUrl)!)),
                         if (_normalizeExternalUrl(org.instagramUrl) != null)
-                          _SocialUrlChip(label: 'IG', uri: Uri.parse(_normalizeExternalUrl(org.instagramUrl)!)),
+                          _SocialUrlChip(network: SocialNetwork.instagram, uri: Uri.parse(_normalizeExternalUrl(org.instagramUrl)!)),
                         if (_normalizeExternalUrl(org.linkedinUrl) != null)
-                          _SocialUrlChip(label: 'in', uri: Uri.parse(_normalizeExternalUrl(org.linkedinUrl)!)),
+                          _SocialUrlChip(network: SocialNetwork.linkedin, uri: Uri.parse(_normalizeExternalUrl(org.linkedinUrl)!)),
                         if (_normalizeExternalUrl(org.twitterUrl) != null)
-                          _SocialUrlChip(label: 'X', uri: Uri.parse(_normalizeExternalUrl(org.twitterUrl)!)),
+                          _SocialUrlChip(network: SocialNetwork.x, uri: Uri.parse(_normalizeExternalUrl(org.twitterUrl)!)),
                         if (_normalizeExternalUrl(org.youtubeUrl) != null)
-                          _SocialUrlChip(label: 'YT', uri: Uri.parse(_normalizeExternalUrl(org.youtubeUrl)!)),
+                          _SocialUrlChip(network: SocialNetwork.youtube, uri: Uri.parse(_normalizeExternalUrl(org.youtubeUrl)!)),
                       ],
                     ),
                   ],
@@ -541,23 +542,33 @@ String? _normalizeExternalUrl(String? raw) {
 }
 
 class _SocialUrlChip extends StatelessWidget {
-  final String label;
+  final SocialNetwork network;
   final Uri uri;
 
-  const _SocialUrlChip({required this.label, required this.uri});
+  const _SocialUrlChip({required this.network, required this.uri});
 
+  /// The network's own logo, as on the website, in a round outlined button.
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton(
-      onPressed: () => launchUrl(uri, mode: LaunchMode.externalApplication),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: AppTheme.textPrimary,
-        side: const BorderSide(color: AppTheme.borderColor),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        minimumSize: Size.zero,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    return Tooltip(
+      message: network.label,
+      child: Semantics(
+        button: true,
+        label: network.label,
+        child: OutlinedButton(
+          key: Key('social-${network.name}'),
+          onPressed: () => launchUrl(uri, mode: LaunchMode.externalApplication),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppTheme.textPrimary,
+            side: const BorderSide(color: AppTheme.borderColor),
+            padding: const EdgeInsets.all(10),
+            minimumSize: Size.zero,
+            shape: const CircleBorder(),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          child: SocialIcon(network, size: 20, color: AppTheme.textSecondary),
+        ),
       ),
-      child: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
     );
   }
 }

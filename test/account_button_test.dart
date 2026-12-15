@@ -52,10 +52,12 @@ void main() {
     expect(find.byKey(const Key('account-sign-in')), findsNothing);
     await tester.tap(find.byKey(const Key('account-button')));
     await tester.pumpAndSettle();
-    for (final label in ['Profile', 'My orders', 'My quotes', 'My bids', 'My purchase orders']) {
+    for (final label in ['Profile', 'My orders', 'My quotes', 'My purchase orders']) {
       expect(find.text(label), findsOneWidget);
     }
+    // A buyer with no company: no workspace and no bidding (that is for companies).
     expect(find.text('Company workspace'), findsNothing);
+    expect(find.text('My bids'), findsNothing);
   });
 
   testWidgets('on a short phone the menu scrolls instead of being cut off', (tester) async {

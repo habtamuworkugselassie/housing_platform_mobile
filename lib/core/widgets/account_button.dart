@@ -88,7 +88,11 @@ Future<void> showAccountMenu(BuildContext context) {
     builder: (sheet) => Consumer(
       builder: (context, ref, _) {
         final user = ref.watch(authProvider).user;
-        final workspace = ref.watch(workspaceAccessProvider)?.canOpenWorkspace ?? false;
+        final access = ref.watch(workspaceAccessProvider);
+        final workspace = access?.canOpenWorkspace ?? false;
+        // Bidding is for companies that can bid on tenders, as in the workspace: a buyer does not
+        // see it (it would only say the account is not linked to an organization).
+        final bidder = access?.bidder ?? false;
         void open(Widget screen) {
           Navigator.pop(sheet);
           Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
@@ -109,7 +113,7 @@ Future<void> showAccountMenu(BuildContext context) {
                 _item(const Key('menu-profile'), LucideIcons.user, 'Profile', () => open(const ProfileScreen())),
                 _item(const Key('menu-orders'), LucideIcons.package, 'My orders', () => open(const MyOrdersScreen())),
                 _item(const Key('menu-quotes'), LucideIcons.fileText, 'My quotes', () => open(const MyQuotesScreen())),
-                _item(const Key('menu-bids'), LucideIcons.gavel, 'My bids', () => open(const MyBidsScreen())),
+                if (bidder) _item(const Key('menu-bids'), LucideIcons.gavel, 'My bids', () => open(const MyBidsScreen())),
                 _item(const Key('menu-purchase-orders'), LucideIcons.fileSignature, 'My purchase orders',
                     () => open(const MyPurchaseOrdersScreen())),
                 const SizedBox(height: 8),
