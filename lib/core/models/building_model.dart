@@ -43,6 +43,9 @@ class BuildingModel {
   /// Photos and videos of the building itself, the main one first.
   final List<PropertyMediaModel> images;
 
+  /// True when the building has a 360° tour (a link or uploaded scenes).
+  final bool hasVirtualTour;
+
   const BuildingModel({
     required this.id,
     required this.name,
@@ -70,6 +73,7 @@ class BuildingModel {
     this.constructionPercentage,
     this.fullyFurnished = false,
     this.images = const [],
+    this.hasVirtualTour = false,
   });
 
   factory BuildingModel.fromJson(Map<String, dynamic> json) => BuildingModel(
@@ -99,11 +103,15 @@ class BuildingModel {
         yearBuilt: _int(json['yearBuilt']),
         constructionPercentage: _int(json['constructionPercentage']),
         fullyFurnished: json['isFullyFurnished'] == true,
+        hasVirtualTour: json['hasVirtualTour'] == true,
         images: [
           for (final m in (json['images'] as List? ?? const []))
             if (m is Map<String, dynamic>) PropertyMediaModel.fromJson(m)
         ].where((m) => (m.url ?? '').isNotEmpty).toList(),
       );
+
+  /// The building's full-screen 360° tour page on the website (opened in the in-app browser).
+  String get tourUrl => '${ApiConfig.baseOrigin}/buildings/$id/tour';
 
   /// The building's photos (not its videos), as full addresses.
   List<String> get photoUrls => [

@@ -7,6 +7,7 @@ import 'package:housing_platform_mobile/core/network/api_exceptions.dart';
 import 'package:housing_platform_mobile/core/widgets/action_buttons.dart';
 import 'package:housing_platform_mobile/features/workspace/properties/agent_messages_screen.dart';
 import 'package:housing_platform_mobile/features/workspace/properties/company_buildings_screen.dart';
+import 'package:housing_platform_mobile/features/workspace/properties/property_tour_editor.dart';
 import 'package:housing_platform_mobile/features/workspace/properties/my_properties_screen.dart';
 import 'package:housing_platform_mobile/features/workspace/properties/property_form_screen.dart';
 import 'package:housing_platform_mobile/features/workspace/properties/received_purchase_order_detail_screen.dart';
@@ -406,6 +407,14 @@ void main() {
       await settle(tester);
       expect(ws.calls, contains('removeBuildingImage:bd1:bimg1'));
       expect(find.text('Photo deleted.'), findsOneWidget);
+    });
+
+    testWidgets("a building's 360° tour is edited in its form and saved to the building", (tester) async {
+      final ws = FakePropertyWorkspaceService();
+      Future<XFile?> pick() async => XFile.fromData(Uint8List.fromList([1, 2, 3]), name: 'lobby.jpg', path: 'lobby.jpg');
+      await pumpProperty(tester, BuildingFormScreen(companyId: 'org-9', existing: ownBuilding(), pickTourImage: pick), workspace: ws);
+      expect(find.byType(PropertyTourEditor), findsOneWidget);
+      expect(tester.widget<PropertyTourEditor>(find.byType(PropertyTourEditor)).kind, 'buildings');
     });
 
     testWidgets('before a building is added it asks to add it first', (tester) async {

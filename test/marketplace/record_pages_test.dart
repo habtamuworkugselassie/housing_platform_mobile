@@ -366,4 +366,34 @@ void main() {
     expect(find.text('Unit 4B'), findsOneWidget);
     expect(find.byType(ReviewsSection), findsNothing);
   });
+
+  testWidgets('a building with a 360° tour opens its tour page, and photos show at the top', (tester) async {
+    final properties = _Properties()
+      ..buildings = [
+        BuildingModel.fromJson({
+          'id': 'b1',
+          'name': 'Merit Piassa Shops',
+          'hasVirtualTour': true,
+          'images': [
+            {'id': 'm1', 'imageUrl': '/api/v1/uploads/buildings/b1/front.webp', 'isPrimary': true}
+          ],
+        })
+      ]
+      ..units = [];
+    Uri? opened;
+    await pump(
+        tester,
+        BuildingDetailScreen(
+            buildingId: 'b1',
+            openUrl: (u) async {
+              opened = u;
+              return true;
+            }),
+        properties);
+    expect(find.byKey(const Key('building-photos')), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const Key('building-tour-start')), 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.byKey(const Key('building-tour-start')));
+    await tester.pumpAndSettle();
+    expect(opened?.path, '/buildings/b1/tour');
+  });
 }

@@ -1837,3 +1837,5 @@ Failed to delete the photo.,ፎቶውን መሰረዝ አልተሳካም።,new:
 It is removed from the building.,ከሕንፃው ይወገዳል።,new: translated for the app,,features/workspace/properties/company_buildings_screen,,
 No photos yet. The first one is shown on the building's card and page.,እስካሁን ፎቶዎች የሉም። የመጀመሪያው በሕንፃው ካርድ እና ገጽ ላይ ይታያል።,new: translated for the app,,features/workspace/properties/company_buildings_screen,,
 USD {1},{1} ዶላር,new: translated for the app,{1} is the amount; keep it,(several screens),,
+"Add the building first, then its 360° tour.",መጀመሪያ ሕንፃውን ያክሉ፣ ከዚያ የ360° ጉብኝቱን።,new: translated for the app,,features/workspace/properties/company_buildings_screen,,
+Look around the building before you visit.,ከመጎብኘትዎ በፊት ሕንፃውን ይመልከቱ።,new: translated for the app,,features/property/screens/building_detail_screen,,

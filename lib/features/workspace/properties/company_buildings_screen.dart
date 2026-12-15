@@ -18,6 +18,7 @@ import '../../../core/widgets/record_sections.dart';
 import '../../orders/widgets/order_widgets.dart';
 import '../widgets/workspace_widgets.dart';
 import 'property_form_screen.dart';
+import 'property_tour_editor.dart';
 
 /// The company's buildings: add one, edit it, delete it, or add a property in it.
 class CompanyBuildingsScreen extends ConsumerStatefulWidget {
@@ -195,9 +196,10 @@ class BuildingFormScreen extends ConsumerStatefulWidget {
   final String companyId;
   final BuildingModel? existing;
 
-  /// Replaces the photo picker (tests).
+  /// Replace the photo pickers (tests).
   final Future<List<XFile>> Function()? pickImages;
-  const BuildingFormScreen({super.key, required this.companyId, this.existing, this.pickImages});
+  final Future<XFile?> Function()? pickTourImage;
+  const BuildingFormScreen({super.key, required this.companyId, this.existing, this.pickImages, this.pickTourImage});
 
   @override
   ConsumerState<BuildingFormScreen> createState() => _BuildingFormScreenState();
@@ -382,6 +384,13 @@ class _BuildingFormScreenState extends ConsumerState<BuildingFormScreen> {
                 key: Key('building-photos-after-save'), style: TextStyle(color: AppTheme.textSecondary))
           else
             _photos(_current!),
+          const SectionTitle('360° tour'),
+          if (_current == null)
+            const Text('Add the building first, then its 360° tour.',
+                key: Key('building-tour-after-save'), style: TextStyle(color: AppTheme.textSecondary))
+          else
+            PropertyTourEditor(
+                key: ValueKey('building-tour-${_current!.id}'), propertyId: _current!.id, kind: 'buildings', pickImage: widget.pickTourImage),
         ],
       ),
       bottomNavigationBar: Column(

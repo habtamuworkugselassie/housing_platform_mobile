@@ -39,12 +39,14 @@
   "text": "360° tour",
   "files": [
    "lib/features/property/screens/property_detail_screen.dart",
+   "lib/features/workspace/properties/company_buildings_screen.dart",
    "lib/features/workspace/properties/property_form_screen.dart"
   ]
  },
  {
   "text": "360° virtual tour",
   "files": [
+   "lib/features/property/screens/building_detail_screen.dart",
    "lib/features/property/screens/property_detail_screen.dart"
   ]
  },
@@ -321,6 +323,12 @@
    "lib/features/workspace/properties/property_form_screen.dart",
    "lib/features/workspace/screens/seller_listing_form_screen.dart",
    "lib/features/workspace/tenders/developer_tender_form_screen.dart"
+  ]
+ },
+ {
+  "text": "Add the building first, then its 360° tour.",
+  "files": [
+   "lib/features/workspace/properties/company_buildings_screen.dart"
   ]
  },
  {
@@ -4671,6 +4679,12 @@
   ]
  },
  {
+  "text": "Look around the building before you visit.",
+  "files": [
+   "lib/features/property/screens/building_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Looking to",
   "files": [
    "lib/features/marketplace/widgets/filter_bottom_sheet.dart"
@@ -8752,6 +8766,7 @@
  {
   "text": "Start 360° tour",
   "files": [
+   "lib/features/property/screens/building_detail_screen.dart",
    "lib/features/property/screens/property_detail_screen.dart"
   ]
  },
@@ -10074,6 +10089,7 @@
  {
   "text": "Walk through it from your phone",
   "files": [
+   "lib/features/property/screens/building_detail_screen.dart",
    "lib/features/property/screens/property_detail_screen.dart"
   ]
  },

@@ -7,20 +7,25 @@ import '../../../core/models/building_model.dart';
 import '../../../core/models/property_model.dart';
 import '../../../core/providers/property_provider.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/action_buttons.dart';
+import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/browse_widgets.dart';
 import '../../../core/widgets/custom_back_button.dart';
 import '../../../core/widgets/record_sections.dart';
 import '../../marketplace/screens/listing_detail_screen.dart' show FactRows;
 import '../../marketplace/screens/organization_detail_screen.dart';
 import '../../marketplace/widgets/property_card.dart';
-import 'property_detail_screen.dart';
+import 'property_detail_screen.dart' show PropertyDetailScreen, openTourInApp;
 
 /// A building: its facts, the banks' financing offers, where it is, and its units. A unit opens
 /// as a property; the enquiry and the purchase order are made there.
 class BuildingDetailScreen extends ConsumerStatefulWidget {
   final String buildingId;
   final BuildingModel? initial;
-  const BuildingDetailScreen({super.key, required this.buildingId, this.initial});
+
+  /// Opens a link (tests replace the in-app browser).
+  final Future<bool> Function(Uri url)? openUrl;
+  const BuildingDetailScreen({super.key, required this.buildingId, this.initial, this.openUrl});
 
   @override
   ConsumerState<BuildingDetailScreen> createState() => _BuildingDetailScreenState();
@@ -74,6 +79,41 @@ class _BuildingDetailScreenState extends ConsumerState<BuildingDetailScreen> {
     );
   }
 
+  String? _tourError;
+
+  Future<void> _openTour(BuildingModel b) async {
+    setState(() => _tourError = null);
+    var opened = false;
+    try {
+      opened = await (widget.openUrl ?? openTourInApp)(Uri.parse(b.tourUrl));
+    } catch (_) {}
+    if (!opened && mounted) setState(() => _tourError = 'Could not open the 360° tour. Please try again.');
+  }
+
+  /// "Start 360° tour": opens the building's tour page in the in-app browser, as for a property.
+  Widget _tourCard(BuildingModel b, List<String> photos) {
+    return BrandPanel(
+      key: const Key('building-tour'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const EyebrowPill('360° virtual tour', onDark: true),
+          const SizedBox(height: 12),
+          const Text('Walk through it from your phone',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white, height: 1.2)),
+          const SizedBox(height: 6),
+          Text('Look around the building before you visit.', style: TextStyle(color: Colors.white.withValues(alpha: 0.8), height: 1.4)),
+          const SizedBox(height: 14),
+          PrimaryAction(key: const Key('building-tour-start'), label: 'Start 360° tour', icon: LucideIcons.rotate3d, onPressed: () => _openTour(b)),
+          if (_tourError != null) ...[
+            const SizedBox(height: 10),
+            Text(_tourError!, key: const Key('building-tour-error'), style: const TextStyle(color: AppTheme.goldBright, fontSize: 13)),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _body(BuildContext context, BuildingModel b) {
     final facts = <String, String>{
       if (categoryLabel(b.category) != null) 'Offer': categoryLabel(b.category)!,
@@ -114,6 +154,10 @@ class _BuildingDetailScreenState extends ConsumerState<BuildingDetailScreen> {
             _stat('${b.occupiedUnits ?? 0}', 'Occupied'),
           ],
         ),
+        if (b.hasVirtualTour) ...[
+          const SizedBox(height: 16),
+          _tourCard(b, photos),
+        ],
         if (b.description != null) ...[
           const SectionTitle('About'),
           Text(b.description!, style: const TextStyle(color: AppTheme.textPrimary, height: 1.5)),
