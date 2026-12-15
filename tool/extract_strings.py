@@ -13,10 +13,23 @@ CALLS = r"(?:\bText|\btr|\btrn|\bSnackBar\(content:\s*Text)\(\s*"
 NAMED = r"\b(?:label|title|subtitle|message|description|hint|eyebrow|labelText|hintText|helperText|tooltip|errorText|counterText|subject|text)\s*:\s*(?:trn?\()?"
 LIT = r"'((?:[^'\\\n]|\\.)*)'|\"((?:[^\"\\\n]|\\.)*)\""
 # Small helpers that take their sentence as a plain argument.
-HELPERS = r"\b(?:SectionTitle|TagChip|_NavItem|_label|_field|orderField|_section|_row|_spec|_stat|_item|_tile|_chip|_title)\((?:[^'\"()]{0,60},\s*)?"
-PATTERNS = [re.compile(CALLS + LIT), re.compile(NAMED + LIT), re.compile(HELPERS + LIT)]
+HELPERS = r"\b(?:SectionTitle|TagChip|EyebrowPill|SwashText|InlineError|_NavItem|_label|_field|orderField|fieldDecoration|fieldLabel|stepHeader|_section|_row|row|_kv|_spec|_stat|stat|_fact|_note|_legend|_small|_banner|_confirm|_quoted|_inputDecoration|_upload|_item|_tile|_chip|_title)\((?:[^'\"()]{0,60},\s*)?"
+PATTERNS = [re.compile(CALLS + LIT), re.compile(NAMED + LIT), re.compile(HELPERS + LIT),
+            # A directory category: its code, then the name shown.
+            re.compile(r"\bDirectoryCategory\(\s*'[A-Z_]+',\s*" + LIT)]
 # Ternaries and returns that pick between sentences: `? 'A' : 'B'`, `return 'A';`, `=> 'A'`.
 EXTRA = [re.compile(r"[?:]\s*" + LIT), re.compile(r"\breturn\s+" + LIT + r"\s*;"), re.compile(r"=>\s*" + LIT + r"\s*[,;)]")]
+
+# A value inside a sentence: `${expression}` or `$name`. It becomes a numbered slot, `{1}`,
+# and the app matches the sentence with any value there (lib/core/i18n/i18n.dart).
+VALUE = re.compile(r"\$\{(?:[^{}]|\{[^{}]*\})*\}|\$[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*")
+
+def as_pattern(s):
+    n = [0]
+    def slot(_):
+        n[0] += 1
+        return '{%d}' % n[0]
+    return VALUE.sub(slot, s)
 
 def is_sentence(s):
     if not s or '$' in s or len(s) < 2:
@@ -47,6 +60,16 @@ for d, _, files in os.walk('lib'):
             for m in pat.finditer(src):
                 text = (m.group(1) if m.group(1) is not None else m.group(2))
                 text = text.replace("\\'", "'").replace('\\"', '"').replace('\\n', '\n')
+                if '$' in text:
+                    text = as_pattern(text)
+                    fixed = re.sub(r"\{\d+\}", "", text)
+                    # Only sentences: words of their own, not a URL, a path, a key or a lone value.
+                    if '$' in text or not re.search(r"[A-Za-z]{3,}", fixed) or re.search(r"https?:|/api/|\{\d+\}/|attr\.|mailto:|receipt-", text):
+                        continue
+                    if not re.search(r"[A-Za-z]{3,}\s+[A-Za-z]{2,}|\b[a-z]{3,}\b", fixed):
+                        continue
+                    found.setdefault(text.strip(), set()).add(path)
+                    continue
                 if is_sentence(text):
                     found.setdefault(text.strip(), set()).add(path)
 

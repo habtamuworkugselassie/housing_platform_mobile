@@ -1,5 +1,11 @@
 [
  {
+  "text": "(until {1})",
+  "files": [
+   "lib/core/models/order_model.dart"
+  ]
+ },
+ {
   "text": ", VAT included",
   "files": [
    "lib/features/workspace/screens/seller_quotes_screen.dart"
@@ -21,6 +27,12 @@
   "text": "09xx xxx xxx",
   "files": [
    "lib/features/workspace/company/company_profile_screen.dart"
+  ]
+ },
+ {
+  "text": "1 {1} picked",
+  "files": [
+   "lib/features/workspace/banking/financing_offers_screen.dart"
   ]
  },
  {
@@ -194,6 +206,12 @@
   ]
  },
  {
+  "text": "Add a credit product first: every offer is based on one.",
+  "files": [
+   "lib/features/workspace/banking/financing_offers_screen.dart"
+  ]
+ },
+ {
   "text": "Add a password (optional)",
   "files": [
    "lib/features/purchase/widgets/purchase_account_step.dart"
@@ -293,6 +311,18 @@
   ]
  },
  {
+  "text": "Add {1} offers",
+  "files": [
+   "lib/features/workspace/banking/financing_offers_screen.dart"
+  ]
+ },
+ {
+  "text": "Added {1} of {2} offers. The rest are still picked: {3}",
+  "files": [
+   "lib/features/workspace/banking/financing_offers_screen.dart"
+  ]
+ },
+ {
   "text": "Addis",
   "files": [
    "lib/features/exhibition/widgets/exhibition_info_section.dart"
@@ -328,6 +358,12 @@
   "text": "Agreements",
   "files": [
    "lib/features/purchase/screens/purchase_order_detail_screen.dart",
+   "lib/features/workspace/properties/received_purchase_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Agreements ({1} to sign)",
+  "files": [
    "lib/features/workspace/properties/received_purchase_order_detail_screen.dart"
   ]
  },
@@ -386,6 +422,12 @@
   ]
  },
  {
+  "text": "Amount",
+  "files": [
+   "lib/features/purchase/widgets/balance_section.dart"
+  ]
+ },
+ {
   "text": "Amount *",
   "files": [
    "lib/features/workspace/properties/seller_balance_section.dart"
@@ -432,6 +474,12 @@
   "text": "Any property",
   "files": [
    "lib/features/workspace/banking/financing_offers_screen.dart"
+  ]
+ },
+ {
+  "text": "Anything the seller should know, e.g. preferred viewing time.",
+  "files": [
+   "lib/features/purchase/widgets/purchase_form_steps.dart"
   ]
  },
  {
@@ -489,6 +537,12 @@
    "lib/features/workspace/banking/banking_dashboard_screen.dart",
    "lib/features/workspace/banking/banking_widgets.dart",
    "lib/features/workspace/screens/workspace_screen.dart"
+  ]
+ },
+ {
+  "text": "Approved amount ({1}) *",
+  "files": [
+   "lib/features/workspace/banking/loan_applications_screen.dart"
   ]
  },
  {
@@ -558,6 +612,12 @@
   ]
  },
  {
+  "text": "At least {1}",
+  "files": [
+   "lib/features/purchase/widgets/purchase_form_steps.dart"
+  ]
+ },
+ {
   "text": "Auto-matched",
   "files": [
    "lib/core/models/developer_tender_model.dart"
@@ -591,7 +651,8 @@
  {
   "text": "Awaiting confirmation",
   "files": [
-   "lib/core/models/purchase_model.dart"
+   "lib/core/models/purchase_model.dart",
+   "lib/features/purchase/widgets/balance_section.dart"
   ]
  },
  {
@@ -649,6 +710,12 @@
   ]
  },
  {
+  "text": "Award to {1}?",
+  "files": [
+   "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Awarded",
   "files": [
    "lib/core/models/bid_model.dart",
@@ -679,6 +746,18 @@
   ]
  },
  {
+  "text": "Balance due",
+  "files": [
+   "lib/features/purchase/widgets/balance_section.dart"
+  ]
+ },
+ {
+  "text": "Balance due: {1}",
+  "files": [
+   "lib/features/exhibition/screens/reservation_status_screen.dart"
+  ]
+ },
+ {
   "text": "Balance of the price",
   "files": [
    "lib/features/purchase/widgets/balance_section.dart"
@@ -689,6 +768,7 @@
   "files": [
    "lib/core/models/market_model.dart",
    "lib/features/exhibition/widgets/exhibition_interest_form.dart",
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart",
    "lib/features/purchase/widgets/purchase_form_steps.dart",
    "lib/features/workspace/company/company_profile_screen.dart"
   ]
@@ -709,7 +789,8 @@
  {
   "text": "Bank financing",
   "files": [
-   "lib/features/purchase/screens/purchase_order_detail_screen.dart"
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart",
+   "lib/features/purchase/widgets/purchase_form_steps.dart"
   ]
  },
  {
@@ -719,9 +800,21 @@
   ]
  },
  {
+  "text": "Bank loan",
+  "files": [
+   "lib/features/purchase/widgets/balance_section.dart"
+  ]
+ },
+ {
   "text": "Bank or finance",
   "files": [
    "lib/core/models/expo_model.dart"
+  ]
+ },
+ {
+  "text": "Bank transaction reference",
+  "files": [
+   "lib/features/purchase/widgets/balance_section.dart"
   ]
  },
  {
@@ -761,6 +854,12 @@
   "text": "Banking dashboard",
   "files": [
    "lib/features/workspace/workspace_groups.dart"
+  ]
+ },
+ {
+  "text": "Banks",
+  "files": [
+   "lib/core/data/directory_categories.dart"
   ]
  },
  {
@@ -816,6 +915,25 @@
   ]
  },
  {
+  "text": "Between {1} and {2}",
+  "files": [
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart",
+   "lib/features/purchase/widgets/purchase_form_steps.dart"
+  ]
+ },
+ {
+  "text": "Bid amount",
+  "files": [
+   "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Bid amounts and details open on {1}. Until then only the bidder names are shown, to you and to the platform alike.",
+  "files": [
+   "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Bid opening",
   "files": [
    "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
@@ -831,6 +949,12 @@
   "text": "Bid submitted",
   "files": [
    "lib/core/models/developer_tender_model.dart"
+  ]
+ },
+ {
+  "text": "Bid submitted (version {1}).",
+  "files": [
+   "lib/features/bids/screens/bid_form_screen.dart"
   ]
  },
  {
@@ -854,7 +978,8 @@
  {
   "text": "Bids",
   "files": [
-   "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
+   "lib/features/workspace/tenders/developer_tender_detail_screen.dart",
+   "lib/features/workspace/tenders/developer_tenders_screen.dart"
   ]
  },
  {
@@ -886,6 +1011,12 @@
   "text": "Booths to be assigned",
   "files": [
    "lib/features/workspace/company/company_profile_screen.dart"
+  ]
+ },
+ {
+  "text": "Booths worth {1} of the {2} package.",
+  "files": [
+   "lib/features/exhibition/screens/reserve_package_screen.dart"
   ]
  },
  {
@@ -1186,6 +1317,12 @@
   ]
  },
  {
+  "text": "Cannot complete yet: the buyer still has {1} agreement(s) to sign.",
+  "files": [
+   "lib/features/workspace/properties/received_purchase_order_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Cannot complete yet: the reservation deposit has not been paid.",
   "files": [
    "lib/features/workspace/properties/received_purchase_order_detail_screen.dart"
@@ -1283,6 +1420,12 @@
    "lib/features/workspace/construction/project_detail_screen.dart",
    "lib/features/workspace/construction/projects_screen.dart",
    "lib/features/workspace/screens/seller_quotes_screen.dart"
+  ]
+ },
+ {
+  "text": "Choose a financing offer",
+  "files": [
+   "lib/features/purchase/widgets/purchase_form_steps.dart"
   ]
  },
  {
@@ -1506,9 +1649,21 @@
   ]
  },
  {
+  "text": "Confirm delivery",
+  "files": [
+   "lib/features/orders/screens/product_order_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Confirm only once the money is in your account.",
   "files": [
    "lib/features/workspace/screens/seller_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Confirm only once {1} is in your account.",
+  "files": [
+   "lib/features/workspace/properties/seller_balance_section.dart"
   ]
  },
  {
@@ -1584,6 +1739,12 @@
   ]
  },
  {
+  "text": "Construction material suppliers",
+  "files": [
+   "lib/core/data/directory_categories.dart"
+  ]
+ },
+ {
   "text": "Construction projects, their phases and progress.",
   "files": [
    "lib/features/workspace/workspace_groups.dart"
@@ -1605,6 +1766,12 @@
   "text": "Consultant / architect",
   "files": [
    "lib/features/workspace/company/company_profile_screen.dart"
+  ]
+ },
+ {
+  "text": "Consultants & architects",
+  "files": [
+   "lib/core/data/directory_categories.dart"
   ]
  },
  {
@@ -1670,6 +1837,7 @@
  {
   "text": "Contractors",
   "files": [
+   "lib/core/data/directory_categories.dart",
    "lib/core/models/developer_tender_model.dart"
   ]
  },
@@ -1719,6 +1887,12 @@
   "text": "Could not cancel the tender.",
   "files": [
    "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Could not check whether you can bid. Check your connection and try again.",
+  "files": [
+   "lib/features/marketplace/screens/tender_detail_screen.dart"
   ]
  },
  {
@@ -1923,9 +2097,17 @@
   ]
  },
  {
+  "text": "Country code {1}",
+  "files": [
+   "lib/features/auth/widgets/country_code_phone_input.dart"
+  ]
+ },
+ {
   "text": "Coverage",
   "files": [
    "lib/features/marketplace/screens/listing_detail_screen.dart",
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart",
+   "lib/features/purchase/widgets/purchase_form_steps.dart",
    "lib/features/workspace/screens/seller_listing_form_screen.dart"
   ]
  },
@@ -2010,6 +2192,12 @@
   ]
  },
  {
+  "text": "Current password",
+  "files": [
+   "lib/features/profile/screens/password_screen.dart"
+  ]
+ },
+ {
   "text": "Date received (optional)",
   "files": [
    "lib/features/workspace/properties/seller_balance_section.dart"
@@ -2035,9 +2223,21 @@
   ]
  },
  {
+  "text": "Deadline",
+  "files": [
+   "lib/features/workspace/tenders/developer_tenders_screen.dart"
+  ]
+ },
+ {
   "text": "Deadline passed",
   "files": [
    "lib/core/models/market_model.dart"
+  ]
+ },
+ {
+  "text": "Decision",
+  "files": [
+   "lib/features/orders/widgets/order_aftercare.dart"
   ]
  },
  {
@@ -2131,6 +2331,12 @@
   ]
  },
  {
+  "text": "Delete the building \"{1}\"?",
+  "files": [
+   "lib/features/workspace/properties/company_buildings_screen.dart"
+  ]
+ },
+ {
   "text": "Delete the offer",
   "files": [
    "lib/features/workspace/banking/financing_offers_screen.dart"
@@ -2180,6 +2386,12 @@
   "files": [
    "lib/features/orders/screens/my_quotes_screen.dart",
    "lib/features/orders/screens/product_order_create_screen.dart"
+  ]
+ },
+ {
+  "text": "Delivery areas",
+  "files": [
+   "lib/features/marketplace/screens/compare_screen.dart"
   ]
  },
  {
@@ -2295,6 +2507,13 @@
   ]
  },
  {
+  "text": "Document fingerprint (SHA-256): {1}",
+  "files": [
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart",
+   "lib/features/workspace/properties/received_purchase_order_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Documents",
   "files": [
    "lib/features/workspace/properties/received_purchase_order_detail_screen.dart"
@@ -2368,8 +2587,15 @@
   ]
  },
  {
+  "text": "Due by {1}",
+  "files": [
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Duration",
   "files": [
+   "lib/features/workspace/tenders/developer_tender_detail_screen.dart",
    "lib/features/workspace/tenders/developer_tender_form_screen.dart"
   ]
  },
@@ -2454,6 +2680,7 @@
    "lib/features/exhibition/screens/reserve_package_screen.dart",
    "lib/features/exhibition/screens/visitor_badge_screen.dart",
    "lib/features/marketplace/screens/organization_detail_screen.dart",
+   "lib/features/profile/screens/edit_profile_screen.dart",
    "lib/features/profile/screens/profile_screen.dart"
   ]
  },
@@ -2475,6 +2702,12 @@
   "text": "Email Address",
   "files": [
    "lib/features/auth/screens/register_screen.dart"
+  ]
+ },
+ {
+  "text": "Email address (optional)",
+  "files": [
+   "lib/features/purchase/widgets/purchase_form_steps.dart"
   ]
  },
  {
@@ -2738,6 +2971,13 @@
   ]
  },
  {
+  "text": "Est. instalment",
+  "files": [
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart",
+   "lib/features/purchase/widgets/purchase_form_steps.dart"
+  ]
+ },
+ {
   "text": "Estimated total",
   "files": [
    "lib/features/orders/screens/product_order_create_screen.dart"
@@ -2758,9 +2998,21 @@
   ]
  },
  {
+  "text": "Ethio Build Connect Expo",
+  "files": [
+   "lib/features/exhibition/widgets/exhibition_info_section.dart"
+  ]
+ },
+ {
   "text": "Ethio Build Connect Expo · 2027",
   "files": [
    "lib/features/exhibition/screens/enquiry_screen.dart"
+  ]
+ },
+ {
+  "text": "Ethio Build Connect {1}",
+  "files": [
+   "lib/core/update/app_update.dart"
   ]
  },
  {
@@ -2788,6 +3040,12 @@
   "text": "Evaluation and timeline",
   "files": [
    "lib/features/workspace/tenders/developer_tender_form_screen.dart"
+  ]
+ },
+ {
+  "text": "Evaluator notes: {1}",
+  "files": [
+   "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
   ]
  },
  {
@@ -2821,6 +3079,12 @@
   ]
  },
  {
+  "text": "Exhibition",
+  "files": [
+   "lib/features/exhibition/widgets/exhibition_info_section.dart"
+  ]
+ },
+ {
   "text": "Exhibitor",
   "files": [
    "lib/features/exhibition/screens/live_broadcasts_screen.dart",
@@ -2851,6 +3115,12 @@
   "text": "Experience",
   "files": [
    "lib/features/workspace/tenders/developer_tender_form_screen.dart"
+  ]
+ },
+ {
+  "text": "Experience / duration / quality: {1}",
+  "files": [
+   "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
   ]
  },
  {
@@ -2928,6 +3198,12 @@
   ]
  },
  {
+  "text": "Failed to upload image: {1}",
+  "files": [
+   "lib/features/profile/screens/profile_screen.dart"
+  ]
+ },
+ {
   "text": "Featured",
   "files": [
    "lib/features/marketplace/screens/listing_detail_screen.dart",
@@ -2938,6 +3214,12 @@
   "text": "Featured Properties",
   "files": [
    "lib/features/marketplace/screens/home_screen.dart"
+  ]
+ },
+ {
+  "text": "Featured partner",
+  "files": [
+   "lib/features/marketplace/widgets/sponsor_carousel_widget.dart"
   ]
  },
  {
@@ -2960,6 +3242,12 @@
   ]
  },
  {
+  "text": "Filters, {1} set",
+  "files": [
+   "lib/features/marketplace/screens/properties_browse.dart"
+  ]
+ },
+ {
   "text": "Finance part of the purchase through a bank",
   "files": [
    "lib/features/purchase/widgets/purchase_form_steps.dart"
@@ -2967,6 +3255,13 @@
  },
  {
   "text": "Financed amount",
+  "files": [
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart",
+   "lib/features/purchase/widgets/purchase_form_steps.dart"
+  ]
+ },
+ {
+  "text": "Financed {1} ({2}%), own contribution {3}",
   "files": [
    "lib/features/purchase/widgets/purchase_form_steps.dart"
   ]
@@ -3028,6 +3323,7 @@
  {
   "text": "Finishing work",
   "files": [
+   "lib/core/data/directory_categories.dart",
    "lib/core/models/market_model.dart"
   ]
  },
@@ -3041,6 +3337,12 @@
   "text": "First and last name are required",
   "files": [
    "lib/features/auth/screens/auth_screen.dart"
+  ]
+ },
+ {
+  "text": "First name",
+  "files": [
+   "lib/features/profile/screens/edit_profile_screen.dart"
   ]
  },
  {
@@ -3117,6 +3419,12 @@
   "text": "From",
   "files": [
    "lib/features/marketplace/widgets/filter_bottom_sheet.dart"
+  ]
+ },
+ {
+  "text": "From the seller: {1}",
+  "files": [
+   "lib/features/orders/screens/product_order_detail_screen.dart"
   ]
  },
  {
@@ -3213,7 +3521,8 @@
  {
   "text": "Held",
   "files": [
-   "lib/core/models/reservation_model.dart"
+   "lib/core/models/reservation_model.dart",
+   "lib/features/exhibition/widgets/booth_picker.dart"
   ]
  },
  {
@@ -3256,6 +3565,12 @@
   ]
  },
  {
+  "text": "How can the seller reach you?",
+  "files": [
+   "lib/features/purchase/widgets/purchase_form_steps.dart"
+  ]
+ },
+ {
   "text": "How much do you want to finance?",
   "files": [
    "lib/features/purchase/widgets/purchase_form_steps.dart"
@@ -3289,6 +3604,12 @@
   "text": "I have paid — check status",
   "files": [
    "lib/features/purchase/screens/purchase_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "I have read and agree to the {1}.",
+  "files": [
+   "lib/features/purchase/widgets/agreement_review_panel.dart"
   ]
  },
  {
@@ -3350,6 +3671,7 @@
  {
   "text": "Insurance",
   "files": [
+   "lib/core/data/directory_categories.dart",
    "lib/core/models/market_model.dart",
    "lib/features/exhibition/widgets/exhibition_interest_form.dart",
    "lib/features/workspace/company/company_profile_screen.dart"
@@ -3358,6 +3680,7 @@
  {
   "text": "Interest rate",
   "files": [
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart",
    "lib/features/workspace/banking/financing_offers_screen.dart"
   ]
  },
@@ -3429,7 +3752,8 @@
   "files": [
    "lib/features/marketplace/screens/tender_detail_screen.dart",
    "lib/features/marketplace/widgets/tender_card.dart",
-   "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
+   "lib/features/workspace/tenders/developer_tender_detail_screen.dart",
+   "lib/features/workspace/tenders/developer_tenders_screen.dart"
   ]
  },
  {
@@ -3520,9 +3844,21 @@
   ]
  },
  {
+  "text": "Language: {1}. Tap for {2}.",
+  "files": [
+   "lib/core/widgets/account_button.dart"
+  ]
+ },
+ {
   "text": "Last Name",
   "files": [
    "lib/features/auth/screens/register_screen.dart"
+  ]
+ },
+ {
+  "text": "Last name",
+  "files": [
+   "lib/features/profile/screens/edit_profile_screen.dart"
   ]
  },
  {
@@ -3544,9 +3880,27 @@
   ]
  },
  {
+  "text": "Lead time",
+  "files": [
+   "lib/features/marketplace/screens/compare_screen.dart"
+  ]
+ },
+ {
   "text": "Lead time (days)",
   "files": [
    "lib/features/workspace/screens/seller_quotes_screen.dart"
+  ]
+ },
+ {
+  "text": "Left to pay",
+  "files": [
+   "lib/features/purchase/widgets/balance_section.dart"
+  ]
+ },
+ {
+  "text": "Lines total: {1}",
+  "files": [
+   "lib/features/bids/screens/bid_form_screen.dart"
   ]
  },
  {
@@ -3565,6 +3919,12 @@
   "text": "Listed on the tender board.",
   "files": [
    "lib/features/workspace/tenders/developer_tender_form_screen.dart"
+  ]
+ },
+ {
+  "text": "Listed price",
+  "files": [
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart"
   ]
  },
  {
@@ -3663,6 +4023,13 @@
    "lib/features/workspace/construction/projects_screen.dart",
    "lib/features/workspace/properties/company_buildings_screen.dart",
    "lib/features/workspace/properties/property_form_screen.dart"
+  ]
+ },
+ {
+  "text": "Lock your booths now with a {1} deposit",
+  "files": [
+   "lib/features/exhibition/screens/reservation_status_screen.dart",
+   "lib/features/exhibition/screens/reserve_package_screen.dart"
   ]
  },
  {
@@ -3847,6 +4214,12 @@
   ]
  },
  {
+  "text": "Media companies",
+  "files": [
+   "lib/core/data/directory_categories.dart"
+  ]
+ },
+ {
   "text": "Media company",
   "files": [
    "lib/core/models/market_model.dart",
@@ -3875,6 +4248,12 @@
   "text": "Message from the buyer",
   "files": [
    "lib/features/workspace/properties/received_purchase_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Message to the seller (optional)",
+  "files": [
+   "lib/features/purchase/widgets/purchase_form_steps.dart"
   ]
  },
  {
@@ -3907,6 +4286,12 @@
   "text": "Mixed use",
   "files": [
    "lib/core/models/property_workspace_model.dart"
+  ]
+ },
+ {
+  "text": "Mobile money number (09…)",
+  "files": [
+   "lib/features/profile/screens/payment_preferences_screen.dart"
   ]
  },
  {
@@ -4010,6 +4395,12 @@
   ]
  },
  {
+  "text": "New financed amount ({1})",
+  "files": [
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart"
+  ]
+ },
+ {
   "text": "New financing offer",
   "files": [
    "lib/features/workspace/banking/financing_offers_screen.dart"
@@ -4020,6 +4411,12 @@
   "files": [
    "lib/features/workspace/screens/seller_listing_form_screen.dart",
    "lib/features/workspace/screens/seller_listings_screen.dart"
+  ]
+ },
+ {
+  "text": "New password",
+  "files": [
+   "lib/features/profile/screens/password_screen.dart"
   ]
  },
  {
@@ -4082,6 +4479,12 @@
   ]
  },
  {
+  "text": "No app can open this file: {1}",
+  "files": [
+   "lib/features/purchase/widgets/purchase_payment_widgets.dart"
+  ]
+ },
+ {
   "text": "No bid yet",
   "files": [
    "lib/core/models/developer_tender_model.dart"
@@ -4121,6 +4524,12 @@
   "text": "No contact information available.",
   "files": [
    "lib/features/marketplace/screens/organization_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "No countries match \"{1}\"",
+  "files": [
+   "lib/features/auth/widgets/country_code_phone_input.dart"
   ]
  },
  {
@@ -4406,6 +4815,12 @@
   ]
  },
  {
+  "text": "No {1} match this yet.",
+  "files": [
+   "lib/features/marketplace/screens/listings_browse.dart"
+  ]
+ },
+ {
   "text": "Nobody is live right now. Watch a replay below, or start your own broadcast.",
   "files": [
    "lib/features/exhibition/screens/live_broadcasts_screen.dart"
@@ -4464,6 +4879,12 @@
   "text": "Not given",
   "files": [
    "lib/features/bids/screens/bid_form_screen.dart"
+  ]
+ },
+ {
+  "text": "Not in this package",
+  "files": [
+   "lib/features/exhibition/widgets/booth_picker.dart"
   ]
  },
  {
@@ -4628,6 +5049,18 @@
   ]
  },
  {
+  "text": "Online payments are limited to {1} each. Pay the rest in more parts or by bank transfer.",
+  "files": [
+   "lib/features/purchase/widgets/balance_section.dart"
+  ]
+ },
+ {
+  "text": "Online payments are limited to {1} per transaction. Pay in instalments here, or transfer the rest to a bank account below.",
+  "files": [
+   "lib/features/exhibition/screens/reservation_status_screen.dart"
+  ]
+ },
+ {
   "text": "Only one order per property can be open at a time. Continue with your existing order, or place a new one if it is cancelled, rejected or expires.",
   "files": [
    "lib/features/purchase/screens/purchase_order_screen.dart"
@@ -4637,6 +5070,12 @@
   "text": "Only the companies you invite can see it and bid.",
   "files": [
    "lib/features/workspace/tenders/developer_tender_form_screen.dart"
+  ]
+ },
+ {
+  "text": "Only {1} in stock.",
+  "files": [
+   "lib/features/orders/screens/product_order_create_screen.dart"
   ]
  },
  {
@@ -4671,6 +5110,12 @@
   "text": "Open quote requests",
   "files": [
    "lib/features/workspace/screens/seller_orders_screen.dart"
+  ]
+ },
+ {
+  "text": "Open tenders ({1})",
+  "files": [
+   "lib/features/marketplace/screens/organization_detail_screen.dart"
   ]
  },
  {
@@ -4837,6 +5282,12 @@
   ]
  },
  {
+  "text": "Page {1} of {2}",
+  "files": [
+   "lib/features/workspace/properties/received_purchase_orders_screen.dart"
+  ]
+ },
+ {
   "text": "Paid",
   "files": [
    "lib/core/models/company_profile_model.dart",
@@ -4855,6 +5306,12 @@
   ]
  },
  {
+  "text": "Paid in full. Your place is confirmed; see you in January.",
+  "files": [
+   "lib/features/exhibition/screens/reservation_status_screen.dart"
+  ]
+ },
+ {
   "text": "Paid on delivery",
   "files": [
    "lib/core/models/order_model.dart"
@@ -4870,6 +5327,24 @@
   "text": "Paid to reserve the property while the seller reviews your order. Refunded in full if the seller declines or does not respond.",
   "files": [
    "lib/features/purchase/widgets/purchase_payment_widgets.dart"
+  ]
+ },
+ {
+  "text": "Paid to {1} to reserve the property while the sale is arranged. Refund rules are in the deposit terms.",
+  "files": [
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Paid {1} of {2}",
+  "files": [
+   "lib/features/workspace/company/company_profile_screen.dart"
+  ]
+ },
+ {
+  "text": "Paid {1} via {2}",
+  "files": [
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart"
   ]
  },
  {
@@ -4965,6 +5440,12 @@
   ]
  },
  {
+  "text": "Pay deposit · {1}",
+  "files": [
+   "lib/features/exhibition/screens/reservation_status_screen.dart"
+  ]
+ },
+ {
   "text": "Pay from your Awash Birr wallet",
   "files": [
    "lib/core/models/purchase_model.dart"
@@ -5034,7 +5515,8 @@
  {
   "text": "Pay the deposit with",
   "files": [
-   "lib/features/purchase/screens/purchase_order_detail_screen.dart"
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart",
+   "lib/features/purchase/widgets/purchase_payment_widgets.dart"
   ]
  },
  {
@@ -5056,9 +5538,28 @@
   ]
  },
  {
+  "text": "Pay to {1}",
+  "files": [
+   "lib/features/exhibition/screens/reservation_status_screen.dart",
+   "lib/features/exhibition/screens/reserve_package_screen.dart"
+  ]
+ },
+ {
   "text": "Pay with",
   "files": [
    "lib/features/exhibition/screens/reservation_status_screen.dart"
+  ]
+ },
+ {
+  "text": "Pay {1} now",
+  "files": [
+   "lib/features/purchase/widgets/balance_section.dart"
+  ]
+ },
+ {
+  "text": "Pay {1} online",
+  "files": [
+   "lib/features/orders/screens/product_order_detail_screen.dart"
   ]
  },
  {
@@ -5093,7 +5594,8 @@
   "text": "Payment method",
   "files": [
    "lib/features/profile/screens/payment_preferences_screen.dart",
-   "lib/features/profile/screens/profile_screen.dart"
+   "lib/features/profile/screens/profile_screen.dart",
+   "lib/features/purchase/widgets/purchase_payment_widgets.dart"
   ]
  },
  {
@@ -5127,6 +5629,12 @@
   "files": [
    "lib/features/purchase/widgets/balance_section.dart",
    "lib/features/workspace/properties/seller_balance_section.dart"
+  ]
+ },
+ {
+  "text": "Payment was due on {1}. Your place is confirmed as soon as it reaches us.",
+  "files": [
+   "lib/features/exhibition/screens/reservation_status_screen.dart"
   ]
  },
  {
@@ -5239,7 +5747,8 @@
  {
   "text": "Phone number *",
   "files": [
-   "lib/features/purchase/widgets/purchase_account_step.dart"
+   "lib/features/purchase/widgets/purchase_account_step.dart",
+   "lib/features/purchase/widgets/purchase_form_steps.dart"
   ]
  },
  {
@@ -5427,6 +5936,7 @@
   "text": "Price",
   "files": [
    "lib/features/marketplace/widgets/filter_bottom_sheet.dart",
+   "lib/features/purchase/widgets/balance_section.dart",
    "lib/features/workspace/properties/property_form_screen.dart",
    "lib/features/workspace/screens/seller_listing_form_screen.dart",
    "lib/features/workspace/tenders/developer_tender_form_screen.dart"
@@ -5442,6 +5952,12 @@
   "text": "Price history",
   "files": [
    "lib/features/marketplace/screens/listing_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Price history from {1} to {2}",
+  "files": [
+   "lib/features/marketplace/widgets/price_history_chart.dart"
   ]
  },
  {
@@ -5522,7 +6038,8 @@
   "text": "Product",
   "files": [
    "lib/features/marketplace/screens/listing_detail_screen.dart",
-   "lib/features/marketplace/widgets/market_listing_card.dart"
+   "lib/features/marketplace/widgets/market_listing_card.dart",
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart"
   ]
  },
  {
@@ -5580,6 +6097,12 @@
   ]
  },
  {
+  "text": "Progress of \"{1}\"",
+  "files": [
+   "lib/features/workspace/construction/project_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Project",
   "files": [
    "lib/core/models/construction_model.dart",
@@ -5622,6 +6145,12 @@
   "text": "Projects, products and your team.",
   "files": [
    "lib/features/workspace/company/company_profile_screen.dart"
+  ]
+ },
+ {
+  "text": "Promise to Purchase Agreement",
+  "files": [
+   "lib/features/purchase/widgets/purchase_form_steps.dart"
   ]
  },
  {
@@ -5729,6 +6258,12 @@
   ]
  },
  {
+  "text": "Purchase order {1} placed",
+  "files": [
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Purchase orders received",
   "files": [
    "lib/features/workspace/properties/received_purchase_orders_screen.dart",
@@ -5781,6 +6316,12 @@
   ]
  },
  {
+  "text": "Questions closed on {1}.",
+  "files": [
+   "lib/features/marketplace/screens/tender_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Quote received",
   "files": [
    "lib/core/models/order_model.dart"
@@ -5810,6 +6351,12 @@
   "text": "Quote sent",
   "files": [
    "lib/features/workspace/screens/seller_quotes_screen.dart"
+  ]
+ },
+ {
+  "text": "Quote this reference: {1}",
+  "files": [
+   "lib/features/purchase/widgets/balance_section.dart"
   ]
  },
  {
@@ -5890,6 +6437,12 @@
   "text": "Real-estate developer",
   "files": [
    "lib/core/models/market_model.dart"
+  ]
+ },
+ {
+  "text": "Real-estate developers",
+  "files": [
+   "lib/core/data/directory_categories.dart"
   ]
  },
  {
@@ -6090,6 +6643,12 @@
   ]
  },
  {
+  "text": "Reject the bid of {1}?",
+  "files": [
+   "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Reject this application",
   "files": [
    "lib/features/workspace/banking/loan_applications_screen.dart"
@@ -6186,6 +6745,24 @@
   ]
  },
  {
+  "text": "Repayment period",
+  "files": [
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Repayment period: {1} months",
+  "files": [
+   "lib/features/purchase/widgets/purchase_form_steps.dart"
+  ]
+ },
+ {
+  "text": "Repeat new password",
+  "files": [
+   "lib/features/profile/screens/password_screen.dart"
+  ]
+ },
+ {
   "text": "Replaced",
   "files": [
    "lib/features/workspace/screens/seller_quotes_screen.dart"
@@ -6261,13 +6838,26 @@
   "text": "Reservation deposit",
   "files": [
    "lib/features/purchase/screens/purchase_order_detail_screen.dart",
+   "lib/features/purchase/widgets/balance_section.dart",
    "lib/features/workspace/properties/received_purchase_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Reservation deposit {1}, paid now",
+  "files": [
+   "lib/features/purchase/widgets/purchase_form_steps.dart"
   ]
  },
  {
   "text": "Reservation reference",
   "files": [
    "lib/features/exhibition/screens/reservation_status_screen.dart"
+  ]
+ },
+ {
+  "text": "Reservation {1} is already {2}; changes now go through the team.",
+  "files": [
+   "lib/features/exhibition/screens/reserve_package_screen.dart"
   ]
  },
  {
@@ -6319,6 +6909,12 @@
   "files": [
    "lib/features/orders/widgets/order_aftercare.dart",
    "lib/features/workspace/screens/seller_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Respond by {1}",
+  "files": [
+   "lib/features/workspace/properties/received_purchase_order_detail_screen.dart"
   ]
  },
  {
@@ -6407,6 +7003,18 @@
   ]
  },
  {
+  "text": "Returns accepted within {1} days, free for the buyer",
+  "files": [
+   "lib/core/models/seller_model.dart"
+  ]
+ },
+ {
+  "text": "Returns accepted within {1} days, the buyer pays return shipping",
+  "files": [
+   "lib/core/models/seller_model.dart"
+  ]
+ },
+ {
   "text": "Revenue from delivered orders",
   "files": [
    "lib/features/workspace/supply/supplier_dashboard_screen.dart"
@@ -6422,6 +7030,12 @@
   "text": "Review & sign",
   "files": [
    "lib/features/purchase/screens/purchase_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Review and submit",
+  "files": [
+   "lib/features/purchase/widgets/purchase_form_steps.dart"
   ]
  },
  {
@@ -6546,6 +7160,12 @@
   "files": [
    "lib/core/widgets/account_button.dart",
    "lib/features/saved/saved_properties_screen.dart"
+  ]
+ },
+ {
+  "text": "Saved properties, {1}",
+  "files": [
+   "lib/core/widgets/account_button.dart"
   ]
  },
  {
@@ -6700,6 +7320,12 @@
   ]
  },
  {
+  "text": "Seller",
+  "files": [
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Seller's note",
   "files": [
    "lib/features/orders/widgets/order_aftercare.dart"
@@ -6830,9 +7456,21 @@
   ]
  },
  {
+  "text": "Service fee ({1} %)",
+  "files": [
+   "lib/features/purchase/widgets/purchase_payment_widgets.dart"
+  ]
+ },
+ {
   "text": "Service fee and VAT",
   "files": [
    "lib/features/purchase/widgets/purchase_payment_widgets.dart"
+  ]
+ },
+ {
+  "text": "Service fee and VAT {1}, due when the seller accepts",
+  "files": [
+   "lib/features/purchase/widgets/purchase_form_steps.dart"
   ]
  },
  {
@@ -6924,6 +7562,12 @@
   ]
  },
  {
+  "text": "Showing {1} low-stock materials. Show all",
+  "files": [
+   "lib/features/workspace/construction/inventory_screen.dart"
+  ]
+ },
+ {
   "text": "Shown on your product pages. Without a choice here, buyers are told returns are not accepted.",
   "files": [
    "lib/features/workspace/screens/seller_listings_screen.dart"
@@ -6987,6 +7631,24 @@
   ]
  },
  {
+  "text": "Signed as {1}",
+  "files": [
+   "lib/features/purchase/widgets/purchase_form_steps.dart"
+  ]
+ },
+ {
+  "text": "Signed by {1}",
+  "files": [
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Signed for {1} by {2}",
+  "files": [
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Similar work you have done",
   "files": [
    "lib/features/bids/screens/bid_form_screen.dart"
@@ -7014,7 +7676,8 @@
   "text": "Sold",
   "files": [
    "lib/core/models/property_workspace_model.dart",
-   "lib/core/models/reservation_model.dart"
+   "lib/core/models/reservation_model.dart",
+   "lib/features/exhibition/widgets/booth_picker.dart"
   ]
  },
  {
@@ -7083,6 +7746,18 @@
   "text": "Start the review",
   "files": [
    "lib/features/workspace/banking/loan_applications_screen.dart"
+  ]
+ },
+ {
+  "text": "Status",
+  "files": [
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Stock",
+  "files": [
+   "lib/features/marketplace/screens/compare_screen.dart"
   ]
  },
  {
@@ -7160,10 +7835,22 @@
   ]
  },
  {
+  "text": "Submit this bid?",
+  "files": [
+   "lib/features/bids/screens/bid_form_screen.dart"
+  ]
+ },
+ {
   "text": "Submitted",
   "files": [
    "lib/core/models/bid_model.dart",
    "lib/features/workspace/banking/banking_widgets.dart"
+  ]
+ },
+ {
+  "text": "Submitted {1} (version {2})",
+  "files": [
+   "lib/features/bids/screens/bid_form_screen.dart"
   ]
  },
  {
@@ -7486,6 +8173,18 @@
   ]
  },
  {
+  "text": "The financed amount cannot exceed {1}.",
+  "files": [
+   "lib/core/utils/financing_math.dart"
+  ]
+ },
+ {
+  "text": "The financed amount must be at least {1}.",
+  "files": [
+   "lib/core/utils/financing_math.dart"
+  ]
+ },
+ {
   "text": "The goods are back",
   "files": [
    "lib/features/workspace/screens/seller_order_detail_screen.dart"
@@ -7553,6 +8252,12 @@
   ]
  },
  {
+  "text": "The repayment period must be between {1} and {2} months.",
+  "files": [
+   "lib/core/utils/financing_math.dart"
+  ]
+ },
+ {
   "text": "The rest of the price, paid to Dream Teams Trading PLC after the seller accepts.",
   "files": [
    "lib/features/purchase/widgets/balance_section.dart"
@@ -7589,9 +8294,22 @@
   ]
  },
  {
+  "text": "The seller declined: {1}",
+  "files": [
+   "lib/features/orders/screens/my_quotes_screen.dart",
+   "lib/features/orders/screens/product_order_detail_screen.dart"
+  ]
+ },
+ {
   "text": "The seller did not respond in time and the order expired.",
   "files": [
    "lib/core/models/purchase_model.dart"
+  ]
+ },
+ {
+  "text": "The seller has accepted and the cooling-off period is over. Under this order's terms {1}% of what you paid is refunded.",
+  "files": [
+   "lib/core/models/order_model.dart"
   ]
  },
  {
@@ -7607,6 +8325,12 @@
   ]
  },
  {
+  "text": "The seller has until {1} to respond.",
+  "files": [
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart"
+  ]
+ },
+ {
   "text": "The seller will answer with a price. You will find it under Profile > My quotes.",
   "files": [
    "lib/features/orders/widgets/quote_request_sheet.dart"
@@ -7616,6 +8340,12 @@
   "text": "This badge was cancelled. Contact the organizers.",
   "files": [
    "lib/features/exhibition/screens/visitor_badge_screen.dart"
+  ]
+ },
+ {
+  "text": "This bid can no longer be changed: {1}.",
+  "files": [
+   "lib/features/bids/screens/bid_form_screen.dart"
   ]
  },
  {
@@ -7685,6 +8415,12 @@
   ]
  },
  {
+  "text": "This seller accepts returns for {1} days after delivery.",
+  "files": [
+   "lib/features/orders/widgets/order_aftercare.dart"
+  ]
+ },
+ {
   "text": "This seller does not accept returns. If something is wrong with the order, report a problem.",
   "files": [
    "lib/features/orders/widgets/order_aftercare.dart"
@@ -7721,9 +8457,21 @@
   ]
  },
  {
+  "text": "Total fee",
+  "files": [
+   "lib/features/purchase/widgets/purchase_payment_widgets.dart"
+  ]
+ },
+ {
   "text": "Total orders",
   "files": [
    "lib/features/workspace/supply/supplier_dashboard_screen.dart"
+  ]
+ },
+ {
+  "text": "Total score",
+  "files": [
+   "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
   ]
  },
  {
@@ -7847,6 +8595,12 @@
   ]
  },
  {
+  "text": "Unit price ({1})",
+  "files": [
+   "lib/features/workspace/screens/seller_quotes_screen.dart"
+  ]
+ },
+ {
   "text": "Unknown product",
   "files": [
    "lib/features/workspace/banking/financing_offers_screen.dart"
@@ -7856,6 +8610,18 @@
   "text": "Untitled Property",
   "files": [
    "lib/core/models/property_model.dart"
+  ]
+ },
+ {
+  "text": "Up to {1}. You can pay in several parts.",
+  "files": [
+   "lib/features/purchase/widgets/balance_section.dart"
+  ]
+ },
+ {
+  "text": "Update available",
+  "files": [
+   "lib/core/update/app_update.dart"
   ]
  },
  {
@@ -7930,6 +8696,12 @@
   "text": "VAT (15%)",
   "files": [
    "lib/features/orders/screens/product_order_create_screen.dart"
+  ]
+ },
+ {
+  "text": "VAT ({1} % on price + fee)",
+  "files": [
+   "lib/features/purchase/widgets/purchase_payment_widgets.dart"
   ]
  },
  {
@@ -8202,6 +8974,25 @@
   ]
  },
  {
+  "text": "We have emailed the agreement, the package sheet and the bank details to {1}. Reply to that email with the signed agreement.",
+  "files": [
+   "lib/features/exhibition/screens/reserve_package_screen.dart"
+  ]
+ },
+ {
+  "text": "We loaded your reservation {1}.",
+  "files": [
+   "lib/features/exhibition/screens/reserve_package_screen.dart"
+  ]
+ },
+ {
+  "text": "We sent a 6-digit code by SMS to\n{1}\nand to the email on your account.",
+  "files": [
+   "lib/features/auth/screens/otp_login_screen.dart",
+   "lib/features/auth/screens/phone_verification_screen.dart"
+  ]
+ },
+ {
   "text": "We text sign-in codes to this number. It is also how the seller reaches you.",
   "files": [
    "lib/features/purchase/widgets/purchase_account_step.dart"
@@ -8244,6 +9035,12 @@
   ]
  },
  {
+  "text": "Weights add up to {1}% (must be 100)",
+  "files": [
+   "lib/features/workspace/tenders/developer_tender_form_screen.dart"
+  ]
+ },
+ {
   "text": "Welcome",
   "files": [
    "lib/features/splash/screens/splash_screen.dart"
@@ -8252,7 +9049,8 @@
  {
   "text": "Welcome back",
   "files": [
-   "lib/features/auth/screens/auth_screen.dart"
+   "lib/features/auth/screens/auth_screen.dart",
+   "lib/features/auth/screens/login_screen.dart"
   ]
  },
  {
@@ -8317,6 +9115,13 @@
   ]
  },
  {
+  "text": "Will be stored as {1}",
+  "files": [
+   "lib/features/purchase/widgets/purchase_account_step.dart",
+   "lib/features/purchase/widgets/purchase_form_steps.dart"
+  ]
+ },
+ {
   "text": "Withdraw and refund the buyer",
   "files": [
    "lib/features/workspace/properties/received_purchase_order_detail_screen.dart",
@@ -8341,6 +9146,12 @@
   "files": [
    "lib/features/workspace/properties/received_purchase_order_detail_screen.dart",
    "lib/features/workspace/screens/seller_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Withdraw your bid?",
+  "files": [
+   "lib/features/bids/screens/bid_form_screen.dart"
   ]
  },
  {
@@ -8418,6 +9229,12 @@
   "text": "You already have an open purchase order for this property.",
   "files": [
    "lib/core/providers/purchase_provider.dart"
+  ]
+ },
+ {
+  "text": "You already have purchase order {1} for this property",
+  "files": [
+   "lib/features/purchase/screens/purchase_order_screen.dart"
   ]
  },
  {
@@ -8505,6 +9322,12 @@
   ]
  },
  {
+  "text": "You will sign in with {1} and this password.",
+  "files": [
+   "lib/features/profile/screens/password_screen.dart"
+  ]
+ },
+ {
   "text": "You withdrew from the sale. The buyer will be refunded.",
   "files": [
    "lib/features/workspace/properties/received_purchase_order_detail_screen.dart",
@@ -8515,6 +9338,12 @@
   "text": "You withdrew from this sale.",
   "files": [
    "lib/core/models/property_workspace_model.dart"
+  ]
+ },
+ {
+  "text": "Your account",
+  "files": [
+   "lib/features/auth/screens/auth_screen.dart"
   ]
  },
  {
@@ -8585,6 +9414,12 @@
   ]
  },
  {
+  "text": "Your email",
+  "files": [
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Your experience...",
   "files": [
    "lib/core/widgets/record_sections.dart"
@@ -8621,15 +9456,40 @@
   ]
  },
  {
+  "text": "Your note: {1}",
+  "files": [
+   "lib/features/workspace/screens/seller_order_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Your order has been sent to the seller. They can accept or decline it.",
   "files": [
    "lib/core/models/purchase_model.dart"
   ]
  },
  {
+  "text": "Your organization already has reservation {1}.",
+  "files": [
+   "lib/features/exhibition/screens/reserve_package_screen.dart"
+  ]
+ },
+ {
   "text": "Your own contribution",
   "files": [
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart",
    "lib/features/purchase/widgets/purchase_form_steps.dart"
+  ]
+ },
+ {
+  "text": "Your phone",
+  "files": [
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Your pick",
+  "files": [
+   "lib/features/exhibition/widgets/booth_picker.dart"
   ]
  },
  {
@@ -8642,6 +9502,18 @@
   "text": "Your question",
   "files": [
    "lib/core/widgets/enquiry_sheet.dart"
+  ]
+ },
+ {
+  "text": "Your reason",
+  "files": [
+   "lib/features/orders/widgets/order_aftercare.dart"
+  ]
+ },
+ {
+  "text": "Your reason: {1}",
+  "files": [
+   "lib/features/workspace/properties/received_purchase_order_detail_screen.dart"
   ]
  },
  {
@@ -8741,6 +9613,24 @@
   ]
  },
  {
+  "text": "expired {1}",
+  "files": [
+   "lib/features/orders/screens/my_quotes_screen.dart"
+  ]
+ },
+ {
+  "text": "from {1}",
+  "files": [
+   "lib/core/models/market_model.dart"
+  ]
+ },
+ {
+  "text": "from {1} {2}",
+  "files": [
+   "lib/core/models/market_model.dart"
+  ]
+ },
+ {
   "text": "none yet",
   "files": [
    "lib/features/exhibition/screens/reserve_package_screen.dart"
@@ -8750,6 +9640,12 @@
   "text": "orderDate,desc",
   "files": [
    "lib/features/workspace/supply/supplier_dashboard_screen.dart"
+  ]
+ },
+ {
+  "text": "per {1}, VAT included",
+  "files": [
+   "lib/features/marketplace/screens/compare_screen.dart"
   ]
  },
  {
@@ -8785,9 +9681,267 @@
   ]
  },
  {
+  "text": "up to {1} months",
+  "files": [
+   "lib/core/models/building_model.dart"
+  ]
+ },
+ {
+  "text": "up to {1} years",
+  "files": [
+   "lib/core/models/building_model.dart"
+  ]
+ },
+ {
+  "text": "valid until {1}",
+  "files": [
+   "lib/features/orders/screens/my_quotes_screen.dart"
+  ]
+ },
+ {
+  "text": "via {1}",
+  "files": [
+   "lib/features/purchase/widgets/purchase_form_steps.dart"
+  ]
+ },
+ {
+  "text": "you@example.com",
+  "files": [
+   "lib/features/purchase/widgets/purchase_form_steps.dart"
+  ]
+ },
+ {
+  "text": "{1} % service fee plus {2} % VAT on the price and fee",
+  "files": [
+   "lib/features/purchase/widgets/purchase_form_steps.dart"
+  ]
+ },
+ {
+  "text": "{1} awaiting admin review",
+  "files": [
+   "lib/features/workspace/screens/workspace_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} baths",
+  "files": [
+   "lib/features/property/screens/property_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} beds",
+  "files": [
+   "lib/features/property/screens/property_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} days",
+  "files": [
+   "lib/features/bids/screens/bid_form_screen.dart",
+   "lib/features/marketplace/screens/compare_screen.dart",
+   "lib/features/marketplace/screens/listing_detail_screen.dart",
+   "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} days in transit",
+  "files": [
+   "lib/features/marketplace/screens/listing_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} financing offers added.",
+  "files": [
+   "lib/features/workspace/banking/financing_offers_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} is off the shortlist.",
+  "files": [
+   "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} is shortlisted.",
+  "files": [
+   "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} listings awaiting admin review",
+  "files": [
+   "lib/features/workspace/screens/workspace_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} materials at or below their minimum stock",
+  "files": [
+   "lib/features/workspace/construction/inventory_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} months",
+  "files": [
+   "lib/features/workspace/banking/loan_applications_screen.dart",
+   "lib/features/workspace/properties/received_purchase_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} new orders to accept",
+  "files": [
+   "lib/features/workspace/screens/workspace_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} of {2} booths still available.",
+  "files": [
+   "lib/features/exhibition/screens/reserve_package_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} of {2} phases completed",
+  "files": [
+   "lib/features/workspace/construction/projects_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} of {2} selected",
+  "files": [
+   "lib/features/marketplace/widgets/compare_tray.dart"
+  ]
+ },
+ {
+  "text": "{1} of {2} selected. Pick one more.",
+  "files": [
+   "lib/features/marketplace/widgets/compare_tray.dart"
+  ]
+ },
+ {
+  "text": "{1} on the way",
+  "files": [
+   "lib/features/workspace/screens/workspace_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} paid",
+  "files": [
+   "lib/features/purchase/widgets/balance_section.dart",
+   "lib/features/workspace/properties/seller_balance_section.dart"
+  ]
+ },
+ {
+  "text": "{1} paid orders to dispatch",
+  "files": [
+   "lib/features/workspace/screens/workspace_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} quote requests waiting for a reply",
+  "files": [
+   "lib/features/workspace/screens/workspace_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} sealed bids",
+  "files": [
+   "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} sponsor",
+  "files": [
+   "lib/features/workspace/screens/workspace_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} to sign",
+  "files": [
+   "lib/features/purchase/screens/my_purchase_orders_screen.dart",
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} views · {2} enquiries",
+  "files": [
+   "lib/features/workspace/screens/seller_listings_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} waiting for your review",
+  "files": [
+   "lib/features/workspace/properties/received_purchase_orders_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} will see that you are not bidding on \"{2}\".",
+  "files": [
+   "lib/features/bids/screens/my_bids_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} years",
+  "files": [
+   "lib/features/marketplace/screens/listing_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} · excl. VAT",
+  "files": [
+   "lib/features/exhibition/screens/reserve_package_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} · version {2}",
+  "files": [
+   "lib/features/purchase/widgets/purchase_form_steps.dart"
+  ]
+ },
+ {
+  "text": "{1} · {2} of {3} free",
+  "files": [
+   "lib/features/exhibition/widgets/booth_picker.dart"
+  ]
+ },
+ {
+  "text": "{1} · {2}% interest",
+  "files": [
+   "lib/features/workspace/banking/banking_dashboard_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} – {2} months",
+  "files": [
+   "lib/features/workspace/banking/credit_products_screen.dart"
+  ]
+ },
+ {
   "text": "· Service fee & VAT",
   "files": [
    "lib/features/purchase/widgets/balance_section.dart"
+  ]
+ },
+ {
+  "text": "· compared per {1}",
+  "files": [
+   "lib/features/workspace/screens/seller_listing_form_screen.dart"
+  ]
+ },
+ {
+  "text": "· due {1}",
+  "files": [
+   "lib/features/workspace/properties/seller_balance_section.dart"
+  ]
+ },
+ {
+  "text": "· signed {1}",
+  "files": [
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "· version {1}",
+  "files": [
+   "lib/features/purchase/widgets/agreement_review_panel.dart"
   ]
  }
 ]

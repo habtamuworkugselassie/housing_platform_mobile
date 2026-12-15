@@ -24,6 +24,65 @@ class AppLanguage {
 Map<String, String> _active = const {};
 String _language = AppLanguage.english;
 
+/// Sentences with values in them, such as `{1} new orders to accept`: the English with each
+/// `{n}` matching any text, and the translation with the same `{n}` where Amharic puts them.
+/// The extractor writes them from `'${count} new orders to accept'` in the code, so a sentence
+/// with a number, a name or a price is translated without changing the line that builds it.
+List<(RegExp, String, bool)> _patterns = const [];
+final Map<String, String> _patternHits = {};
+final _slot = RegExp(r'\{(\d+)\}');
+
+List<(RegExp, String, bool)> _compilePatterns(Map<String, String> translations) {
+  final out = <(RegExp, String, bool)>[];
+  translations.forEach((english, translated) {
+    if (translated.isEmpty || !_slot.hasMatch(english)) return;
+    // A pattern needs words of its own; `{1}` alone would match everything.
+    if (!RegExp(r'[A-Za-z]{2}').hasMatch(english.replaceAll(_slot, ''))) return;
+    final source = StringBuffer('^');
+    var at = 0;
+    for (final m in _slot.allMatches(english)) {
+      source
+        ..write(RegExp.escape(english.substring(at, m.start)))
+        ..write('(?<s${m.group(1)}>.+?)');
+      at = m.end;
+    }
+    source
+      ..write(RegExp.escape(english.substring(at)))
+      ..write(r'$');
+    // A short pattern ("{1} days", "from {1}") could also match text people typed, such as a
+    // listing title; it only applies when its values hold a number.
+    final words = RegExp(r'[A-Za-z]{2,}').allMatches(english.replaceAll(_slot, '')).length;
+    try {
+      out.add((RegExp(source.toString(), dotAll: true), translated, words < 3));
+    } catch (_) {
+      // A pattern that repeats a slot number cannot be compiled; it is left out.
+    }
+  });
+  // The most specific first: the pattern with the most fixed text wins.
+  out.sort((a, b) => b.$1.pattern.length.compareTo(a.$1.pattern.length));
+  return out;
+}
+
+String? _byPattern(String english) {
+  if (_patterns.isEmpty) return null;
+  final cached = _patternHits[english];
+  if (cached != null) return cached;
+  for (final (pattern, translated, needsNumber) in _patterns) {
+    final m = pattern.firstMatch(english);
+    if (m == null) continue;
+    if (needsNumber && !m.groupNames.every((n) => RegExp(r'\d').hasMatch(m.namedGroup(n) ?? ''))) continue;
+    // Each value is translated too when it is a known word, e.g. a status.
+    final result = translated.replaceAllMapped(_slot, (s) {
+      final value = m.namedGroup('s${s.group(1)}');
+      return value == null ? s.group(0)! : tr(value);
+    });
+    if (_patternHits.length > 2000) _patternHits.clear();
+    _patternHits[english] = result;
+    return result;
+  }
+  return null;
+}
+
 /// The current language code, for the few places that send it to the server.
 String get currentLanguage => _language;
 
@@ -38,7 +97,7 @@ String tr(String english) {
     final inner = _active[trimmed];
     if (inner != null && inner.isNotEmpty) return english.replaceFirst(trimmed, inner);
   }
-  return english;
+  return _byPattern(english) ?? english;
 }
 
 /// [tr] for the optional texts Flutter draws itself (field labels, hints, errors, tooltips).
@@ -48,6 +107,8 @@ String? trn(String? english) => english == null ? null : tr(english);
 void setActiveTranslations(String language, Map<String, String> translations) {
   _language = language;
   _active = language == AppLanguage.english ? const {} : translations;
+  _patterns = _compilePatterns(_active);
+  _patternHits.clear();
 }
 
 class LanguageStore {

@@ -1,6 +1,7 @@
 import '../company/company_profile_screen.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:housing_platform_mobile/core/i18n/text.dart';
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -162,7 +163,7 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
                 const Text('YOUR WORKSPACE',
                     style: TextStyle(fontSize: 11, letterSpacing: 1.6, fontWeight: FontWeight.w700, color: AppTheme.primaryColorDark)),
                 const SizedBox(height: 2),
-                Text(org?.name ?? (first.isEmpty ? 'Hello' : 'Hello $first'),
+                Text(org?.name ?? (first.isEmpty ? 'Hello' : '${tr('Hello')} $first'),
                     style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
                 if (orgState.isLoading) const Padding(padding: EdgeInsets.only(top: 8), child: LinearProgressIndicator()),
                 if (org != null) ...[

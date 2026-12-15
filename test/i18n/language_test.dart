@@ -95,4 +95,29 @@ void main() {
     expect(const Text('Merit Properties PLC').data, 'Merit Properties PLC');
     expect(tr('Merit Properties PLC'), 'Merit Properties PLC');
   });
+
+  test('a sentence with values in it is matched by its pattern, values in the Amharic order', () {
+    setActiveTranslations(AppLanguage.amharic, {
+      '{1} new orders to accept': 'ለመቀበል {1} አዲስ ትዕዛዞች',
+      'Paid {1} of {2}': 'ከ{2} ውስጥ {1} ተከፍሏል',
+      'Status changed to {1}.': 'ሁኔታው ወደ {1} ተቀይሯል።',
+      'Accepted': 'ተቀባይነት አግኝቷል',
+      '{1} days': '{1} ቀናት',
+      'from {1}': 'ከ{1}',
+    });
+    expect(tr('3 new orders to accept'), 'ለመቀበል 3 አዲስ ትዕዛዞች');
+    expect(tr('Paid ETB 500 of ETB 2,000'), 'ከETB 2,000 ውስጥ ETB 500 ተከፍሏል');
+    // A value that is itself a known word is translated as well.
+    expect(tr('Status changed to Accepted.'), 'ሁኔታው ወደ ተቀባይነት አግኝቷል ተቀይሯል።');
+    // Short patterns only take values with a number in them, so typed text is left alone.
+    expect(tr('12 days'), '12 ቀናት');
+    expect(tr('Sunny days'), 'Sunny days');
+    expect(tr('from Addis Ababa with love'), 'from Addis Ababa with love');
+    expect(tr('A sentence nobody translated'), 'A sentence nobody translated');
+  });
+
+  test('in English, patterns change nothing', () {
+    setActiveTranslations(AppLanguage.english, {'{1} days': '{1} ቀናት'});
+    expect(tr('12 days'), '12 days');
+  });
 }
