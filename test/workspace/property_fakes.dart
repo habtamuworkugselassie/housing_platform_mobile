@@ -319,6 +319,34 @@ class FakePropertyWorkspaceService extends PropertyWorkspaceService {
     return ownBuilding(id: id, name: body.name);
   }
 
+  /// Photos of each building, by building id.
+  final Map<String, List<Map<String, dynamic>>> buildingPhotos = {};
+
+  BuildingModel _withPhotos(String id) {
+    final b = buildingRows.firstWhere((x) => x.id == id, orElse: () => ownBuilding(id: id));
+    final photos = buildingPhotos[id] ?? const [];
+    return BuildingModel.fromJson({'id': b.id, 'name': b.name, 'images': photos});
+  }
+
+  @override
+  Future<BuildingModel> addBuildingImages(String id, List<UploadFile> files) async {
+    _guard();
+    calls.add('buildingImages:$id:${files.map((f) => f.name).join(',')}');
+    final list = buildingPhotos.putIfAbsent(id, () => []);
+    for (final f in files) {
+      list.add({'id': 'bimg${list.length + 1}', 'imageUrl': '/api/v1/uploads/buildings/$id/${f.name}', 'isPrimary': list.isEmpty});
+    }
+    return _withPhotos(id);
+  }
+
+  @override
+  Future<BuildingModel> removeBuildingImage(String id, String imageId) async {
+    _guard();
+    calls.add('removeBuildingImage:$id:$imageId');
+    buildingPhotos[id]?.removeWhere((m) => m['id'] == imageId);
+    return _withPhotos(id);
+  }
+
   @override
   Future<void> deleteProperty(String id) async {
     _guard();

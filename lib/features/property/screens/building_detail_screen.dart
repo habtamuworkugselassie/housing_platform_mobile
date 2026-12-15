@@ -85,9 +85,11 @@ class _BuildingDetailScreenState extends ConsumerState<BuildingDetailScreen> {
       if (b.amenities != null) 'Amenities': b.amenities!,
       if (b.facilities != null) 'Facilities': b.facilities!,
     };
+    final photos = b.photoUrls;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       children: [
+        if (photos.isNotEmpty) ...[_BuildingPhotos(photos: photos), const SizedBox(height: 14)],
         Wrap(spacing: 6, children: [
           const TagChip('Building'),
           if (b.status != null) TagChip(enumLabel(b.status), background: const Color(0xFFF3F4F6), foreground: AppTheme.textSecondary),
@@ -210,12 +212,22 @@ class BuildingCard extends StatelessWidget {
       child: ListTile(
         onTap: onTap,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        leading: Container(
-          width: 44,
-          height: 44,
-          decoration: const BoxDecoration(color: AppTheme.violet50, shape: BoxShape.circle),
-          child: const Icon(LucideIcons.building2, color: AppTheme.primaryColorDark, size: 20),
-        ),
+        leading: building.photoUrls.isEmpty
+            ? Container(
+                width: 44,
+                height: 44,
+                decoration: const BoxDecoration(color: AppTheme.violet50, shape: BoxShape.circle),
+                child: const Icon(LucideIcons.building2, color: AppTheme.primaryColorDark, size: 20),
+              )
+            : ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.network(building.photoUrls.first,
+                    width: 56,
+                    height: 44,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const SizedBox(
+                        width: 56, height: 44, child: Icon(LucideIcons.building2, color: AppTheme.primaryColorDark, size: 20))),
+              ),
         title: Text(building.name, style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
         subtitle: Text(
           [
@@ -225,6 +237,53 @@ class BuildingCard extends StatelessWidget {
           ].join(' · '),
         ),
         trailing: const Icon(LucideIcons.chevronRight, size: 18, color: AppTheme.textSecondary),
+      ),
+    );
+  }
+}
+
+/// The building's photos, swiped through, with "2 / 4" in the corner.
+class _BuildingPhotos extends StatefulWidget {
+  final List<String> photos;
+  const _BuildingPhotos({required this.photos});
+
+  @override
+  State<_BuildingPhotos> createState() => _BuildingPhotosState();
+}
+
+class _BuildingPhotosState extends State<_BuildingPhotos> {
+  int _page = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      key: const Key('building-photos'),
+      borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+      child: AspectRatio(
+        aspectRatio: 16 / 10,
+        child: Stack(children: [
+          PageView.builder(
+            itemCount: widget.photos.length,
+            onPageChanged: (i) => setState(() => _page = i),
+            itemBuilder: (_, i) => Container(
+              color: AppTheme.violet50,
+              child: Image.network(widget.photos[i],
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const Center(child: Icon(LucideIcons.image, color: AppTheme.textMuted))),
+            ),
+          ),
+          if (widget.photos.length > 1)
+            Positioned(
+              right: 10,
+              bottom: 10,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(12)),
+                child: Text('${_page + 1} / ${widget.photos.length}',
+                    style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+              ),
+            ),
+        ]),
       ),
     );
   }

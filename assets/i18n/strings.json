@@ -311,7 +311,8 @@
  {
   "text": "Add photos",
   "files": [
-   "lib/features/workspace/company/company_profile_screen.dart"
+   "lib/features/workspace/company/company_profile_screen.dart",
+   "lib/features/workspace/properties/company_buildings_screen.dart"
   ]
  },
  {
@@ -320,6 +321,12 @@
    "lib/features/workspace/properties/property_form_screen.dart",
    "lib/features/workspace/screens/seller_listing_form_screen.dart",
    "lib/features/workspace/tenders/developer_tender_form_screen.dart"
+  ]
+ },
+ {
+  "text": "Add the building first, then its photos.",
+  "files": [
+   "lib/features/workspace/properties/company_buildings_screen.dart"
   ]
  },
  {
@@ -2625,6 +2632,12 @@
   ]
  },
  {
+  "text": "Delete photo",
+  "files": [
+   "lib/features/workspace/properties/company_buildings_screen.dart"
+  ]
+ },
+ {
   "text": "Delete picture",
   "files": [
    "lib/features/workspace/properties/property_form_screen.dart"
@@ -2664,6 +2677,12 @@
   "text": "Delete the property \"{1}\"?",
   "files": [
    "lib/features/workspace/properties/my_properties_screen.dart"
+  ]
+ },
+ {
+  "text": "Delete this photo?",
+  "files": [
+   "lib/features/workspace/properties/company_buildings_screen.dart"
   ]
  },
  {
@@ -3586,6 +3605,12 @@
   ]
  },
  {
+  "text": "Failed to delete the photo.",
+  "files": [
+   "lib/features/workspace/properties/company_buildings_screen.dart"
+  ]
+ },
+ {
   "text": "Failed to load",
   "files": [
    "lib/features/marketplace/screens/organization_detail_screen.dart"
@@ -4285,6 +4310,12 @@
   "text": "It disappears from the marketplace.",
   "files": [
    "lib/features/workspace/screens/seller_listings_screen.dart"
+  ]
+ },
+ {
+  "text": "It is removed from the building.",
+  "files": [
+   "lib/features/workspace/properties/company_buildings_screen.dart"
   ]
  },
  {
@@ -5314,6 +5345,12 @@
   "text": "No photos or videos yet.",
   "files": [
    "lib/features/workspace/company/company_profile_screen.dart"
+  ]
+ },
+ {
+  "text": "No photos yet. The first one is shown on the building's card and page.",
+  "files": [
+   "lib/features/workspace/properties/company_buildings_screen.dart"
   ]
  },
  {
@@ -6478,7 +6515,8 @@
  {
   "text": "Photos",
   "files": [
-   "lib/features/workspace/company/company_profile_screen.dart"
+   "lib/features/workspace/company/company_profile_screen.dart",
+   "lib/features/workspace/properties/company_buildings_screen.dart"
   ]
  },
  {
@@ -9740,6 +9778,7 @@
  {
   "text": "Uploading…",
   "files": [
+   "lib/features/workspace/properties/company_buildings_screen.dart",
    "lib/features/workspace/properties/property_form_screen.dart",
    "lib/features/workspace/screens/seller_listing_form_screen.dart",
    "lib/features/workspace/tenders/developer_tender_form_screen.dart"

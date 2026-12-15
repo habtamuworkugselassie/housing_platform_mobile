@@ -1,6 +1,9 @@
 /// A building (a block of units) and a bank's financing offer, as the public API returns them.
 library;
 
+import '../network/api_config.dart';
+import 'property_model.dart' show PropertyMediaModel;
+
 double? _num(dynamic v) => v is num ? v.toDouble() : null;
 int? _int(dynamic v) => v is num ? v.toInt() : null;
 String? _str(dynamic v) {
@@ -37,6 +40,9 @@ class BuildingModel {
   final int? constructionPercentage;
   final bool fullyFurnished;
 
+  /// Photos and videos of the building itself, the main one first.
+  final List<PropertyMediaModel> images;
+
   const BuildingModel({
     required this.id,
     required this.name,
@@ -63,6 +69,7 @@ class BuildingModel {
     this.yearBuilt,
     this.constructionPercentage,
     this.fullyFurnished = false,
+    this.images = const [],
   });
 
   factory BuildingModel.fromJson(Map<String, dynamic> json) => BuildingModel(
@@ -92,7 +99,17 @@ class BuildingModel {
         yearBuilt: _int(json['yearBuilt']),
         constructionPercentage: _int(json['constructionPercentage']),
         fullyFurnished: json['isFullyFurnished'] == true,
+        images: [
+          for (final m in (json['images'] as List? ?? const []))
+            if (m is Map<String, dynamic>) PropertyMediaModel.fromJson(m)
+        ].where((m) => (m.url ?? '').isNotEmpty).toList(),
       );
+
+  /// The building's photos (not its videos), as full addresses.
+  List<String> get photoUrls => [
+        for (final m in images)
+          if (!isVideoMedia(m.url)) mediaAddress(m.url!)
+      ];
 
   String get location => [address, city, country].whereType<String>().join(', ');
 }
@@ -156,3 +173,9 @@ String enumLabel(String? value) {
   final s = (value ?? '').replaceAll('_', ' ').toLowerCase();
   return s.isEmpty ? '' : s[0].toUpperCase() + s.substring(1);
 }
+
+/// True for a video file (by its extension).
+bool isVideoMedia(String? url) => RegExp(r'\.(mp4|webm|mov|m4v)(\?|$)', caseSensitive: false).hasMatch(url ?? '');
+
+/// An uploaded file's full address: the API keeps it as a path on the site.
+String mediaAddress(String url) => url.startsWith('http') ? url : '${ApiConfig.baseOrigin}$url';

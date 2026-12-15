@@ -99,6 +99,19 @@ class PropertyWorkspaceService {
   Future<BuildingModel> updateBuilding(String id, String companyId, BuildingRequest body) async =>
       BuildingModel.fromJson(_json((await _api.put('/buildings/$id/companies/$companyId', data: body.toJson())).data));
 
+  /// Adds photos to a building (its own, not its units'). Returns the building as it now is.
+  Future<BuildingModel> addBuildingImages(String id, List<UploadFile> files) async {
+    final form = FormData();
+    for (final f in files) {
+      form.files.add(MapEntry('files', MultipartFile.fromBytes(f.bytes, filename: f.name)));
+    }
+    return BuildingModel.fromJson(_json((await _api.postForm('/buildings/$id/images', data: form)).data));
+  }
+
+  /// Removes one photo of a building. Returns the building as it now is.
+  Future<BuildingModel> removeBuildingImage(String id, String imageId) async =>
+      BuildingModel.fromJson(_json((await _api.delete('/buildings/$id/images/$imageId')).data));
+
   /// Deletes a building and all its properties.
   Future<void> deleteBuilding(String id, String companyId) async => _api.delete('/buildings/$id/companies/$companyId');
 

@@ -2,11 +2,14 @@ import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/models/building_model.dart';
+import '../../../core/models/property_model.dart' show PropertyMediaModel;
 import '../../../core/models/property_workspace_model.dart';
 import '../../../core/providers/property_workspace_provider.dart';
+import '../../../core/services/seller_service.dart' show UploadFile;
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/action_buttons.dart';
 import '../../../core/widgets/browse_widgets.dart';
@@ -63,13 +66,15 @@ class _CompanyBuildingsScreenState extends ConsumerState<CompanyBuildingsScreen>
       context,
       MaterialPageRoute(builder: (_) => BuildingFormScreen(companyId: _companyId!, existing: b)),
     );
-    if (saved != null && mounted) {
+    if (!mounted) return;
+    if (saved != null) {
       setState(() {
         _notice = b == null ? 'Building added.' : 'Building updated.';
         _error = null;
       });
-      _load();
     }
+    // Photos are saved as they are added, so the list is read again either way.
+    _load();
   }
 
   Future<void> _delete(BuildingModel b) async {
@@ -189,7 +194,10 @@ class _CompanyBuildingsScreenState extends ConsumerState<CompanyBuildingsScreen>
 class BuildingFormScreen extends ConsumerStatefulWidget {
   final String companyId;
   final BuildingModel? existing;
-  const BuildingFormScreen({super.key, required this.companyId, this.existing});
+
+  /// Replaces the photo picker (tests).
+  final Future<List<XFile>> Function()? pickImages;
+  const BuildingFormScreen({super.key, required this.companyId, this.existing, this.pickImages});
 
   @override
   ConsumerState<BuildingFormScreen> createState() => _BuildingFormScreenState();
@@ -217,12 +225,18 @@ class _BuildingFormScreenState extends ConsumerState<BuildingFormScreen> {
   String? _error;
   final Map<String, String> _fieldErrors = {};
 
+  /// The building as saved: the one being edited, or the one just added (its photos come next).
+  BuildingModel? _current;
+  bool _uploading = false;
+  String? _notice;
+
   List<TextEditingController> get _controllers =>
       [_name, _description, _address, _city, _state, _country, _zip, _floors, _units, _percentage, _year, _amenities, _facilities];
 
   @override
   void initState() {
     super.initState();
+    _current = widget.existing;
     final b = widget.existing;
     if (b != null) {
       _name.text = b.name;
@@ -277,7 +291,7 @@ class _BuildingFormScreenState extends ConsumerState<BuildingFormScreen> {
       return;
     }
     String? t(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
-    final b = widget.existing;
+    final b = _current;
     final body = BuildingRequest(
       name: _name.text.trim(),
       description: t(_description),
@@ -302,7 +316,18 @@ class _BuildingFormScreenState extends ConsumerState<BuildingFormScreen> {
     setState(() => _saving = true);
     final s = ref.read(propertyWorkspaceServiceProvider);
     try {
-      final saved = b == null ? await s.createBuilding(widget.companyId, body) : await s.updateBuilding(b.id, widget.companyId, body);
+      if (b == null) {
+        // Stay on the new building so its photos can be added at once.
+        final saved = await s.createBuilding(widget.companyId, body);
+        if (mounted) {
+          setState(() {
+            _current = saved;
+            _notice = 'Building added. Add its photos below.';
+          });
+        }
+        return;
+      }
+      final saved = await s.updateBuilding(b.id, widget.companyId, body);
       if (mounted) Navigator.pop(context, saved);
     } catch (e) {
       if (mounted) setState(() => _error = failureText(e, 'Failed to save building'));
@@ -317,7 +342,7 @@ class _BuildingFormScreenState extends ConsumerState<BuildingFormScreen> {
       backgroundColor: AppTheme.scaffoldBackgroundColor,
       appBar: AppBar(
         leading: const CustomBackButton(),
-        title: Text(widget.existing == null ? 'Add a building' : 'Edit building'),
+        title: Text(_current == null ? 'Add a building' : 'Edit building'),
         backgroundColor: AppTheme.scaffoldBackgroundColor,
         elevation: 0,
       ),
@@ -351,22 +376,120 @@ class _BuildingFormScreenState extends ConsumerState<BuildingFormScreen> {
           _text(_amenities, 'Amenities', 'amenities', lines: 2),
           _text(_facilities, 'Facilities', 'facilities', lines: 2),
           const Text('The map location is set on the website.', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+          const SectionTitle('Photos'),
+          if (_current == null)
+            const Text('Add the building first, then its photos.',
+                key: Key('building-photos-after-save'), style: TextStyle(color: AppTheme.textSecondary))
+          else
+            _photos(_current!),
         ],
       ),
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (_notice != null) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: InlineNotice(_notice!)),
           if (_error != null) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: InlineError(_error!)),
           BottomActionBar(children: [
             PrimaryAction(
               key: const Key('building-save'),
-              label: widget.existing == null ? 'Add building' : 'Save changes',
+              label: _current == null ? 'Add building' : 'Save changes',
               loading: _saving,
               onPressed: _save,
             ),
           ]),
         ],
       ),
+    );
+  }
+
+  Future<void> _addPhotos() async {
+    final picked = await (widget.pickImages ?? () => ImagePicker().pickMultiImage(imageQuality: 85, maxWidth: 2400))();
+    if (picked.isEmpty || _current == null) return;
+    setState(() {
+      _uploading = true;
+      _error = null;
+      _notice = null;
+    });
+    try {
+      final files = <UploadFile>[for (final f in picked) (bytes: await f.readAsBytes(), name: f.name.isEmpty ? 'photo.jpg' : f.name)];
+      final updated = await ref.read(propertyWorkspaceServiceProvider).addBuildingImages(_current!.id, files);
+      if (mounted) setState(() => _current = updated);
+    } catch (e) {
+      if (mounted) setState(() => _error = failureText(e, 'Could not add the photos.'));
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
+  }
+
+  Future<void> _removePhoto(PropertyMediaModel image) async {
+    final ok = await showActionSheet<bool>(
+      context,
+      key: const Key('building-photo-remove-sheet'),
+      title: 'Delete this photo?',
+      help: 'It is removed from the building.',
+      submitLabel: 'Delete photo',
+      danger: true,
+      submit: (_) async {
+        final updated = await ref.read(propertyWorkspaceServiceProvider).removeBuildingImage(_current!.id, image.id);
+        if (mounted) setState(() => _current = updated);
+        return true;
+      },
+      fallbackError: 'Failed to delete the photo.',
+    );
+    if (ok == true && mounted) setState(() => _notice = 'Photo deleted.');
+  }
+
+  Widget _photos(BuildingModel b) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (b.images.isEmpty)
+          const Text('No photos yet. The first one is shown on the building\'s card and page.',
+              style: TextStyle(color: AppTheme.textSecondary))
+        else
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final img in b.images)
+                Stack(children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Container(
+                      width: 96,
+                      height: 96,
+                      color: AppTheme.violet50,
+                      child: isVideoMedia(img.url)
+                          ? const Icon(LucideIcons.video, color: AppTheme.textMuted)
+                          : Image.network(mediaAddress(img.url!),
+                              fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(LucideIcons.image, color: AppTheme.textMuted)),
+                    ),
+                  ),
+                  Positioned(
+                    top: 2,
+                    right: 2,
+                    child: Material(
+                      color: Colors.white,
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        key: Key('building-photo-remove-${img.id}'),
+                        customBorder: const CircleBorder(),
+                        onTap: _uploading ? null : () => _removePhoto(img),
+                        child: const Padding(padding: EdgeInsets.all(4), child: Icon(LucideIcons.x, size: 14, color: AppTheme.error)),
+                      ),
+                    ),
+                  ),
+                ]),
+            ],
+          ),
+        const SizedBox(height: 10),
+        SecondaryAction(
+          key: const Key('building-add-photos'),
+          label: _uploading ? 'Uploading…' : 'Add photos',
+          icon: LucideIcons.imagePlus,
+          onPressed: _uploading ? null : _addPhotos,
+        ),
+      ],
     );
   }
 
