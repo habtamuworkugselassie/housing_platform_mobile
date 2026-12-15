@@ -26,7 +26,10 @@ class PropertyTourEditor extends ConsumerStatefulWidget {
   /// Picks one 360° photo from the gallery; replaced in tests.
   final Future<XFile?> Function()? pickImage;
 
-  const PropertyTourEditor({super.key, required this.propertyId, this.pickImage});
+  /// Whose tour: 'properties' (default) or 'buildings'; [propertyId] is then the building's id.
+  final String kind;
+
+  const PropertyTourEditor({super.key, required this.propertyId, this.pickImage, this.kind = 'properties'});
 
   @override
   ConsumerState<PropertyTourEditor> createState() => _PropertyTourEditorState();
@@ -63,7 +66,7 @@ class _PropertyTourEditorState extends ConsumerState<PropertyTourEditor> {
       _error = null;
     });
     try {
-      final tour = await ref.read(propertyWorkspaceServiceProvider).tour(widget.propertyId);
+      final tour = await ref.read(propertyWorkspaceServiceProvider).tour(widget.propertyId, kind: widget.kind);
       if (mounted) setState(() => _show(tour));
     } catch (e) {
       if (mounted) setState(() => _error = failureText(e, 'Could not load the 360° tour.'));
@@ -117,7 +120,7 @@ class _PropertyTourEditorState extends ConsumerState<PropertyTourEditor> {
       fileName: name,
       submitLabel: 'Upload scene',
       submit: (title) =>
-          ref.read(propertyWorkspaceServiceProvider).addTourScene(widget.propertyId, (bytes: bytes, name: name), title),
+          ref.read(propertyWorkspaceServiceProvider).addTourScene(widget.propertyId, (bytes: bytes, name: name), title, kind: widget.kind),
       fallbackError: 'Could not upload the 360° photo.',
     );
     _applied(tour, message: 'Scene added.');
@@ -129,7 +132,7 @@ class _PropertyTourEditorState extends ConsumerState<PropertyTourEditor> {
       heading: 'Rename scene',
       initialTitle: scene.title,
       submitLabel: 'Save title',
-      submit: (title) => ref.read(propertyWorkspaceServiceProvider).updateTourScene(widget.propertyId, scene.id, title: title),
+      submit: (title) => ref.read(propertyWorkspaceServiceProvider).updateTourScene(widget.propertyId, scene.id, title: title, kind: widget.kind),
       fallbackError: 'Could not rename the scene.',
     );
     _applied(tour, message: 'Scene renamed.');
@@ -145,7 +148,7 @@ class _PropertyTourEditorState extends ConsumerState<PropertyTourEditor> {
     await _run(() async {
       PropertyTour? latest;
       for (final (i, scene) in scenes.indexed) {
-        if (scene.sortOrder != i) latest = await s.updateTourScene(widget.propertyId, scene.id, sortOrder: i);
+        if (scene.sortOrder != i) latest = await s.updateTourScene(widget.propertyId, scene.id, sortOrder: i, kind: widget.kind);
       }
       return latest ?? _tour!;
     }, errorText: 'Could not move the scene.');
@@ -159,7 +162,7 @@ class _PropertyTourEditorState extends ConsumerState<PropertyTourEditor> {
       help: 'Its 360° photo is removed from the tour.',
       submitLabel: 'Delete scene',
       danger: true,
-      submit: (_) => ref.read(propertyWorkspaceServiceProvider).deleteTourScene(widget.propertyId, scene.id),
+      submit: (_) => ref.read(propertyWorkspaceServiceProvider).deleteTourScene(widget.propertyId, scene.id, kind: widget.kind),
       fallbackError: 'Could not delete the scene.',
     );
     _applied(tour, message: 'Scene deleted.');
@@ -176,7 +179,7 @@ class _PropertyTourEditorState extends ConsumerState<PropertyTourEditor> {
       });
       return;
     }
-    await _run(() => ref.read(propertyWorkspaceServiceProvider).setTourLink(widget.propertyId, link),
+    await _run(() => ref.read(propertyWorkspaceServiceProvider).setTourLink(widget.propertyId, link, kind: widget.kind),
         errorText: 'Could not save the tour link.', message: link.isEmpty ? 'Tour link removed.' : 'Tour link saved.');
   }
 
@@ -184,7 +187,7 @@ class _PropertyTourEditorState extends ConsumerState<PropertyTourEditor> {
   static String? _linkProblem(String link) =>
       link.isNotEmpty && !link.toLowerCase().startsWith('https://') ? 'The tour link must start with https://' : null;
 
-  Future<void> _clearLink() => _run(() => ref.read(propertyWorkspaceServiceProvider).setTourLink(widget.propertyId, null),
+  Future<void> _clearLink() => _run(() => ref.read(propertyWorkspaceServiceProvider).setTourLink(widget.propertyId, null, kind: widget.kind),
       errorText: 'Could not remove the tour link.', message: 'Tour link removed.');
 
   Future<PropertyTour?> _sceneSheet({

@@ -366,4 +366,60 @@ void main() {
     expect(find.text('Unit 4B'), findsOneWidget);
     expect(find.byType(ReviewsSection), findsNothing);
   });
+
+  testWidgets('a building with a 360° tour opens its tour page, and photos show at the top', (tester) async {
+    final properties = _Properties()
+      ..buildings = [
+        BuildingModel.fromJson({
+          'id': 'b1',
+          'name': 'Merit Piassa Shops',
+          'hasVirtualTour': true,
+          'images': [
+            {'id': 'm1', 'imageUrl': '/api/v1/uploads/buildings/b1/front.webp', 'isPrimary': true}
+          ],
+        })
+      ]
+      ..units = [];
+    Uri? opened;
+    await pump(
+        tester,
+        BuildingDetailScreen(
+            buildingId: 'b1',
+            openUrl: (u) async {
+              opened = u;
+              return true;
+            }),
+        properties);
+    expect(find.byKey(const Key('building-photos')), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const Key('building-tour-start')), 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.byKey(const Key('building-tour-start')));
+    await tester.pumpAndSettle();
+    expect(opened?.path, '/buildings/b1/tour');
+  });
+
+  testWidgets('a photo opens full screen on top, and the close button closes it', (tester) async {
+    final properties = _Properties()
+      ..buildings = [
+        BuildingModel.fromJson({
+          'id': 'b1',
+          'name': 'Merit Piassa Shops',
+          'images': [
+            {'id': 'm1', 'imageUrl': '/api/v1/uploads/buildings/b1/front.webp', 'isPrimary': true},
+            {'id': 'm2', 'imageUrl': '/api/v1/uploads/buildings/b1/lobby.webp'}
+          ],
+        })
+      ]
+      ..units = [];
+    await pump(tester, const BuildingDetailScreen(buildingId: 'b1'), properties);
+    await tester.tap(find.byKey(const Key('building-photo-0')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('photo-viewer')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('photo-viewer')), matching: find.text('1 / 2')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('photo-viewer-next')));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: find.byKey(const Key('photo-viewer')), matching: find.text('2 / 2')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('photo-viewer-close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('photo-viewer')), findsNothing);
+  });
 }

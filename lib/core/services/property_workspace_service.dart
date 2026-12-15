@@ -62,30 +62,33 @@ class PropertyWorkspaceService {
 
   PropertyTour _tour(Response r) => PropertyTour.fromJson(_json(r.data));
 
-  /// The property's tour as it stands (the same public read the website uses).
-  Future<PropertyTour> tour(String id) async => _tour(await _api.get('/properties/$id/tour'));
+  /// The tour as it stands (the same public read the website uses). [kind] is 'properties'
+  /// (default) or 'buildings': a building's tour is the same, at /buildings/{id}/tour.
+  Future<PropertyTour> tour(String id, {String kind = 'properties'}) async => _tour(await _api.get('/$kind/$id/tour'));
 
   /// Uploads one 360° photo (twice as wide as it is high) as a new scene. Returns the whole tour.
-  Future<PropertyTour> addTourScene(String id, UploadFile file, String title) async {
+  Future<PropertyTour> addTourScene(String id, UploadFile file, String title, {String kind = 'properties'}) async {
     final form = FormData.fromMap({
       'title': title.trim(),
       'file': MultipartFile.fromBytes(file.bytes, filename: file.name),
     });
-    return _tour(await _api.postForm('/properties/$id/tour/scenes', data: form));
+    return _tour(await _api.postForm('/$kind/$id/tour/scenes', data: form));
   }
 
   /// Renames a scene or moves it ([sortOrder]); only what is given changes.
-  Future<PropertyTour> updateTourScene(String id, String sceneId, {String? title, int? sortOrder}) async => _tour(await _api.patch(
-        '/properties/$id/tour/scenes/$sceneId',
+  Future<PropertyTour> updateTourScene(String id, String sceneId, {String? title, int? sortOrder, String kind = 'properties'}) async =>
+      _tour(await _api.patch(
+        '/$kind/$id/tour/scenes/$sceneId',
         data: {if (title != null) 'title': title.trim(), if (sortOrder != null) 'sortOrder': sortOrder},
       ));
 
-  Future<PropertyTour> deleteTourScene(String id, String sceneId) async => _tour(await _api.delete('/properties/$id/tour/scenes/$sceneId'));
+  Future<PropertyTour> deleteTourScene(String id, String sceneId, {String kind = 'properties'}) async =>
+      _tour(await _api.delete('/$kind/$id/tour/scenes/$sceneId'));
 
   /// Sets the external tour link (Kuula, Matterport, …); null or blank clears it.
-  Future<PropertyTour> setTourLink(String id, String? url) async {
+  Future<PropertyTour> setTourLink(String id, String? url, {String kind = 'properties'}) async {
     final link = url?.trim();
-    return _tour(await _api.put('/properties/$id/tour', data: {'externalUrl': link == null || link.isEmpty ? null : link}));
+    return _tour(await _api.put('/$kind/$id/tour', data: {'externalUrl': link == null || link.isEmpty ? null : link}));
   }
 
   // ---------------------------------------------------------------- buildings
@@ -98,6 +101,19 @@ class PropertyWorkspaceService {
 
   Future<BuildingModel> updateBuilding(String id, String companyId, BuildingRequest body) async =>
       BuildingModel.fromJson(_json((await _api.put('/buildings/$id/companies/$companyId', data: body.toJson())).data));
+
+  /// Adds photos to a building (its own, not its units'). Returns the building as it now is.
+  Future<BuildingModel> addBuildingImages(String id, List<UploadFile> files) async {
+    final form = FormData();
+    for (final f in files) {
+      form.files.add(MapEntry('files', MultipartFile.fromBytes(f.bytes, filename: f.name)));
+    }
+    return BuildingModel.fromJson(_json((await _api.postForm('/buildings/$id/images', data: form)).data));
+  }
+
+  /// Removes one photo of a building. Returns the building as it now is.
+  Future<BuildingModel> removeBuildingImage(String id, String imageId) async =>
+      BuildingModel.fromJson(_json((await _api.delete('/buildings/$id/images/$imageId')).data));
 
   /// Deletes a building and all its properties.
   Future<void> deleteBuilding(String id, String companyId) async => _api.delete('/buildings/$id/companies/$companyId');

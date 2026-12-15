@@ -7,20 +7,26 @@ import '../../../core/models/building_model.dart';
 import '../../../core/models/property_model.dart';
 import '../../../core/providers/property_provider.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/photo_viewer.dart';
+import '../../../core/widgets/action_buttons.dart';
+import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/browse_widgets.dart';
 import '../../../core/widgets/custom_back_button.dart';
 import '../../../core/widgets/record_sections.dart';
 import '../../marketplace/screens/listing_detail_screen.dart' show FactRows;
 import '../../marketplace/screens/organization_detail_screen.dart';
 import '../../marketplace/widgets/property_card.dart';
-import 'property_detail_screen.dart';
+import 'property_detail_screen.dart' show PropertyDetailScreen, openTourInApp;
 
 /// A building: its facts, the banks' financing offers, where it is, and its units. A unit opens
 /// as a property; the enquiry and the purchase order are made there.
 class BuildingDetailScreen extends ConsumerStatefulWidget {
   final String buildingId;
   final BuildingModel? initial;
-  const BuildingDetailScreen({super.key, required this.buildingId, this.initial});
+
+  /// Opens a link (tests replace the in-app browser).
+  final Future<bool> Function(Uri url)? openUrl;
+  const BuildingDetailScreen({super.key, required this.buildingId, this.initial, this.openUrl});
 
   @override
   ConsumerState<BuildingDetailScreen> createState() => _BuildingDetailScreenState();
@@ -74,6 +80,41 @@ class _BuildingDetailScreenState extends ConsumerState<BuildingDetailScreen> {
     );
   }
 
+  String? _tourError;
+
+  Future<void> _openTour(BuildingModel b) async {
+    setState(() => _tourError = null);
+    var opened = false;
+    try {
+      opened = await (widget.openUrl ?? openTourInApp)(Uri.parse(b.tourUrl));
+    } catch (_) {}
+    if (!opened && mounted) setState(() => _tourError = 'Could not open the 360° tour. Please try again.');
+  }
+
+  /// "Start 360° tour": opens the building's tour page in the in-app browser, as for a property.
+  Widget _tourCard(BuildingModel b, List<String> photos) {
+    return BrandPanel(
+      key: const Key('building-tour'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const EyebrowPill('360° virtual tour', onDark: true),
+          const SizedBox(height: 12),
+          const Text('Walk through it from your phone',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white, height: 1.2)),
+          const SizedBox(height: 6),
+          Text('Look around the building before you visit.', style: TextStyle(color: Colors.white.withValues(alpha: 0.8), height: 1.4)),
+          const SizedBox(height: 14),
+          PrimaryAction(key: const Key('building-tour-start'), label: 'Start 360° tour', icon: LucideIcons.rotate3d, onPressed: () => _openTour(b)),
+          if (_tourError != null) ...[
+            const SizedBox(height: 10),
+            Text(_tourError!, key: const Key('building-tour-error'), style: const TextStyle(color: AppTheme.goldBright, fontSize: 13)),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _body(BuildContext context, BuildingModel b) {
     final facts = <String, String>{
       if (categoryLabel(b.category) != null) 'Offer': categoryLabel(b.category)!,
@@ -85,9 +126,11 @@ class _BuildingDetailScreenState extends ConsumerState<BuildingDetailScreen> {
       if (b.amenities != null) 'Amenities': b.amenities!,
       if (b.facilities != null) 'Facilities': b.facilities!,
     };
+    final photos = b.photoUrls;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       children: [
+        if (photos.isNotEmpty) ...[_BuildingPhotos(photos: photos), const SizedBox(height: 14)],
         Wrap(spacing: 6, children: [
           const TagChip('Building'),
           if (b.status != null) TagChip(enumLabel(b.status), background: const Color(0xFFF3F4F6), foreground: AppTheme.textSecondary),
@@ -112,6 +155,10 @@ class _BuildingDetailScreenState extends ConsumerState<BuildingDetailScreen> {
             _stat('${b.occupiedUnits ?? 0}', 'Occupied'),
           ],
         ),
+        if (b.hasVirtualTour) ...[
+          const SizedBox(height: 16),
+          _tourCard(b, photos),
+        ],
         if (b.description != null) ...[
           const SectionTitle('About'),
           Text(b.description!, style: const TextStyle(color: AppTheme.textPrimary, height: 1.5)),
@@ -210,12 +257,22 @@ class BuildingCard extends StatelessWidget {
       child: ListTile(
         onTap: onTap,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        leading: Container(
-          width: 44,
-          height: 44,
-          decoration: const BoxDecoration(color: AppTheme.violet50, shape: BoxShape.circle),
-          child: const Icon(LucideIcons.building2, color: AppTheme.primaryColorDark, size: 20),
-        ),
+        leading: building.photoUrls.isEmpty
+            ? Container(
+                width: 44,
+                height: 44,
+                decoration: const BoxDecoration(color: AppTheme.violet50, shape: BoxShape.circle),
+                child: const Icon(LucideIcons.building2, color: AppTheme.primaryColorDark, size: 20),
+              )
+            : ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.network(building.photoUrls.first,
+                    width: 56,
+                    height: 44,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const SizedBox(
+                        width: 56, height: 44, child: Icon(LucideIcons.building2, color: AppTheme.primaryColorDark, size: 20))),
+              ),
         title: Text(building.name, style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
         subtitle: Text(
           [
@@ -225,6 +282,57 @@ class BuildingCard extends StatelessWidget {
           ].join(' · '),
         ),
         trailing: const Icon(LucideIcons.chevronRight, size: 18, color: AppTheme.textSecondary),
+      ),
+    );
+  }
+}
+
+/// The building's photos, swiped through, with "2 / 4" in the corner.
+class _BuildingPhotos extends StatefulWidget {
+  final List<String> photos;
+  const _BuildingPhotos({required this.photos});
+
+  @override
+  State<_BuildingPhotos> createState() => _BuildingPhotosState();
+}
+
+class _BuildingPhotosState extends State<_BuildingPhotos> {
+  int _page = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      key: const Key('building-photos'),
+      borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+      child: AspectRatio(
+        aspectRatio: 16 / 10,
+        child: Stack(children: [
+          PageView.builder(
+            itemCount: widget.photos.length,
+            onPageChanged: (i) => setState(() => _page = i),
+            itemBuilder: (_, i) => GestureDetector(
+              key: Key('building-photo-$i'),
+              onTap: () => showPhotoViewer(context, widget.photos, start: i),
+              child: Container(
+                color: AppTheme.violet50,
+                child: Image.network(widget.photos[i],
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const Center(child: Icon(LucideIcons.image, color: AppTheme.textMuted))),
+              ),
+            ),
+          ),
+          if (widget.photos.length > 1)
+            Positioned(
+              right: 10,
+              bottom: 10,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(12)),
+                child: Text('${_page + 1} / ${widget.photos.length}',
+                    style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+              ),
+            ),
+        ]),
       ),
     );
   }

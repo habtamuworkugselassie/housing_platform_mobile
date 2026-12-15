@@ -261,19 +261,19 @@ class FakePropertyWorkspaceService extends PropertyWorkspaceService {
   }
 
   @override
-  Future<PropertyTour> tour(String id) async => _tourNow(id);
+  Future<PropertyTour> tour(String id, {String kind = 'properties'}) async => _tourNow(id);
 
   @override
-  Future<PropertyTour> addTourScene(String id, UploadFile file, String title) async {
+  Future<PropertyTour> addTourScene(String id, UploadFile file, String title, {String kind = 'properties'}) async {
     _tourGuard();
-    calls.add('addScene:$id:${file.name}:$title');
+    calls.add('addScene:$id:${file.name}:$title${kind == 'properties' ? '' : ':$kind'}');
     final n = tourScenes.length + 1;
     tourScenes.add({'id': 's$n', 'title': title, 'imageUrl': '/api/v1/uploads/properties/$id/s$n.jpg', 'sortOrder': tourScenes.length});
     return _tourNow(id);
   }
 
   @override
-  Future<PropertyTour> updateTourScene(String id, String sceneId, {String? title, int? sortOrder}) async {
+  Future<PropertyTour> updateTourScene(String id, String sceneId, {String? title, int? sortOrder, String kind = 'properties'}) async {
     _tourGuard();
     calls.add('updateScene:$sceneId:${title ?? ''}:${sortOrder ?? ''}');
     final row = tourScenes.firstWhere((s) => s['id'] == sceneId);
@@ -283,7 +283,7 @@ class FakePropertyWorkspaceService extends PropertyWorkspaceService {
   }
 
   @override
-  Future<PropertyTour> deleteTourScene(String id, String sceneId) async {
+  Future<PropertyTour> deleteTourScene(String id, String sceneId, {String kind = 'properties'}) async {
     _tourGuard();
     calls.add('deleteScene:$sceneId');
     tourScenes.removeWhere((s) => s['id'] == sceneId);
@@ -291,7 +291,7 @@ class FakePropertyWorkspaceService extends PropertyWorkspaceService {
   }
 
   @override
-  Future<PropertyTour> setTourLink(String id, String? url) async {
+  Future<PropertyTour> setTourLink(String id, String? url, {String kind = 'properties'}) async {
     _tourGuard();
     calls.add('tourLink:${url ?? ''}');
     tourLink = url == null || url.trim().isEmpty ? null : url.trim();
@@ -317,6 +317,34 @@ class FakePropertyWorkspaceService extends PropertyWorkspaceService {
     calls.add('updateBuilding:$id:$companyId');
     bodies.add(body.toJson());
     return ownBuilding(id: id, name: body.name);
+  }
+
+  /// Photos of each building, by building id.
+  final Map<String, List<Map<String, dynamic>>> buildingPhotos = {};
+
+  BuildingModel _withPhotos(String id) {
+    final b = buildingRows.firstWhere((x) => x.id == id, orElse: () => ownBuilding(id: id));
+    final photos = buildingPhotos[id] ?? const [];
+    return BuildingModel.fromJson({'id': b.id, 'name': b.name, 'images': photos});
+  }
+
+  @override
+  Future<BuildingModel> addBuildingImages(String id, List<UploadFile> files) async {
+    _guard();
+    calls.add('buildingImages:$id:${files.map((f) => f.name).join(',')}');
+    final list = buildingPhotos.putIfAbsent(id, () => []);
+    for (final f in files) {
+      list.add({'id': 'bimg${list.length + 1}', 'imageUrl': '/api/v1/uploads/buildings/$id/${f.name}', 'isPrimary': list.isEmpty});
+    }
+    return _withPhotos(id);
+  }
+
+  @override
+  Future<BuildingModel> removeBuildingImage(String id, String imageId) async {
+    _guard();
+    calls.add('removeBuildingImage:$id:$imageId');
+    buildingPhotos[id]?.removeWhere((m) => m['id'] == imageId);
+    return _withPhotos(id);
   }
 
   @override

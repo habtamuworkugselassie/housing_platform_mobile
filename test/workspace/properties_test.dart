@@ -7,6 +7,7 @@ import 'package:housing_platform_mobile/core/network/api_exceptions.dart';
 import 'package:housing_platform_mobile/core/widgets/action_buttons.dart';
 import 'package:housing_platform_mobile/features/workspace/properties/agent_messages_screen.dart';
 import 'package:housing_platform_mobile/features/workspace/properties/company_buildings_screen.dart';
+import 'package:housing_platform_mobile/features/workspace/properties/property_tour_editor.dart';
 import 'package:housing_platform_mobile/features/workspace/properties/my_properties_screen.dart';
 import 'package:housing_platform_mobile/features/workspace/properties/property_form_screen.dart';
 import 'package:housing_platform_mobile/features/workspace/properties/received_purchase_order_detail_screen.dart';
@@ -388,7 +389,38 @@ void main() {
       expect(body['category'], 'FOR_RENTAL');
       expect(body['status'], 'PLANNED');
       expect(body['totalFloors'], 1);
-      expect(find.text('Building added.'), findsOneWidget);
+      // The form stays on the new building so its photos can be added at once.
+      expect(find.text('Building added. Add its photos below.'), findsOneWidget);
+      expect(find.text('Save changes'), findsOneWidget);
+    });
+
+    testWidgets('a new building stays open for its photos; photos are added and removed', (tester) async {
+      final ws = FakePropertyWorkspaceService();
+      final picked = [XFile.fromData(Uint8List.fromList([1, 2, 3]), name: 'front.jpg', path: 'front.jpg')];
+      await pumpProperty(tester, BuildingFormScreen(companyId: 'org-9', existing: ownBuilding(), pickImages: () async => picked), workspace: ws);
+      await tester.scrollUntilVisible(find.byKey(const Key('building-add-photos')), 300, scrollable: find.byType(Scrollable).first);
+      await tapKey(tester, 'building-add-photos');
+      expect(ws.calls, contains('buildingImages:bd1:front.jpg'));
+      expect(find.byKey(const Key('building-photo-remove-bimg1')), findsOneWidget);
+      await tapKey(tester, 'building-photo-remove-bimg1');
+      await tester.tap(find.byKey(const Key('action-sheet-submit')));
+      await settle(tester);
+      expect(ws.calls, contains('removeBuildingImage:bd1:bimg1'));
+      expect(find.text('Photo deleted.'), findsOneWidget);
+    });
+
+    testWidgets("a building's 360° tour is edited in its form and saved to the building", (tester) async {
+      final ws = FakePropertyWorkspaceService();
+      Future<XFile?> pick() async => XFile.fromData(Uint8List.fromList([1, 2, 3]), name: 'lobby.jpg', path: 'lobby.jpg');
+      await pumpProperty(tester, BuildingFormScreen(companyId: 'org-9', existing: ownBuilding(), pickTourImage: pick), workspace: ws);
+      expect(find.byType(PropertyTourEditor), findsOneWidget);
+      expect(tester.widget<PropertyTourEditor>(find.byType(PropertyTourEditor)).kind, 'buildings');
+    });
+
+    testWidgets('before a building is added it asks to add it first', (tester) async {
+      await pumpProperty(tester, const BuildingFormScreen(companyId: 'org-9'));
+      await tester.scrollUntilVisible(find.byKey(const Key('building-photos-after-save')), 300, scrollable: find.byType(Scrollable).first);
+      expect(find.byKey(const Key('building-add-photos')), findsNothing);
     });
 
     testWidgets('edits keep the region and postal code; delete is confirmed', (tester) async {

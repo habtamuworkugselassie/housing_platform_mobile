@@ -39,12 +39,14 @@
   "text": "360° tour",
   "files": [
    "lib/features/property/screens/property_detail_screen.dart",
+   "lib/features/workspace/properties/company_buildings_screen.dart",
    "lib/features/workspace/properties/property_form_screen.dart"
   ]
  },
  {
   "text": "360° virtual tour",
   "files": [
+   "lib/features/property/screens/building_detail_screen.dart",
    "lib/features/property/screens/property_detail_screen.dart"
   ]
  },
@@ -311,7 +313,8 @@
  {
   "text": "Add photos",
   "files": [
-   "lib/features/workspace/company/company_profile_screen.dart"
+   "lib/features/workspace/company/company_profile_screen.dart",
+   "lib/features/workspace/properties/company_buildings_screen.dart"
   ]
  },
  {
@@ -320,6 +323,18 @@
    "lib/features/workspace/properties/property_form_screen.dart",
    "lib/features/workspace/screens/seller_listing_form_screen.dart",
    "lib/features/workspace/tenders/developer_tender_form_screen.dart"
+  ]
+ },
+ {
+  "text": "Add the building first, then its 360° tour.",
+  "files": [
+   "lib/features/workspace/properties/company_buildings_screen.dart"
+  ]
+ },
+ {
+  "text": "Add the building first, then its photos.",
+  "files": [
+   "lib/features/workspace/properties/company_buildings_screen.dart"
   ]
  },
  {
@@ -1696,6 +1711,7 @@
  {
   "text": "Close",
   "files": [
+   "lib/core/widgets/photo_viewer.dart",
    "lib/features/exhibition/screens/reserve_package_screen.dart",
    "lib/features/purchase/widgets/purchase_payment_widgets.dart",
    "lib/features/workspace/properties/received_purchase_order_detail_screen.dart"
@@ -2625,6 +2641,12 @@
   ]
  },
  {
+  "text": "Delete photo",
+  "files": [
+   "lib/features/workspace/properties/company_buildings_screen.dart"
+  ]
+ },
+ {
   "text": "Delete picture",
   "files": [
    "lib/features/workspace/properties/property_form_screen.dart"
@@ -2664,6 +2686,12 @@
   "text": "Delete the property \"{1}\"?",
   "files": [
    "lib/features/workspace/properties/my_properties_screen.dart"
+  ]
+ },
+ {
+  "text": "Delete this photo?",
+  "files": [
+   "lib/features/workspace/properties/company_buildings_screen.dart"
   ]
  },
  {
@@ -3586,6 +3614,12 @@
   ]
  },
  {
+  "text": "Failed to delete the photo.",
+  "files": [
+   "lib/features/workspace/properties/company_buildings_screen.dart"
+  ]
+ },
+ {
   "text": "Failed to load",
   "files": [
    "lib/features/marketplace/screens/organization_detail_screen.dart"
@@ -4288,6 +4322,12 @@
   ]
  },
  {
+  "text": "It is removed from the building.",
+  "files": [
+   "lib/features/workspace/properties/company_buildings_screen.dart"
+  ]
+ },
+ {
   "text": "It is removed from the listing.",
   "files": [
    "lib/features/workspace/properties/property_form_screen.dart"
@@ -4637,6 +4677,12 @@
   "text": "Look around every room before you visit.",
   "files": [
    "lib/features/property/screens/property_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Look around the building before you visit.",
+  "files": [
+   "lib/features/property/screens/building_detail_screen.dart"
   ]
  },
  {
@@ -5314,6 +5360,12 @@
   "text": "No photos or videos yet.",
   "files": [
    "lib/features/workspace/company/company_profile_screen.dart"
+  ]
+ },
+ {
+  "text": "No photos yet. The first one is shown on the building's card and page.",
+  "files": [
+   "lib/features/workspace/properties/company_buildings_screen.dart"
   ]
  },
  {
@@ -6478,7 +6530,8 @@
  {
   "text": "Photos",
   "files": [
-   "lib/features/workspace/company/company_profile_screen.dart"
+   "lib/features/workspace/company/company_profile_screen.dart",
+   "lib/features/workspace/properties/company_buildings_screen.dart"
   ]
  },
  {
@@ -8714,6 +8767,7 @@
  {
   "text": "Start 360° tour",
   "files": [
+   "lib/features/property/screens/building_detail_screen.dart",
    "lib/features/property/screens/property_detail_screen.dart"
   ]
  },
@@ -9740,6 +9794,7 @@
  {
   "text": "Uploading…",
   "files": [
+   "lib/features/workspace/properties/company_buildings_screen.dart",
    "lib/features/workspace/properties/property_form_screen.dart",
    "lib/features/workspace/screens/seller_listing_form_screen.dart",
    "lib/features/workspace/tenders/developer_tender_form_screen.dart"
@@ -10035,6 +10090,7 @@
  {
   "text": "Walk through it from your phone",
   "files": [
+   "lib/features/property/screens/building_detail_screen.dart",
    "lib/features/property/screens/property_detail_screen.dart"
   ]
  },

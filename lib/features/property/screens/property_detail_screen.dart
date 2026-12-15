@@ -15,6 +15,7 @@ import '../../../core/network/api_config.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/property_provider.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/photo_viewer.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/browse_widgets.dart';
 import '../../../core/widgets/enquiry_sheet.dart';
@@ -192,8 +193,11 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
               controller: _page,
               itemCount: urls.length,
               onPageChanged: (i) => setState(() => _image = i),
-              itemBuilder: (_, i) =>
-                  PropertyImage(imageUrl: urls[i], propertyType: property.type, height: 460, width: double.infinity),
+              itemBuilder: (_, i) => GestureDetector(
+                key: Key('property-photo-$i'),
+                onTap: () => showPhotoViewer(context, urls, start: i, title: property.title),
+                child: PropertyImage(imageUrl: urls[i], propertyType: property.type, height: 460, width: double.infinity),
+              ),
             ),
           const IgnorePointer(
             child: DecoratedBox(
