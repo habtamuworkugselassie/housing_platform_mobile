@@ -10,6 +10,7 @@ import '../services/sponsorship_service.dart';
 import '../services/organization_service.dart';
 import '../services/exhibition_service.dart';
 import '../services/live_service.dart';
+import '../services/apple_auth_gateway.dart';
 import '../services/google_auth_gateway.dart';
 
 // Global singletons
@@ -37,6 +38,9 @@ final liveServiceProvider = Provider<LiveService>((ref) {
 
 /// Obtains Google ID tokens on the device; override in tests.
 final googleAuthGatewayProvider = Provider<GoogleAuthGateway>((ref) => GoogleAuthGateway());
+
+/// Sign in with Apple on the device (iPhone and iPad); override in tests.
+final appleAuthGatewayProvider = Provider<AppleAuthGateway>((ref) => AppleAuthGateway());
 
 final secureStorageProvider = Provider<FlutterSecureStorage>((ref) => const FlutterSecureStorage());
 
@@ -190,6 +194,19 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = state.copyWith(isLoading: true, clearError: true);
     try {
       final user = await _authService.loginWithGoogle(idToken);
+      state = state.copyWith(isLoading: false, user: user);
+      return user;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: e.toString());
+      rethrow;
+    }
+  }
+
+  /// Exchanges an Apple credential for platform tokens.
+  Future<AuthResponse> loginWithApple(AppleCredential credential) async {
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      final user = await _authService.loginWithApple(credential);
       state = state.copyWith(isLoading: false, user: user);
       return user;
     } catch (e) {

@@ -1,3 +1,5 @@
+import 'package:housing_platform_mobile/core/widgets/report_sheet.dart';
+import 'package:housing_platform_mobile/core/services/report_service.dart';
 import '../../../core/widgets/action_buttons.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:housing_platform_mobile/core/i18n/text.dart';
@@ -153,6 +155,7 @@ class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScr
         title: Text(org.name, overflow: TextOverflow.ellipsis),
         backgroundColor: AppTheme.scaffoldBackgroundColor,
         elevation: 0,
+        actions: [ReportAction(target: ReportTarget.organization, targetId: org.id, title: org.name)],
       ),
       bottomNavigationBar: BottomActionBar(children: [
         PrimaryAction(

@@ -1,3 +1,5 @@
+import 'report_sheet.dart';
+import '../services/report_service.dart';
 import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'action_buttons.dart';
 import 'package:flutter/foundation.dart';
@@ -32,8 +34,13 @@ class SectionTitle extends StatelessWidget {
 Future<void> callNumber(String number) async {
   final n = number.replaceAll(RegExp(r'\s'), '');
   if (n.isEmpty) return;
-  final uri = Uri(scheme: 'tel', path: n);
-  if (await canLaunchUrl(uri)) await launchUrl(uri);
+  // Asked directly: an iPhone answers "cannot" to canLaunchUrl for a scheme it was not told
+  // about, and a device with no dialler (a tablet) simply returns false here.
+  try {
+    await launchUrl(Uri(scheme: 'tel', path: n));
+  } catch (_) {
+    // Nothing can place a call on this device.
+  }
 }
 
 /// A map with the place marked, and a button that opens directions in the phone's maps app.
@@ -201,6 +208,12 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
   @override
   Widget build(BuildContext context) {
     final signedIn = ref.watch(authProvider).isAuthenticated;
+    // A review this person reported is out of their sight at once.
+    final hidden = ref.watch(hiddenContentProvider);
+    final reviews = [
+      for (final r in _reviews)
+        if (!hidden.contains(HiddenContentNotifier.keyOf(ReportTarget.review, r.id))) r
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -212,10 +225,10 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
             key: const Key('reviews-note'),
             style: const TextStyle(color: AppTheme.textSecondary),
           )
-        else if (_reviews.isEmpty)
+        else if (reviews.isEmpty)
           const Text('No reviews yet.', style: TextStyle(color: AppTheme.textSecondary))
         else
-          for (final review in _reviews)
+          for (final review in reviews)
             Container(
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(12),
@@ -241,6 +254,23 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
                       ),
                       for (var i = 0; i < 5; i++)
                         Icon(i < review.rating ? Icons.star : Icons.star_border, size: 14, color: AppTheme.gold),
+                      const SizedBox(width: 4),
+                      SizedBox(
+                        width: 32,
+                        height: 32,
+                        child: IconButton(
+                          key: Key('report-review-${review.id}'),
+                          padding: EdgeInsets.zero,
+                          tooltip: trn('Report'),
+                          icon: const Icon(LucideIcons.flag, size: 15, color: AppTheme.textMuted),
+                          onPressed: () => showReportSheet(
+                            context,
+                            target: ReportTarget.review,
+                            targetId: review.id,
+                            title: review.comment.isNotEmpty ? review.comment : review.userName,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                   if (review.comment.isNotEmpty) ...[

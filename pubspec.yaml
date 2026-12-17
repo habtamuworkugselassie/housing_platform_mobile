@@ -53,6 +53,7 @@ dependencies:
   flutter_webrtc: ^1.6.0
   permission_handler: ^11.0.0
   open_filex: ^4.7.0
+  sign_in_with_apple: ^8.2.0
 
 dev_dependencies:
   flutter_test:

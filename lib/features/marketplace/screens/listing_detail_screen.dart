@@ -1,3 +1,5 @@
+import 'package:housing_platform_mobile/core/widgets/report_sheet.dart';
+import 'package:housing_platform_mobile/core/services/report_service.dart';
 import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import '../../../core/widgets/action_buttons.dart';
 import 'package:flutter/material.dart' hide Text;
@@ -108,6 +110,7 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
               icon: const Icon(LucideIcons.share2, size: 20),
               onPressed: () => Share.share('${listing.title}\n$_webUrl'),
             ),
+          if (listing != null) ReportAction(target: ReportTarget.listing, targetId: listing.slug, title: listing.title),
         ],
       ),
       body: listing == null

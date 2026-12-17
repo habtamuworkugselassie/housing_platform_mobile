@@ -1,3 +1,5 @@
+import 'package:housing_platform_mobile/core/widgets/report_sheet.dart';
+import 'package:housing_platform_mobile/core/services/report_service.dart';
 import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:housing_platform_mobile/core/i18n/text.dart';
@@ -136,6 +138,11 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
         leading: _roundButton(LucideIcons.arrowLeft, 'Back', () => Navigator.pop(context)),
         actions: [
           _roundButton(LucideIcons.share2, 'Share', () => Share.share('${property.title}\n$_webUrl')),
+          _roundButton(
+            LucideIcons.flag,
+            'Report',
+            () => showReportSheet(context, target: ReportTarget.property, targetId: property.id, title: property.title),
+          ),
           Padding(padding: const EdgeInsets.all(8), child: SaveButton(propertyId: property.id, onPhoto: true)),
           const SizedBox(width: 8),
         ],

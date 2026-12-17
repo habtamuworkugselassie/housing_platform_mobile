@@ -1,3 +1,4 @@
+import 'package:housing_platform_mobile/core/services/report_service.dart';
 import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/network/media_helper.dart';
@@ -125,7 +126,12 @@ class _LiveBroadcastsScreenState extends ConsumerState<LiveBroadcastsScreen> {
         subtitle: _error!,
       );
     }
-    if (_live.isEmpty && _replays.isEmpty) {
+    // Broadcasts this person reported are gone from their wall.
+    final hidden = ref.watch(hiddenContentProvider);
+    bool shown(LiveBroadcast b) => !hidden.contains(HiddenContentNotifier.keyOf(ReportTarget.liveBroadcast, b.id));
+    final live = _live.where(shown).toList();
+    final replays = _replays.where(shown).toList();
+    if (live.isEmpty && replays.isEmpty) {
       return RefreshIndicator(
         onRefresh: _load,
         child: ListView(
@@ -145,19 +151,19 @@ class _LiveBroadcastsScreenState extends ConsumerState<LiveBroadcastsScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
         children: [
-          if (_live.isEmpty)
+          if (live.isEmpty)
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text('Nobody is live right now. Watch a replay below, or start your own broadcast.',
                   style: TextStyle(color: AppTheme.textSecondary)),
             ),
-          for (final b in _live) Padding(padding: const EdgeInsets.only(bottom: 12), child: _liveCard(b)),
-          if (_replays.isNotEmpty) ...[
+          for (final b in live) Padding(padding: const EdgeInsets.only(bottom: 12), child: _liveCard(b)),
+          if (replays.isNotEmpty) ...[
             const Padding(
               padding: EdgeInsets.only(top: 8, bottom: 10),
               child: Text('Replays', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
             ),
-            for (final b in _replays) Padding(padding: const EdgeInsets.only(bottom: 12), child: _replayCard(b)),
+            for (final b in replays) Padding(padding: const EdgeInsets.only(bottom: 12), child: _replayCard(b)),
           ],
         ],
       ),
