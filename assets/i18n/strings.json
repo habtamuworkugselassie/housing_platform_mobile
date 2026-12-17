@@ -3608,6 +3608,12 @@
   ]
  },
  {
+  "text": "Expo",
+  "files": [
+   "lib/features/exhibition/screens/live_broadcasts_screen.dart"
+  ]
+ },
+ {
   "text": "Expo 2027",
   "files": [
    "lib/features/exhibition/screens/exhibitors_screen.dart",
@@ -4582,12 +4588,6 @@
   "text": "Live from the exhibition",
   "files": [
    "lib/features/marketplace/screens/home_screen.dart"
-  ]
- },
- {
-  "text": "Live from the expo",
-  "files": [
-   "lib/features/exhibition/screens/live_broadcasts_screen.dart"
   ]
  },
  {

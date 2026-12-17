@@ -232,116 +232,89 @@ class PropertyCard extends StatelessWidget {
     );
   }
 
+  /// The list card: photo on the left, filling the card's height; the title has the full width
+  /// of its line (two lines at most) and the company's verified mark sits beside its name.
   Widget _buildVerticalCard(BuildContext context) {
+    final company = property.realEstateCompanyName?.trim() ?? '';
+    final verified = property.showVerificationBadge && property.verificationBadgeLabel != null;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.only(bottom: 16),
         clipBehavior: Clip.antiAlias,
         decoration: AppTheme.cardDecoration,
-        child: Row(
+        child: Stack(
           children: [
-            // Image Left Side
-            Stack(
-              children: [
-                ClipRRect(
-                  borderRadius:
-                      const BorderRadius.horizontal(left: Radius.circular(AppTheme.radiusCard)),
-                  child: PropertyImage(
-                    imageUrl: property.imageUrl,
-                    propertyType: property.type,
-                    height: 120,
-                    width: 120,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                if (property.hasVirtualTour) const Positioned(left: 8, bottom: 8, child: TourBadge()),
-              ],
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: 120,
+              child: PropertyImage(
+                imageUrl: property.imageUrl,
+                propertyType: property.type,
+                height: double.infinity,
+                width: 120,
+                fit: BoxFit.cover,
+              ),
             ),
-            // Content Right Side
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(12.0),
+            if (property.hasVirtualTour) const Positioned(left: 8, bottom: 8, child: TourBadge()),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(132, 12, 12, 12),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 96),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  property.title,
-                                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.2),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              if (property.showVerificationBadge && property.verificationBadgeLabel != null) ...[
-                                const SizedBox(width: 6),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 6, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: AppTheme.verifiedBadgeBlue.withAlpha(
-                                        ((0.2) * 255).toInt()),
-                                    borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(
-                                        color: AppTheme.verifiedBadgeBlue.withAlpha(
-                                            ((0.5) * 255).toInt())),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(LucideIcons.badgeCheck,
-                                          size: 12, color: AppTheme.verifiedBadgeBlue),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        property.verificationBadgeLabel!,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .labelSmall
-                                            ?.copyWith(
-                                              color: AppTheme.verifiedBadgeBlue,
-                                              fontWeight: FontWeight.w600,
-                                              fontSize: 11,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ],
+                          child: Text(
+                            property.title,
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.2),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        const SizedBox(width: 4),
                         SaveButton(propertyId: property.id, size: 18),
                       ],
                     ),
-                    if (property.realEstateCompanyName != null &&
-                        property.realEstateCompanyName!.trim().isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        property.realEstateCompanyName!,
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodySmall
-                            ?.copyWith(
-                              fontSize: 12,
-                              color: AppTheme.textSecondary,
+                    if (company.isNotEmpty || verified) ...[
+                      const SizedBox(height: 3),
+                      Row(
+                        children: [
+                          if (company.isNotEmpty)
+                            Flexible(
+                              child: Text(
+                                company,
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 12, color: AppTheme.textSecondary),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                          if (verified) ...[
+                            if (company.isNotEmpty) const SizedBox(width: 4),
+                            Tooltip(
+                              message: property.verificationBadgeLabel!,
+                              child: const Icon(LucideIcons.badgeCheck, key: Key('card-verified'), size: 14, color: AppTheme.verifiedBadgeBlue),
+                            ),
+                            if (company.isEmpty) ...[
+                              const SizedBox(width: 4),
+                              Text(
+                                property.verificationBadgeLabel!,
+                                style: const TextStyle(color: AppTheme.verifiedBadgeBlue, fontWeight: FontWeight.w600, fontSize: 11),
+                              ),
+                            ],
+                          ],
+                        ],
                       ),
                     ],
                     const SizedBox(height: 4),
                     Text(
                       property.location,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyMedium
-                          ?.copyWith(fontSize: 12),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 12),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -357,23 +330,17 @@ class PropertyCard extends StatelessWidget {
                     Row(
                       children: [
                         if (property.hasRooms) ...[
-                          _buildSpec(
-                              context, LucideIcons.bed, '${property.bedrooms}',
-                              isSmall: true),
+                          _buildSpec(context, LucideIcons.bed, '${property.bedrooms}', isSmall: true),
                           const SizedBox(width: 12),
-                          _buildSpec(
-                              context, LucideIcons.bath, '${property.bathrooms}',
-                              isSmall: true),
+                          _buildSpec(context, LucideIcons.bath, '${property.bathrooms}', isSmall: true),
                           const SizedBox(width: 12),
                         ] else if (property.floorLabel != null) ...[
                           _buildSpec(context, LucideIcons.layers, property.floorLabel!, isSmall: true),
                           const SizedBox(width: 12),
                         ],
-                        _buildSpec(context, LucideIcons.maximize,
-                            '${property.area} m²',
-                            isSmall: true),
+                        _buildSpec(context, LucideIcons.maximize, '${property.area} m²', isSmall: true),
                       ],
-                    )
+                    ),
                   ],
                 ),
               ),

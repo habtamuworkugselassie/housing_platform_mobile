@@ -88,16 +88,16 @@ class _PropertiesBrowseState extends ConsumerState<PropertiesBrowse> {
                 ),
               ),
             ),
-            if (propertyState.error != null)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text('${propertyState.error}', style: const TextStyle(color: AppTheme.error)),
-                ),
-              ),
             if (propertyState.isLoading && propertyState.properties.isEmpty)
               const SliverFillRemaining(
                 child: Center(child: CircularProgressIndicator()),
+              )
+            // Nothing could be loaded: say so once, with a way to try again (not "no properties",
+            // which would be untrue).
+            else if (propertyState.error != null && propertyState.properties.isEmpty)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: LoadErrorView(key: const Key('properties-error'), onRetry: () => notifier.applyFilters(filters)),
               )
             else if (propertyState.properties.isEmpty)
               SliverFillRemaining(

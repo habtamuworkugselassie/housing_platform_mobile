@@ -94,12 +94,22 @@ class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScr
     }
   }
 
+  /// The photos and videos of the cover. The logo has its own place beside the name, so it is
+  /// left out when there is anything else to show: a logo stretched across the cover (often dark
+  /// artwork on a transparent background) reads as a broken picture.
   List<OrganizationMediaItem> get _galleryMedia {
     final media = _organization?.media ?? [];
-    if (media.isEmpty && _organization?.logoUrl != null) {
-      return [OrganizationMediaItem(url: _organization!.logoUrl, mediaKind: 'IMAGE')];
+    final logo = _organization?.logoUrl;
+    if (media.isEmpty && logo != null) {
+      return [OrganizationMediaItem(url: logo, mediaKind: 'IMAGE')];
     }
-    return media;
+    final photos = [for (final m in media) if (!_isLogo(m)) m];
+    return photos.isEmpty ? media : photos;
+  }
+
+  bool _isLogo(OrganizationMediaItem m) {
+    final logo = _organization?.logoUrl;
+    return logo != null && logo.isNotEmpty && m.url != null && !m.isVideo && mediaUrl(m.url) == mediaUrl(logo);
   }
 
   @override
@@ -203,11 +213,18 @@ class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScr
                         ),
                       )
                     else if (currentMediaUrl != null && currentMediaUrl.isNotEmpty)
-                      Image.network(
-                        currentMediaUrl,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => _placeholderMedia(org),
-                      )
+                      // A photo fills the cover; a logo (all a company may have) is shown whole, on white.
+                      _isLogo(currentMedia!)
+                          ? Container(
+                              color: Colors.white,
+                              padding: const EdgeInsets.fromLTRB(48, 28, 48, 84),
+                              child: Image.network(currentMediaUrl, fit: BoxFit.contain, errorBuilder: (_, __, ___) => _placeholderMedia(org)),
+                            )
+                          : Image.network(
+                              currentMediaUrl,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => _placeholderMedia(org),
+                            )
                     else
                       _placeholderMedia(org),
                     Positioned(
@@ -226,13 +243,15 @@ class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScr
                         child: Row(
                           children: [
                             if (org.logoUrl != null)
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
+                              // On white: many logos are dark artwork with no background of their own.
+                              Container(
+                                width: 48,
+                                height: 48,
+                                padding: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
                                 child: Image.network(
                                   mediaUrl(org.logoUrl)!,
-                                  width: 48,
-                                  height: 48,
-                                  fit: BoxFit.cover,
+                                  fit: BoxFit.contain,
                                   errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                                 ),
                               )
@@ -360,7 +379,11 @@ class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScr
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: FactRows({
                 'Type': organizationTypeLabel(org.type),
-                if (org.registrationNumber != null && org.registrationNumber!.trim().isNotEmpty)
+                // A number still waiting for the real one (the confirmed-sponsors list writes
+                // "CONFIRMED-..." until then) is not shown as if it were a registration.
+                if (org.registrationNumber != null &&
+                    org.registrationNumber!.trim().isNotEmpty &&
+                    !org.registrationNumber!.toUpperCase().startsWith('CONFIRMED-'))
                   'Registration number': org.registrationNumber!,
                 if (org.displayLocation.trim().isNotEmpty) 'Address': org.displayLocation,
               }),

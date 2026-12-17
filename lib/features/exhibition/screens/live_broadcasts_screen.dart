@@ -95,7 +95,9 @@ class _LiveBroadcastsScreenState extends ConsumerState<LiveBroadcastsScreen> {
             Padding(
               padding: EdgeInsets.fromLTRB(16, widget.showBackButton ? 0 : 12, 16, 12),
               child: SectionHeader(
-                eyebrow: 'Live from the expo',
+                // Short on purpose: on the tab, the language, saved and account buttons float over
+                // the top right of this line.
+                eyebrow: 'Expo',
                 title: 'Live now',
                 subtitle: 'Watch exhibitors and organizers broadcasting from the floor, or go live from your own booth.',
                 action: !widget.showBackButton
