@@ -119,15 +119,10 @@
   ]
  },
  {
-  "text": "API: {1}",
-  "files": [
-   "lib/features/profile/screens/profile_screen.dart"
-  ]
- },
- {
   "text": "About",
   "files": [
    "lib/features/marketplace/screens/organization_detail_screen.dart",
+   "lib/features/profile/screens/profile_screen.dart",
    "lib/features/property/screens/building_detail_screen.dart"
   ]
  },
@@ -1376,6 +1371,12 @@
   ]
  },
  {
+  "text": "By continuing you agree to our",
+  "files": [
+   "lib/core/widgets/legal_links.dart"
+  ]
+ },
+ {
   "text": "By continuing you create an Ethio Build Connect buyer account and accept the platform terms.",
   "files": [
    "lib/features/purchase/widgets/purchase_account_step.dart"
@@ -2044,6 +2045,12 @@
   "files": [
    "lib/features/orders/screens/my_quotes_screen.dart",
    "lib/features/orders/screens/product_order_create_screen.dart"
+  ]
+ },
+ {
+  "text": "Contact support",
+  "files": [
+   "lib/features/profile/screens/profile_screen.dart"
   ]
  },
  {
@@ -3431,6 +3438,7 @@
  {
   "text": "Ethio Build Connect",
   "files": [
+   "lib/core/widgets/legal_links.dart",
    "lib/features/marketplace/screens/home_screen.dart",
    "lib/features/splash/screens/splash_screen.dart",
    "lib/main.dart"
@@ -3458,7 +3466,8 @@
  {
   "text": "Ethio Build Connect {1}",
   "files": [
-   "lib/core/update/app_update.dart"
+   "lib/core/update/app_update.dart",
+   "lib/core/widgets/legal_links.dart"
   ]
  },
  {
@@ -6856,6 +6865,13 @@
   ]
  },
  {
+  "text": "Privacy policy",
+  "files": [
+   "lib/core/widgets/legal_links.dart",
+   "lib/features/profile/screens/profile_screen.dart"
+  ]
+ },
+ {
   "text": "Problem reported",
   "files": [
    "lib/features/workspace/screens/seller_order_detail_screen.dart"
@@ -9122,6 +9138,13 @@
   "text": "Terms buyers should know",
   "files": [
    "lib/features/workspace/banking/financing_offers_screen.dart"
+  ]
+ },
+ {
+  "text": "Terms of use",
+  "files": [
+   "lib/core/widgets/legal_links.dart",
+   "lib/features/profile/screens/profile_screen.dart"
   ]
  },
  {

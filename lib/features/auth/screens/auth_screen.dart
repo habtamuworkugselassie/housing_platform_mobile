@@ -1,3 +1,4 @@
+import '../../../core/widgets/legal_links.dart';
 import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:housing_platform_mobile/core/i18n/text.dart';
@@ -296,6 +297,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                         strokeWidth: 2, color: Colors.white))
                 : const Text('Login'),
           ),
+          const SizedBox(height: 16),
+          const LegalAgreementNote(),
         ],
       ),
     );
@@ -414,6 +417,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                         strokeWidth: 2, color: Colors.white))
                 : const Text('Create account'),
           ),
+          const SizedBox(height: 16),
+          const LegalAgreementNote(),
         ],
       ),
     );
