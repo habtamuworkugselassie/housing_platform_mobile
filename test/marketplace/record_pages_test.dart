@@ -230,7 +230,7 @@ void main() {
       expect(property({}).hasVirtualTour, isFalse);
       expect(property({'hasVirtualTour': false}).hasVirtualTour, isFalse);
       expect(property({'hasVirtualTour': true}).hasVirtualTour, isTrue);
-      expect(property({}).tourUrl, '${ApiConfig.baseOrigin}/properties/p1/tour');
+      expect(property({}).tourUrl, '${ApiConfig.baseOrigin}/marketplace/properties/p1/tour');
     });
 
     test('the tour parses its scenes in order and its link', () {
@@ -284,7 +284,7 @@ void main() {
       await tester.ensureVisible(find.byKey(const Key('property-tour-start')));
       await tester.tap(find.byKey(const Key('property-tour-start')));
       await settle(tester);
-      expect(opened.single.toString(), '${ApiConfig.baseOrigin}/properties/p1/tour');
+      expect(opened.single.toString(), '${ApiConfig.baseOrigin}/marketplace/properties/p1/tour');
 
       await tester.ensureVisible(find.byKey(const Key('property-hero-tour')));
       await tester.tap(find.byKey(const Key('property-hero-tour')));
@@ -394,7 +394,7 @@ void main() {
     await tester.scrollUntilVisible(find.byKey(const Key('building-tour-start')), 300, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.byKey(const Key('building-tour-start')));
     await tester.pumpAndSettle();
-    expect(opened?.path, '/buildings/b1/tour');
+    expect(opened?.path, '/marketplace/buildings/b1/tour');
   });
 
   testWidgets('a photo opens full screen on top, and the close button closes it', (tester) async {

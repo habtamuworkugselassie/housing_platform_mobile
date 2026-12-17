@@ -107,7 +107,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
     }
   }
 
-  String get _webUrl => '${ApiConfig.baseOrigin}/properties/${property.id}';
+  String get _webUrl => '${ApiConfig.baseOrigin}/marketplace/properties/${property.id}';
 
   Future<void> _openTour() async {
     setState(() => _tourError = null);
