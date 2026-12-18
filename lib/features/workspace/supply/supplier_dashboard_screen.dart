@@ -30,6 +30,7 @@ class _SupplierDashboardScreenState extends ConsumerState<SupplierDashboardScree
   List<MaterialOrder> _all = const [];
   List<InventoryItem>? _stock;
   String? _loadError;
+  String? _supplierId;
   String? _stockError;
 
   @override
@@ -46,6 +47,7 @@ class _SupplierDashboardScreenState extends ConsumerState<SupplierDashboardScree
     final service = ref.read(constructionServiceProvider);
     try {
       final supplier = await service.mySupplier();
+      _supplierId = supplier.id;
       final results = await Future.wait([
         service.materialOrders(supplierId: supplier.id, size: 10, sort: 'orderDate,desc'),
         service.materialOrders(supplierId: supplier.id, size: 1000),
@@ -122,7 +124,7 @@ class _SupplierDashboardScreenState extends ConsumerState<SupplierDashboardScree
                       if (recent.isEmpty)
                         const Text('No orders yet.', style: TextStyle(color: AppTheme.textSecondary))
                       else
-                        for (final o in recent) MaterialOrderRow(o),
+                        for (final o in recent) MaterialOrderRow(o, mySupplierId: _supplierId, onChanged: _load),
                       AttentionRow(
                           key: const Key('supplier-go-orders'), icon: LucideIcons.truck, label: 'All material orders', onTap: () => _go(const MaterialOrdersScreen())),
                       const SectionTitle('Inventory'),
