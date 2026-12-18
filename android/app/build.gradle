@@ -29,7 +29,7 @@ if (flutterVersionName == null) {
 }
 
 android {
-    namespace "com.ethio_properties.housing_platform_mobile"
+    namespace "com.ethiobuildconnect.app"
     compileSdkVersion flutter.compileSdkVersion
     ndkVersion flutter.ndkVersion
 
@@ -47,7 +47,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.ethio_properties.housing_platform_mobile"
+        applicationId "com.ethiobuildconnect.app"
         // LiveKit / flutter_webrtc requires API 21+. Keep whichever is higher.
         minSdkVersion Math.max(flutter.minSdkVersion, 21)
         targetSdkVersion flutter.targetSdkVersion

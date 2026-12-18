@@ -62,6 +62,13 @@ class FakeLive extends LiveService {
   Future<List<LiveBroadcast>> listLive() async => live;
   @override
   Future<List<LiveBroadcast>> listReplays() async => replaysFail ? throw Exception('offline') : replays;
+  final reports = <Map<String, String?>>[];
+  String? reportFails;
+  @override
+  Future<void> reportBroadcast(String id, {required String reason, String? details}) async {
+    if (reportFails != null) throw Exception(reportFails);
+    reports.add({'id': id, 'reason': reason, 'details': details});
+  }
 }
 
 Future<void> pump(WidgetTester tester, Widget screen, {FakeExpo? expo, MemoryBadgeStore? store, FakeLive? live}) async {
@@ -162,6 +169,49 @@ void main() {
       expect(find.text('Replays'), findsOneWidget);
       expect(find.byKey(const Key('replay-r1')), findsOneWidget);
       expect(find.text('No live streams right now'), findsNothing);
+    });
+
+    testWidgets('a replay can be reported: a reason is required, and the report is sent', (tester) async {
+      final live = FakeLive()..replays = [replay];
+      await pump(tester, const LiveBroadcastsScreen(showBackButton: false), live: live);
+      await tester.tap(find.byKey(const Key('report-replay-r1')));
+      await tester.pumpAndSettle();
+      expect(find.text('Report this broadcast'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('report-send')));
+      await tester.pump();
+      expect(find.text('Choose a reason.'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('report-reason-OTHER')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('report-send')));
+      await tester.pump();
+      expect(find.text('Tell us what is wrong with this broadcast.'), findsOneWidget);
+      expect(live.reports, isEmpty);
+
+      await tester.enterText(find.byKey(const Key('report-details')), 'Shows a fake offer');
+      await tester.tap(find.byKey(const Key('report-send')));
+      await tester.pumpAndSettle();
+      expect(live.reports.single, {'id': 'r1', 'reason': 'OTHER', 'details': 'Shows a fake offer'});
+      expect(find.text('Thank you. Your report was sent.'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('report-done')));
+      await tester.pumpAndSettle();
+      expect(find.text('Report this broadcast'), findsNothing);
+    });
+
+    testWidgets('a report the server refuses shows its message in the form', (tester) async {
+      final live = FakeLive()
+        ..replays = [replay]
+        ..reportFails = 'You have sent several reports already. We are looking at them.';
+      await pump(tester, const LiveBroadcastsScreen(showBackButton: false), live: live);
+      await tester.tap(find.byKey(const Key('report-replay-r1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('report-reason-HARASSMENT')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('report-send')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('report-error')), findsOneWidget);
+      expect(find.text('Report this broadcast'), findsOneWidget);
     });
 
     testWidgets('with no live stream and no replay the empty state stays; a replay failure does not break the tab', (tester) async {

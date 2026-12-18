@@ -3,7 +3,7 @@
 -dontwarn io.flutter.**
 
 # Keep application class (MainActivity, etc.)
--keep class com.ethio_properties.housing_platform_mobile.** { *; }
+-keep class com.ethiobuildconnect.app.** { *; }
 
 # Keep native methods
 -keepclasseswithmembernames class * {

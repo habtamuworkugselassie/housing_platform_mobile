@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.ethio_properties.housing_platform_mobile">
+    package="com.ethiobuildconnect.app">
 
     <!-- Required for internet access -->
     <uses-permission android:name="android.permission.INTERNET" />

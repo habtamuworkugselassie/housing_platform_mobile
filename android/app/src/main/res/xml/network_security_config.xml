@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Allow cleartext HTTP so the app can call http://DROPLET_IP:8080 when built with dart-define API_BASE_URL.
-     For production, prefer HTTPS and a proper domain. -->
+<!-- Release builds talk HTTPS only and trust only the system's certificates. A debug build gets a
+     looser copy (src/debug/res/xml) so it can reach a backend on http://<ip>:8080. -->
 <network-security-config>
-    <base-config cleartextTrafficPermitted="true">
+    <base-config cleartextTrafficPermitted="false">
         <trust-anchors>
             <certificates src="system" />
-            <certificates src="user" />
         </trust-anchors>
     </base-config>
 </network-security-config>

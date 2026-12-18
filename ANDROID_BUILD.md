@@ -134,7 +134,7 @@ Uses `http://localhost:8080/api/v1` (default in `lib/core/network/api_config.dar
 
 ## 4. Network security (Android)
 
-- **HTTP**: This project allows cleartext traffic (`network_security_config.xml` + `usesCleartextTraffic`) so that release builds can call `http://DROPLET_IP:8080` without errors. For production, prefer HTTPS and a proper domain.
+- **HTTP**: a **release** build talks HTTPS only (`android/app/src/main/res/xml/network_security_config.xml`), so `--dart-define=API_BASE_URL=http://...` works only in a **debug** build (`flutter run`, `flutter build apk --debug`), which has its own looser copy in `android/app/src/debug/res/xml`. The `http://` examples in this file are for debug builds.
 - **HTTPS**: No extra config needed; use `https://` in `API_BASE_URL`.
 
 ## 5. Checklist before release

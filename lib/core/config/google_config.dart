@@ -13,7 +13,7 @@ class GoogleConfig {
 
   static const String webClientId = String.fromEnvironment(
     'GOOGLE_WEB_CLIENT_ID',
-    defaultValue: '206754264893-5a744d6jfq3h6n6hhhs3ghtita301l0l.apps.googleusercontent.com',
+    defaultValue: '43280441005-een68a92lo3mkej19jtdhgqaaeb4dvp6.apps.googleusercontent.com',
   );
 
   /// The iOS OAuth client (Google Cloud > Credentials > iOS, bundle id

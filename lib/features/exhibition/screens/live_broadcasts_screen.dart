@@ -12,6 +12,7 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/custom_back_button.dart';
 import 'go_live_screen.dart';
 import 'live_viewer_screen.dart';
+import '../widgets/report_broadcast_sheet.dart';
 import '../../../core/widgets/brand.dart';
 
 /// Public wall of currently-live streams, with a shortcut to start your own.
@@ -200,6 +201,13 @@ class _LiveBroadcastsScreenState extends ConsumerState<LiveBroadcastsScreen> {
               ),
             ),
             const Icon(LucideIcons.externalLink, size: 18, color: AppTheme.textSecondary),
+            IconButton(
+              key: Key('report-replay-${b.id}'),
+              tooltip: trn('Report this broadcast'),
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(LucideIcons.flag, size: 18, color: AppTheme.textSecondary),
+              onPressed: () => showReportBroadcastSheet(context, b),
+            ),
           ],
         ),
       ),

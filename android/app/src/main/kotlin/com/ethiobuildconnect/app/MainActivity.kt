@@ -1,4 +1,4 @@
-package com.ethio_properties.housing_platform_mobile
+package com.ethiobuildconnect.app
 
 import io.flutter.embedding.android.FlutterActivity
 

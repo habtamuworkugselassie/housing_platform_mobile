@@ -76,7 +76,7 @@ the value the backend verifies (`GOOGLE_OAUTH_CLIENT_ID`) and the web app uses
 (`VITE_GOOGLE_CLIENT_ID`). In the same Google Cloud project:
 
 1. **Android**: Credentials → Create OAuth client → *Android*; package name
-   `com.ethio_properties.housing_platform_mobile`, plus the SHA-1 of every signing key (debug,
+   `com.ethiobuildconnect.app`, plus the SHA-1 of every signing key (debug,
    upload/release, and Play App Signing). No file needs to be added to the repo.
 2. **iOS**: Credentials → Create OAuth client → *iOS* with the bundle id. Then in
    `ios/Runner/Info.plist` add `GIDClientID` = the iOS client id and a `CFBundleURLTypes` entry

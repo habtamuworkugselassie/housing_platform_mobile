@@ -14,54 +14,52 @@ declarations both stores now require, and the blockers to clear first.
 | Field | Value |
 |---|---|
 | App name | **Ethio Build Connect** |
-| Android application id | `com.ethio_properties.housing_platform_mobile` |
+| Android application id | `com.ethiobuildconnect.app` |
 | iOS bundle id | `com.ethiobuildconnect.housingplatformapp` |
-| Version (pubspec) | `1.0.1+2` → marketing version `1.0.1`, build `2`. Codemagic reads both from `pubspec.yaml` (iOS takes the build number from TestFlight instead) |
+| Version (pubspec) | `version: <name>+<build>` in `pubspec.yaml` (`1.2.0+7` on 2026-12-18). Codemagic reads both from there (iOS takes the build number from TestFlight instead) |
 | Launcher icon | `assets/branding/ethio-build-connect-logo.png` (via `flutter_launcher_icons`) |
 
 The application/bundle IDs are permanent once published — don't change them.
 
+The Android id was `com.ethio_properties.housing_platform_mobile` up to version 1.2.0 (7), which
+was only ever distributed as an APK from the download page. Android treats the new id as a
+different app: the first APK built with it installs beside the old one instead of updating it, so
+people with the old APK uninstall it and sign in again in the new one. The Android OAuth client
+for Google sign-in must also be created again for the new package name
+(`docs/PURCHASE_ORDERS_MOBILE.md`, "Google sign-in setup").
+
 ---
 
-## 1. Blockers to clear BEFORE you submit
+## 1. What the stores check, and where each one stands (2026-12-18)
 
-These will get the app **rejected** or make it unusable if ignored.
+| Requirement | State |
+|---|---|
+| HTTPS only | **Done.** The app's default API is `https://ethiobuildconnect.et/api/v1`. A release build refuses plain HTTP and trusts only system certificates (`android/app/src/main/res/xml/network_security_config.xml`); only a debug build allows HTTP (`src/debug/res/xml`). |
+| Privacy policy | **Done.** `https://ethiobuildconnect.et/privacy` covers account data, camera, microphone and live video. |
+| Account deletion in the app | **Done.** Profile → Delete account (`DELETE /users/me`). |
+| Account deletion on the web | **Done once the frontend is deployed.** `https://ethiobuildconnect.et/delete-account` explains the app, website and email routes and what is kept. Give this address to Play ("Delete account URL") and to App Store Connect. |
+| Reporting user-generated content | **Done once the backend is deployed.** A flag button on the live viewer and on every replay opens "Report this broadcast"; admins review reports under Admin → Live broadcasts → Viewer reports and can take the broadcast down. Broadcasts also need an organizer's approval before going live. |
+| Target API level | The build targets whatever the Flutter in `codemagic.yaml` targets (API 36 with Flutter 3.44+). Check the Console's "Target API level" notice before each release. |
+| 16 KB memory pages | **Checked** on the 1.2.0 (7) arm64 APK: every native library, WebRTC included, is aligned to 16 KB or more. Recheck after a Flutter or `livekit_client` upgrade. |
+| LiveKit reachable | The live feature needs the LiveKit server up over TLS at review time, or switch live off in Admin → Display settings so reviewers do not meet a dead screen. |
 
-### 1a. HTTPS backend (critical) 🚨
-The app currently points at a cleartext HTTP IP (`http://209.38.204.219:8080`).
-- **Apple** blocks cleartext HTTP by default (App Transport Security). A build
-  talking to `http://<ip>` will fail network calls and be **rejected**.
-- **Android** works today only because the manifest sets
-  `usesCleartextTraffic="true"` — acceptable for side-loading, but poor practice
-  for a public release.
+### What only the account owner can do
 
-**Fix:** put the backend behind a domain with TLS (e.g. `https://api.ethiobuildconnect.et`)
-and build with that URL:
-```bash
---dart-define=API_BASE_URL=https://api.ethiobuildconnect.et/api/v1
-```
-Then remove `android:usesCleartextTraffic="true"` from the Android manifest.
-(If you truly must ship cleartext temporarily, iOS needs an ATS exception in
-`Info.plist` — Apple requires a written justification and often rejects it, so
-HTTPS is the real answer.)
+1. **Play Console developer account** ($25 once) with identity verification. An organisation account
+   (Dream Team Trading PLC) needs a D-U-N-S number; a personal account created since late 2023 must
+   run a closed test with real testers before production (Google's rule: check the current numbers
+   in the Console; it was 12 testers for 14 days).
+2. **Upload keystore** in Codemagic as `ethiobuildconnect_keystore`, and a Google Cloud service
+   account with access to the app in the Codemagic group `google_play`
+   (`GCLOUD_SERVICE_ACCOUNT_CREDENTIALS`). Google requires the first `.aab` of a new app to be
+   uploaded by hand in the Console; after that the `android-internal` workflow publishes.
+3. **A test login for reviewers** (§8) and the screenshots and feature graphic (§4).
 
-### 1b. Privacy policy URL (mandatory) 🚨
-Both stores require a public privacy-policy URL, and it's non-negotiable here
-because the app collects **account data** (name, email, phone) and **camera/mic**
-for live broadcasting. Host one at e.g. `https://ethiobuildconnect.et/privacy`
-and have it cover: what's collected, why, retention, third parties (LiveKit for
-live video), and how users request deletion.
+### The Play build and the download-page APK are signed differently
 
-### 1c. Live streaming needs LiveKit reachable
-The live feature only works against a deployed LiveKit server (see the backend
-`infra/livekit/`). Reviewers **will** try it, so it must be live and reachable
-over TLS/WSS at review time — or the feature must be toggled off in Admin →
-Display Settings so it isn't visible during review. Decide which before you submit.
-
-### 1d. Account deletion (both stores now require it)
-If the app supports sign-in, Apple and Google require an **in-app way to delete
-the account** (or a clearly linked web flow). Make sure Profile → delete account
-exists, or provide a deletion URL in both listings.
+Play re-signs the app with its own key. A phone that has the APK from `download.html` cannot update
+to the Play build: the person uninstalls the APK first. Say so on the download page when the Play
+listing goes live, and stop publishing new APKs if Play becomes the only channel.
 
 ---
 
@@ -133,7 +131,7 @@ sideload APK is signed with a dedicated keystore (`sideload-keystore.jks`, alias
 flutter build appbundle \
   --release \
   --build-name=1.0.1 --build-number=2 \
-  --dart-define=API_BASE_URL=https://api.ethiobuildconnect.et/api/v1
+  --dart-define=API_BASE_URL=https://ethiobuildconnect.et/api/v1
 # output: build/app/outputs/bundle/release/app-release.aab
 ```
 This is a **minified/R8** release; `android/app/proguard-rules.pro` now keeps the
@@ -153,7 +151,14 @@ show at runtime.
      signed-in features and the "Go live" flow. Note in review comments that live
      broadcasting requires an approved request (or that an organizer approves).
    - **Target audience & content** — not directed at children.
-   - **Privacy policy** URL (§1b).
+   - **Privacy policy** URL: `https://ethiobuildconnect.et/privacy`.
+   - **Data deletion**: account-deletion URL `https://ethiobuildconnect.et/delete-account`.
+   - **Ads**: the app contains no ads.
+   - **Financial features**: declare that the app shows information about bank loans and
+     mortgages from partner banks; it does not itself lend. Property and goods are physical, so
+     Google Play Billing does not apply to those payments.
+   - **User-generated content**: live video is approved by an organizer before it is shown, can
+     be reported from the viewer and from each replay, and is taken down by admins.
    - **Store listing** assets + copy — §4 and §6.
 4. Promote to **Closed → Open → Production** as you gain confidence.
 
@@ -200,12 +205,14 @@ Answer these consistently across both stores and your privacy policy.
   user broadcasts live or submits video feedback.
 - **Diagnostics:** none beyond standard crash/network (no analytics SDK is bundled).
 - Data is sent over the network to the backend and, for live, to the LiveKit
-  server. Encrypted in transit (once §1a HTTPS is done).
+  server. Encrypted in transit (HTTPS and WebRTC).
 
 **Google Play → Data safety**
 - Personal info: Name, Email address, Phone number → *Collected*, purpose
   "Account management / App functionality", **not shared**, encrypted in transit,
-  user can request deletion (§1d).
+  user can request deletion (in the app, or `https://ethiobuildconnect.et/delete-account`).
+- Financial info → *Purchase history* (orders and payments made through the platform), purpose
+  "App functionality". Card numbers are entered on the payment provider's page, not in the app.
 - Photos and videos, and Voice/audio → *Collected*, purpose "App functionality"
   (live broadcasting / feedback). Not shared for advertising.
 - Data is not used for tracking/ads.
@@ -295,7 +302,7 @@ Requires a **Mac with Xcode** and an **Apple Developer Program** membership ($99
    ```bash
    flutter build ipa --release \
      --build-name=1.0.1 --build-number=2 \
-     --dart-define=API_BASE_URL=https://api.ethiobuildconnect.et/api/v1
+     --dart-define=API_BASE_URL=https://ethiobuildconnect.et/api/v1
    ```
    Then open `build/ios/archive/Runner.xcarchive` in Xcode Organizer (or use
    `xcrun altool`/Transporter) and **upload to App Store Connect**.
@@ -320,17 +327,20 @@ account. To review live video:
 - Broadcasting requires organizer approval before it goes live; we have
   pre-approved a stream / an organizer will approve during review.
 User-generated broadcasts and video feedback are admin-moderated before they
-appear publicly.
+appear publicly. Any viewer can report a broadcast or a replay with the flag
+button on the player and on each replay; our admins review reports and remove
+broadcasts that break the rules.
+Account deletion: Profile -> Delete account, or https://ethiobuildconnect.et/delete-account
 ```
 
 ---
 
 ## 9. Final pre-submission checklist
 
-- [ ] Backend served over **HTTPS**; app built with the HTTPS `API_BASE_URL`; Android cleartext flag removed (§1a).
-- [ ] **Privacy policy** URL live (§1b).
-- [ ] **Account deletion** available in-app or via linked URL (§1d).
-- [ ] LiveKit reachable over TLS at review time, or live toggled off (§1c).
+- [ ] Backend with broadcast reports (migration `V116`) and frontend with `/delete-account` are **deployed** before the build is submitted.
+- [ ] **Privacy policy** and **delete-account** URLs open in a private browser window.
+- [ ] LiveKit reachable over TLS at review time, or live toggled off (§1).
+- [ ] Report a test broadcast from the app and see it under Admin → Live broadcasts → Viewer reports.
 - [ ] Release build **tested on a real device** (Android R8 + iOS), live path included.
 - [ ] `key.properties` + keystore created, backed up, **not committed**.
 - [ ] Build number incremented for this upload.
