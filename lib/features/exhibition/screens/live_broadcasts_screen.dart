@@ -1,4 +1,5 @@
 import 'package:housing_platform_mobile/core/services/report_service.dart';
+import 'package:housing_platform_mobile/core/widgets/report_sheet.dart';
 import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/network/media_helper.dart';
@@ -13,7 +14,6 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/custom_back_button.dart';
 import 'go_live_screen.dart';
 import 'live_viewer_screen.dart';
-import '../widgets/report_broadcast_sheet.dart';
 import '../../../core/widgets/brand.dart';
 
 /// Public wall of currently-live streams, with a shortcut to start your own.
@@ -211,10 +211,11 @@ class _LiveBroadcastsScreenState extends ConsumerState<LiveBroadcastsScreen> {
             const Icon(LucideIcons.externalLink, size: 18, color: AppTheme.textSecondary),
             IconButton(
               key: Key('report-replay-${b.id}'),
-              tooltip: trn('Report this broadcast'),
+              tooltip: trn('Report'),
               visualDensity: VisualDensity.compact,
               icon: const Icon(LucideIcons.flag, size: 18, color: AppTheme.textSecondary),
-              onPressed: () => showReportBroadcastSheet(context, b),
+              // The same form as everywhere else; a reported replay leaves this person's list.
+              onPressed: () => showReportSheet(context, target: ReportTarget.liveBroadcast, targetId: b.id, title: b.title),
             ),
           ],
         ),
