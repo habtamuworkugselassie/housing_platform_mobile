@@ -14,14 +14,16 @@ declarations both stores now require, and the blockers to clear first.
 | Field | Value |
 |---|---|
 | App name | **Ethio Build Connect** |
-| Android application id | `com.ethiobuildconnect.app` (the owner's choice, 2026-12-18) |
-| iOS bundle id | `com.ethiobuildconnect.housingplatformapp` |
+| Android application id | `com.ethiobuildconnect.app` |
+| iOS bundle id | `com.ethiobuildconnect.app` |
 | Version (pubspec) | `1.3.0+8`: marketing version `1.3.0`, build `8`. Codemagic reads both from `pubspec.yaml` (iOS takes the build number from TestFlight instead) |
 | Launcher icon | `assets/branding/app-icon.png` (via `flutter_launcher_icons`) |
 | Devices | Android phones and tablets; iPhone only for the first release (`TARGETED_DEVICE_FAMILY = 1`), so no iPad screenshots are needed |
 
-The two ids differ, which the stores allow, and each is permanent once the first build is uploaded:
-do not change them. The Kotlin `namespace` in `android/app/build.gradle` is `com.ethiobuildconnect.app`
+Both ids are the same, and each is permanent once the first build is uploaded: do not change them.
+The iPhone id was `com.ethiobuildconnect.housingplatformapp` until 2026-12-18; anything registered
+at Apple or Google under that name (the App ID, an App Store Connect app record, the Sign in with
+Apple setting, an iOS OAuth client) has to be created again under the new one. The Kotlin `namespace` in `android/app/build.gradle` is `com.ethiobuildconnect.app`
 too. Up to 1.2.0 (7) the Android id was `com.ethio_properties.housing_platform_mobile`, only ever
 distributed as an APK: Android treats the new id as a different app, so people with the old APK
 uninstall it and sign in again in the new one.
@@ -48,7 +50,7 @@ the APK: an APK signed with the sideload key and the Play build cannot update ea
 
 ### 1a. Sign in with Apple: one-time setup (owner)
 
-1. developer.apple.com > Certificates, IDs & Profiles > Identifiers > `com.ethiobuildconnect.housingplatformapp`:
+1. developer.apple.com > Certificates, IDs & Profiles > Identifiers > `com.ethiobuildconnect.app`:
    tick **Sign In with Apple**, save. Codemagic fetches a new profile on the next build.
 2. Nothing else is needed to sign in: the server checks the token against the bundle id above.
 3. So that deleting an account also revokes the Apple sign-in (Apple 5.1.1(v)): Keys > create a key
@@ -252,7 +254,7 @@ and the `Podfile` instead of being re-applied on every build.
 Requires a **Mac with Xcode** and an **Apple Developer Program** membership ($99/yr).
 
 1. **App Store Connect:** create the app record with bundle id
-   `com.ethiobuildconnect.housingplatformapp` and name "Ethio Build Connect".
+   `com.ethiobuildconnect.app` and name "Ethio Build Connect".
 2. **Signing:** in Xcode (`ios/Runner.xcworkspace`) set your Team; let Xcode
    manage signing, or create an App Store distribution certificate + provisioning
    profile. The camera/mic usage strings are already in `Info.plist`.

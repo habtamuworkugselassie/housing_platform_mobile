@@ -8,7 +8,7 @@
 #     Teams/App settings → Integrations → App Store Connect, and name it exactly
 #     "AppStoreConnect" (matches `integrations.app_store_connect` below).
 #  3. Create the app record in App Store Connect with bundle id
-#     com.ethiobuildconnect.housingplatformapp, and note its Apple ID (the numeric
+#     com.ethiobuildconnect.app, and note its Apple ID (the numeric
 #     "App Apple ID"); put it in the APP_APPLE_ID variable below.
 #  4. API_BASE_URL below points at the production HTTPS API.
 #  5. (Android) To also push to Play internal testing, create a Google Play
@@ -26,14 +26,14 @@ workflows:
     environment:
       ios_signing:
         distribution_type: app_store
-        bundle_identifier: com.ethiobuildconnect.housingplatformapp
+        bundle_identifier: com.ethiobuildconnect.app
       vars:
-        BUNDLE_ID: "com.ethiobuildconnect.housingplatformapp"
+        BUNDLE_ID: "com.ethiobuildconnect.app"
         APP_APPLE_ID: "0000000000"          # ← replace with your App Store Connect numeric app id
         API_BASE_URL: "https://ethiobuildconnect.et/api/v1"  # production API
         # iPhone "Sign in with Google": needs an iOS OAuth client in the Google Cloud project
         # ethio-build-connect-518112 (Credentials > Create > iOS, bundle id
-        # com.ethiobuildconnect.housingplatformapp), the project the web client now belongs to. Until
+        # com.ethiobuildconnect.app), the project the web client now belongs to. Until
         # it exists the line stays out and the Google button is hidden on iPhone; the client of the
         # previous project cannot be paired with the new web client. To turn it on, add:
         #   GOOGLE_IOS_CLIENT_ID: "<the iOS client id>.apps.googleusercontent.com"
