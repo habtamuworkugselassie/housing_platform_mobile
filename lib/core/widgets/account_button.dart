@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../features/auth/screens/auth_screen.dart';
 import '../../features/bids/screens/my_bids_screen.dart';
+import '../../features/notifications/notifications_screen.dart';
 import '../../features/orders/screens/my_orders_screen.dart';
 import '../../features/orders/screens/my_quotes_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
@@ -16,6 +17,7 @@ import '../../features/workspace/screens/workspace_screen.dart';
 import '../../features/workspace/workspace_providers.dart';
 import '../providers/auth_provider.dart';
 import '../providers/saved_properties_provider.dart';
+import '../services/notification_service.dart';
 import '../theme/theme.dart';
 
 /// The account button that floats at the top right of every tab.
@@ -111,6 +113,7 @@ Future<void> showAccountMenu(BuildContext context) {
                 if (workspace)
                   _item(const Key('menu-workspace'), LucideIcons.building2, 'Company workspace', () => open(const WorkspaceScreen())),
                 _item(const Key('menu-profile'), LucideIcons.user, 'Profile', () => open(const ProfileScreen())),
+                _notificationsItem(ref, () => open(const NotificationsScreen())),
                 _item(const Key('menu-orders'), LucideIcons.package, 'My orders', () => open(const MyOrdersScreen())),
                 _item(const Key('menu-quotes'), LucideIcons.fileText, 'My quotes', () => open(const MyQuotesScreen())),
                 if (bidder) _item(const Key('menu-bids'), LucideIcons.gavel, 'My bids', () => open(const MyBidsScreen())),
@@ -123,6 +126,28 @@ Future<void> showAccountMenu(BuildContext context) {
         );
       },
     ),
+  );
+}
+
+/// "Notifications", with how many are unread.
+Widget _notificationsItem(WidgetRef ref, VoidCallback onTap) {
+  final unread = ref.watch(unreadNotificationsProvider).valueOrNull ?? 0;
+  return ListTile(
+    key: const Key('menu-notifications'),
+    leading: const Icon(LucideIcons.bell, color: AppTheme.primaryColor, size: 20),
+    title: const Text('Notifications', style: TextStyle(fontWeight: FontWeight.w600)),
+    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+      if (unread > 0)
+        Container(
+          key: const Key('menu-notifications-count'),
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+          decoration: BoxDecoration(color: AppTheme.error, borderRadius: BorderRadius.circular(999)),
+          child: m.Text('$unread', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white)),
+        ),
+      const SizedBox(width: 6),
+      const Icon(LucideIcons.chevronRight, size: 18, color: AppTheme.textSecondary),
+    ]),
+    onTap: onTap,
   );
 }
 

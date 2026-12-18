@@ -58,3 +58,5 @@ ios/Runner/GoogleService-Info.plist.local
 
 # Android module build output
 android/build/
+ios/Runner.xcodeproj/project.pbxproj.backup
+ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme.backup

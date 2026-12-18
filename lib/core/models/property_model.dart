@@ -227,7 +227,7 @@ class PropertyModel {
   }
   
   /// The tour alone, full screen, on the website: what the app opens in its in-app browser.
-  String get tourUrl => '${ApiConfig.baseOrigin}/properties/$id/tour';
+  String get tourUrl => '${ApiConfig.baseOrigin}/marketplace/properties/$id/tour';
 
   bool get hasPhone => agent.phone.trim().isNotEmpty;
 

@@ -9,7 +9,7 @@ You need an **Apple Developer account ($99/yr)** but **not** your own Mac.
 
 2. **Create the app in App Store Connect**
    - appstoreconnect.apple.com → My Apps → **+** → New App.
-   - Platform iOS, bundle id **`com.ethiobuildconnect.housingplatformapp`**, name **Ethio Build Connect**.
+   - Platform iOS, bundle id **`com.ethiobuildconnect.app`**, name **Ethio Build Connect**.
    - Open the app → App Information → note the **Apple ID** (a number like `6478…`). This is `APP_APPLE_ID` in `codemagic.yaml`.
 
 3. **App Store Connect API key** (lets Codemagic sign & upload)
@@ -33,7 +33,7 @@ You need an **Apple Developer account ($99/yr)** but **not** your own Mac.
 Android and the website already use Google sign-in. iPhone needs its own OAuth client, once:
 
 1. console.cloud.google.com → the project `ethio-build-connect-518112`, which holds the web client `43280441005-een68a9…` → **APIs & Services → Credentials**.
-2. **Create credentials → OAuth client ID → iOS**. Bundle ID **`com.ethiobuildconnect.housingplatformapp`**; App Store ID and Team ID can be added later.
+2. **Create credentials → OAuth client ID → iOS**. Bundle ID **`com.ethiobuildconnect.app`**; App Store ID and Team ID can be added later.
 3. Copy the **Client ID** (`<number>-<hash>.apps.googleusercontent.com`). It is public, not a secret.
 4. Put it in `GOOGLE_IOS_CLIENT_ID` under `vars` of ios-testflight in `codemagic.yaml` (set to the ethio-build-connect iOS client) and run the workflow. Codemagic rejects an empty value: to turn it off, remove the line.
 

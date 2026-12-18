@@ -1,3 +1,4 @@
+import '../../../core/widgets/legal_links.dart';
 import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import '../../../core/widgets/action_buttons.dart';
 import '../../../core/widgets/custom_back_button.dart';
@@ -11,7 +12,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import '../../../core/models/user_profile_model.dart';
-import '../../../core/network/api_config.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/profile_provider.dart';
 import '../../../core/providers/root_tab_provider.dart';
@@ -184,6 +184,28 @@ class _ProfileContent extends ConsumerWidget {
               onPressed: () => _openAndRefresh(context, ref, PaymentPreferencesScreen(profile: profile)),
             ),
           ]),
+          const SizedBox(height: 16),
+          _ProfileGroup(title: 'About', rows: [
+            _ProfileRow(
+              key: const Key('profile-terms'),
+              icon: LucideIcons.fileText,
+              label: 'Terms of use',
+              onPressed: () => LegalPages.open(LegalPages.terms),
+            ),
+            _ProfileRow(
+              key: const Key('profile-privacy'),
+              icon: LucideIcons.shieldCheck,
+              label: 'Privacy policy',
+              onPressed: () => LegalPages.open(LegalPages.privacy),
+            ),
+            _ProfileRow(
+              key: const Key('profile-support'),
+              icon: LucideIcons.lifeBuoy,
+              label: 'Contact support',
+              hint: LegalPages.supportEmail,
+              onPressed: LegalPages.emailSupport,
+            ),
+          ]),
           const SizedBox(height: 24),
           SecondaryAction(
             key: const Key('profile-logout'),
@@ -202,17 +224,7 @@ class _ProfileContent extends ConsumerWidget {
             child: const Text('Delete my account'),
           ),
           const SizedBox(height: 24),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text(
-              'API: ${ApiConfig.baseOrigin}',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppTheme.textSecondary,
-                    fontSize: 11,
-                  ),
-              textAlign: TextAlign.center,
-            ),
-          ),
+          const Center(child: AppVersionLabel()),
         ],
       ),
     );

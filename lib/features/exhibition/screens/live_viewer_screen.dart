@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart' hide Text;
 import 'package:housing_platform_mobile/core/i18n/i18n.dart';
+import 'package:housing_platform_mobile/core/widgets/report_sheet.dart';
+import 'package:housing_platform_mobile/core/services/report_service.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:livekit_client/livekit_client.dart';
@@ -8,7 +10,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/models/live_broadcast_model.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/widgets/custom_back_button.dart';
-import '../widgets/report_broadcast_sheet.dart';
 
 /// Watch a live broadcast (subscribe-only). Connects to LiveKit with a viewer
 /// token and renders the broadcaster's video track.
@@ -109,11 +110,16 @@ class _LiveViewerScreenState extends ConsumerState<LiveViewerScreen> {
         backgroundColor: Colors.black,
         elevation: 0,
         actions: [
+          // A reported broadcast is closed for this viewer at once and leaves their live wall.
           IconButton(
             key: const Key('report-broadcast'),
-            tooltip: trn('Report this broadcast'),
-            icon: const Icon(LucideIcons.flag, color: Colors.white70),
-            onPressed: () => showReportBroadcastSheet(context, b),
+            tooltip: trn('Report'),
+            icon: const Icon(LucideIcons.flag, size: 20, color: Colors.white),
+            onPressed: () async {
+              final nav = Navigator.of(context);
+              final sent = await showReportSheet(context, target: ReportTarget.liveBroadcast, targetId: b.id, title: b.title);
+              if (sent && mounted) nav.pop();
+            },
           ),
         ],
       ),

@@ -1,3 +1,4 @@
+import 'apple_auth_gateway.dart';
 import '../network/api_client.dart';
 import '../models/auth_model.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -41,6 +42,14 @@ class AuthService {
   /// Sign in (or register as BUYER) with a Google ID token.
   Future<AuthResponse> loginWithGoogle(String idToken) async {
     final response = await _apiClient.post('/auth/google', data: {'idToken': idToken});
+    final authResponse = AuthResponse.fromJson(response.data);
+    await _saveTokens(authResponse);
+    return authResponse;
+  }
+
+  /// Sign in (or register as BUYER) with an Apple ID, on iPhone.
+  Future<AuthResponse> loginWithApple(AppleCredential credential) async {
+    final response = await _apiClient.post('/auth/apple', data: credential.toJson());
     final authResponse = AuthResponse.fromJson(response.data);
     await _saveTokens(authResponse);
     return authResponse;

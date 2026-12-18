@@ -1,11 +1,11 @@
 # Pre-release checklist — Ethio Build Connect (`housing_platform_mobile`)
 
-Use this before uploading to **Google Play** or the **App Store**. Fill the **Evidence** column (screenshot, PR link, or tester initials).
+The full guide is `STORE_SUBMISSION.md`; its section 9 lists what only the owner can do. Use this before uploading to **Google Play** or the **App Store**. Fill the **Evidence** column (screenshot, PR link, or tester initials).
 
 | # | Item | Where / how | Owner | Evidence |
 |---|------|-------------|-------|----------|
 | **Production config** |
-| 1 | API points to **production** HTTPS base URL | `lib/core/network/api_config.dart` uses `String.fromEnvironment('API_BASE_URL', ...)`. Default is a dev/Droplet URL — **store builds must override** with `--dart-define`. | | |
+| 1 | API points to **production** HTTPS base URL | `API_BASE_URL` is passed with `--dart-define`; `codemagic.yaml` sets it to `https://ethiobuildconnect.et/api/v1` in every workflow. | | |
 | 2 | Release build smoke test | Install artifact built with the **same** `dart-define` as upload; verify login, listings, maps, image upload, share/open links. | | |
 | 3 | No debug-only shortcuts | Search for TODO/FIXME, mock auth, hardcoded test users. | | |
 | **Android** |
@@ -20,7 +20,7 @@ Use this before uploading to **Google Play** or the **App Store**. Fill the **Ev
 | **Legal & store listings** |
 | 11 | Privacy policy URL | Live HTTPS page; linked in Play / App Store Connect. | | |
 | 12 | Support contact | Email or URL monitored for store/user issues. | | |
-| 13 | Screenshots & icon | Icon from `flutter_launcher_icons` (`assets/branding/ethio-build-connect-logo.png`). Capture screenshots per store size requirements. | | |
+| 13 | Screenshots & icon | Icon from `flutter_launcher_icons` (`assets/branding/ethio-build-connect-logo.png`). Screenshots, feature graphic and the 512 icon are in `store/`. | | |
 | **Quality** |
 | 14 | Device matrix | At least: one older Android, one current Android, one iPhone size you target; test offline / permissions denied. | | |
 | 15 | Backend / TLS | Prod API certificate valid; CORS/auth if web callbacks matter. | | |

@@ -1,3 +1,5 @@
+import 'package:housing_platform_mobile/core/services/report_service.dart';
+import 'package:housing_platform_mobile/core/widgets/report_sheet.dart';
 import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/network/media_helper.dart';
@@ -12,7 +14,6 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/custom_back_button.dart';
 import 'go_live_screen.dart';
 import 'live_viewer_screen.dart';
-import '../widgets/report_broadcast_sheet.dart';
 import '../../../core/widgets/brand.dart';
 
 /// Public wall of currently-live streams, with a shortcut to start your own.
@@ -94,7 +95,9 @@ class _LiveBroadcastsScreenState extends ConsumerState<LiveBroadcastsScreen> {
             Padding(
               padding: EdgeInsets.fromLTRB(16, widget.showBackButton ? 0 : 12, 16, 12),
               child: SectionHeader(
-                eyebrow: 'Live from the expo',
+                // Short on purpose: on the tab, the language, saved and account buttons float over
+                // the top right of this line.
+                eyebrow: 'Expo',
                 title: 'Live now',
                 subtitle: 'Watch exhibitors and organizers broadcasting from the floor, or go live from your own booth.',
                 action: !widget.showBackButton
@@ -125,7 +128,12 @@ class _LiveBroadcastsScreenState extends ConsumerState<LiveBroadcastsScreen> {
         subtitle: _error!,
       );
     }
-    if (_live.isEmpty && _replays.isEmpty) {
+    // Broadcasts this person reported are gone from their wall.
+    final hidden = ref.watch(hiddenContentProvider);
+    bool shown(LiveBroadcast b) => !hidden.contains(HiddenContentNotifier.keyOf(ReportTarget.liveBroadcast, b.id));
+    final live = _live.where(shown).toList();
+    final replays = _replays.where(shown).toList();
+    if (live.isEmpty && replays.isEmpty) {
       return RefreshIndicator(
         onRefresh: _load,
         child: ListView(
@@ -145,19 +153,19 @@ class _LiveBroadcastsScreenState extends ConsumerState<LiveBroadcastsScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
         children: [
-          if (_live.isEmpty)
+          if (live.isEmpty)
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text('Nobody is live right now. Watch a replay below, or start your own broadcast.',
                   style: TextStyle(color: AppTheme.textSecondary)),
             ),
-          for (final b in _live) Padding(padding: const EdgeInsets.only(bottom: 12), child: _liveCard(b)),
-          if (_replays.isNotEmpty) ...[
+          for (final b in live) Padding(padding: const EdgeInsets.only(bottom: 12), child: _liveCard(b)),
+          if (replays.isNotEmpty) ...[
             const Padding(
               padding: EdgeInsets.only(top: 8, bottom: 10),
               child: Text('Replays', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
             ),
-            for (final b in _replays) Padding(padding: const EdgeInsets.only(bottom: 12), child: _replayCard(b)),
+            for (final b in replays) Padding(padding: const EdgeInsets.only(bottom: 12), child: _replayCard(b)),
           ],
         ],
       ),
@@ -203,10 +211,11 @@ class _LiveBroadcastsScreenState extends ConsumerState<LiveBroadcastsScreen> {
             const Icon(LucideIcons.externalLink, size: 18, color: AppTheme.textSecondary),
             IconButton(
               key: Key('report-replay-${b.id}'),
-              tooltip: trn('Report this broadcast'),
+              tooltip: trn('Report'),
               visualDensity: VisualDensity.compact,
               icon: const Icon(LucideIcons.flag, size: 18, color: AppTheme.textSecondary),
-              onPressed: () => showReportBroadcastSheet(context, b),
+              // The same form as everywhere else; a reported replay leaves this person's list.
+              onPressed: () => showReportSheet(context, target: ReportTarget.liveBroadcast, targetId: b.id, title: b.title),
             ),
           ],
         ),

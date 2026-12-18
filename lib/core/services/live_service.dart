@@ -70,13 +70,4 @@ class LiveService {
         .where((b) => b.recordingUrl != null && b.recordingUrl!.isNotEmpty)
         .toList();
   }
-
-  /// POST /api/v1/exhibition/live/{id}/report — tell the organizers a broadcast or replay is
-  /// objectionable. [reason] is one of the server's reasons (see `reportReasons`).
-  Future<void> reportBroadcast(String id, {required String reason, String? details}) async {
-    await _apiClient.post('/exhibition/live/$id/report', data: {
-      'reason': reason,
-      if (details != null && details.trim().isNotEmpty) 'details': details.trim(),
-    });
-  }
 }

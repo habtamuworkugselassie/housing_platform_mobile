@@ -45,8 +45,9 @@ InventoryItem stock({String id = 'i1', double qty = 40, double min = 50}) => Inv
       'unit': 'bag',
     }, projectName: 'Bole Heights');
 
-MaterialOrder materialOrder({String id = 'm1', String status = 'PENDING', double total = 23000}) => MaterialOrder.fromJson({
+MaterialOrder materialOrder({String id = 'm1', String status = 'PENDING', double total = 23000, double received = 0}) => MaterialOrder.fromJson({
       'id': id,
+      'supplierId': 'sup-1',
       'orderNumber': 'MO-$id',
       'projectName': 'Bole Heights',
       'supplierName': 'Abay Cement PLC',
@@ -55,7 +56,7 @@ MaterialOrder materialOrder({String id = 'm1', String status = 'PENDING', double
       'totalAmount': total,
       'currency': 'ETB',
       'items': [
-        {'materialName': 'Cement 42.5N', 'unit': 'bag', 'quantity': 20, 'unitPrice': 1000, 'totalPrice': 20000}
+        {'id': 'it1', 'materialName': 'Cement 42.5N', 'unit': 'bag', 'quantity': 20, 'unitPrice': 1000, 'totalPrice': 20000, 'receivedQuantity': received}
       ],
     });
 
@@ -138,6 +139,28 @@ class FakeConstructionService extends ConstructionService {
   Future<RowsPage<MaterialOrder>> materialOrders({int page = 0, int size = 20, String? status, String? projectId, String? supplierId, String? sort}) async {
     calls.add('orders:${status ?? ''}:${projectId ?? ''}:${supplierId ?? ''}:$size');
     return (rows: [for (final o in orderRows) if (status == null || o.status == status) o], totalPages: 1);
+  }
+
+  /// What the server answers to the next order action; an exception to refuse it.
+  Object? orderActionFails;
+
+  @override
+  Future<MaterialOrder> setMaterialOrderStatus(String id, String status) async {
+    calls.add('orderStatus:$id:$status');
+    if (orderActionFails != null) throw orderActionFails!;
+    return materialOrder(id: id, status: status);
+  }
+
+  @override
+  Future<MaterialOrder> deliverMaterialOrder(String id, DateTime day) async {
+    calls.add('orderDelivered:$id');
+    return materialOrder(id: id, status: 'DELIVERED');
+  }
+
+  @override
+  Future<MaterialOrder> receiveMaterialOrderItem(String orderId, String itemId, double quantity) async {
+    calls.add('orderReceive:$orderId:$itemId:$quantity');
+    return materialOrder(id: orderId, status: 'DELIVERED', received: quantity);
   }
 }
 

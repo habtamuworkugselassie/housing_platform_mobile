@@ -119,15 +119,10 @@
   ]
  },
  {
-  "text": "API: {1}",
-  "files": [
-   "lib/features/profile/screens/profile_screen.dart"
-  ]
- },
- {
   "text": "About",
   "files": [
    "lib/features/marketplace/screens/organization_detail_screen.dart",
+   "lib/features/profile/screens/profile_screen.dart",
    "lib/features/property/screens/building_detail_screen.dart"
   ]
  },
@@ -1376,6 +1371,12 @@
   ]
  },
  {
+  "text": "By continuing you agree to our",
+  "files": [
+   "lib/core/widgets/legal_links.dart"
+  ]
+ },
+ {
   "text": "By continuing you create an Ethio Build Connect buyer account and accept the platform terms.",
   "files": [
    "lib/features/purchase/widgets/purchase_account_step.dart"
@@ -1653,6 +1654,12 @@
   "text": "Choose a package and tell us who to make the agreement out to. Places are allocated first come, first served; your place is confirmed once payment is received.",
   "files": [
    "lib/features/exhibition/screens/reserve_package_screen.dart"
+  ]
+ },
+ {
+  "text": "Choose a reason.",
+  "files": [
+   "lib/core/widgets/report_sheet.dart"
   ]
  },
  {
@@ -2041,6 +2048,12 @@
   ]
  },
  {
+  "text": "Contact support",
+  "files": [
+   "lib/features/profile/screens/profile_screen.dart"
+  ]
+ },
+ {
   "text": "Continue",
   "files": [
    "lib/features/purchase/widgets/balance_section.dart"
@@ -2050,6 +2063,12 @@
   "text": "Continue payment",
   "files": [
    "lib/features/purchase/screens/purchase_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Continue with Apple",
+  "files": [
+   "lib/features/auth/widgets/google_sign_in_button.dart"
   ]
  },
  {
@@ -2355,6 +2374,12 @@
   "text": "Could not send your enquiry. Please try again.",
   "files": [
    "lib/core/widgets/enquiry_sheet.dart"
+  ]
+ },
+ {
+  "text": "Could not send your report. Please try again.",
+  "files": [
+   "lib/core/widgets/report_sheet.dart"
   ]
  },
  {
@@ -2813,6 +2838,12 @@
   ]
  },
  {
+  "text": "Details (optional)",
+  "files": [
+   "lib/core/widgets/report_sheet.dart"
+  ]
+ },
+ {
   "text": "Details for the seller",
   "files": [
    "lib/features/orders/widgets/quote_request_sheet.dart"
@@ -2923,6 +2954,7 @@
   "text": "Done",
   "files": [
    "lib/core/widgets/enquiry_sheet.dart",
+   "lib/core/widgets/report_sheet.dart",
    "lib/features/exhibition/screens/go_live_screen.dart",
    "lib/features/orders/widgets/quote_request_sheet.dart"
   ]
@@ -3406,6 +3438,7 @@
  {
   "text": "Ethio Build Connect",
   "files": [
+   "lib/core/widgets/legal_links.dart",
    "lib/features/marketplace/screens/home_screen.dart",
    "lib/features/splash/screens/splash_screen.dart",
    "lib/main.dart"
@@ -3424,9 +3457,17 @@
   ]
  },
  {
+  "text": "Ethio Build Connect has no bank account set up for transfers yet.",
+  "files": [
+   "lib/features/orders/screens/product_order_detail_screen.dart",
+   "lib/features/purchase/widgets/balance_section.dart"
+  ]
+ },
+ {
   "text": "Ethio Build Connect {1}",
   "files": [
-   "lib/core/update/app_update.dart"
+   "lib/core/update/app_update.dart",
+   "lib/core/widgets/legal_links.dart"
   ]
  },
  {
@@ -3564,6 +3605,12 @@
    "lib/core/models/purchase_model.dart",
    "lib/features/workspace/banking/banking_widgets.dart",
    "lib/features/workspace/screens/seller_quotes_screen.dart"
+  ]
+ },
+ {
+  "text": "Expo",
+  "files": [
+   "lib/features/exhibition/screens/live_broadcasts_screen.dart"
   ]
  },
  {
@@ -4007,12 +4054,6 @@
   ]
  },
  {
-  "text": "Google sign-in did not complete. Please try again.",
-  "files": [
-   "lib/features/auth/widgets/google_sign_in_button.dart"
-  ]
- },
- {
   "text": "Government",
   "files": [
    "lib/core/models/expo_model.dart"
@@ -4043,6 +4084,12 @@
   "files": [
    "lib/core/models/reservation_model.dart",
    "lib/features/exhibition/widgets/booth_picker.dart"
+  ]
+ },
+ {
+  "text": "Held for the seller",
+  "files": [
+   "lib/features/purchase/widgets/balance_section.dart"
   ]
  },
  {
@@ -4541,12 +4588,6 @@
   "text": "Live from the exhibition",
   "files": [
    "lib/features/marketplace/screens/home_screen.dart"
-  ]
- },
- {
-  "text": "Live from the expo",
-  "files": [
-   "lib/features/exhibition/screens/live_broadcasts_screen.dart"
   ]
  },
  {
@@ -5674,6 +5715,12 @@
   "text": "Occupancy permit",
   "files": [
    "lib/core/models/purchase_model.dart"
+  ]
+ },
+ {
+  "text": "Offensive or abusive",
+  "files": [
+   "lib/core/services/report_service.dart"
   ]
  },
  {
@@ -6818,6 +6865,13 @@
   ]
  },
  {
+  "text": "Privacy policy",
+  "files": [
+   "lib/core/widgets/legal_links.dart",
+   "lib/features/profile/screens/profile_screen.dart"
+  ]
+ },
+ {
   "text": "Problem reported",
   "files": [
    "lib/features/workspace/screens/seller_order_detail_screen.dart"
@@ -7665,9 +7719,23 @@
   ]
  },
  {
+  "text": "Report",
+  "files": [
+   "lib/core/widgets/record_sections.dart",
+   "lib/core/widgets/report_sheet.dart",
+   "lib/features/exhibition/screens/live_viewer_screen.dart"
+  ]
+ },
+ {
   "text": "Report a problem",
   "files": [
    "lib/features/workspace/screens/seller_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Report sent",
+  "files": [
+   "lib/core/widgets/report_sheet.dart"
   ]
  },
  {
@@ -8091,6 +8159,12 @@
   ]
  },
  {
+  "text": "Scam or fraud",
+  "files": [
+   "lib/core/services/report_service.dart"
+  ]
+ },
+ {
   "text": "Scene added.",
   "files": [
    "lib/features/workspace/properties/property_tour_editor.dart"
@@ -8336,6 +8410,12 @@
   "text": "Send me a code",
   "files": [
    "lib/features/purchase/widgets/purchase_account_step.dart"
+  ]
+ },
+ {
+  "text": "Send report",
+  "files": [
+   "lib/core/widgets/report_sheet.dart"
   ]
  },
  {
@@ -8678,6 +8758,12 @@
   ]
  },
  {
+  "text": "Something else",
+  "files": [
+   "lib/core/services/report_service.dart"
+  ]
+ },
+ {
   "text": "Something went wrong",
   "files": [
    "lib/features/marketplace/screens/organization_list_screen.dart"
@@ -8688,6 +8774,12 @@
   "files": [
    "lib/features/purchase/widgets/balance_section.dart",
    "lib/features/workspace/properties/seller_balance_section.dart"
+  ]
+ },
+ {
+  "text": "Spam or advertising",
+  "files": [
+   "lib/core/services/report_service.dart"
   ]
  },
  {
@@ -9049,9 +9141,22 @@
   ]
  },
  {
+  "text": "Terms of use",
+  "files": [
+   "lib/core/widgets/legal_links.dart",
+   "lib/features/profile/screens/profile_screen.dart"
+  ]
+ },
+ {
   "text": "Thank you for your interest",
   "files": [
    "lib/features/exhibition/widgets/exhibition_interest_form.dart"
+  ]
+ },
+ {
+  "text": "Thank you. Our team reviews every report within 24 hours and removes what breaks the rules.",
+  "files": [
+   "lib/core/widgets/report_sheet.dart"
   ]
  },
  {
@@ -9297,12 +9402,6 @@
   ]
  },
  {
-  "text": "The provider's bank details are not published yet. Contact support before transferring.",
-  "files": [
-   "lib/features/purchase/widgets/balance_section.dart"
-  ]
- },
- {
   "text": "The refund has been sent.",
   "files": [
    "lib/features/orders/widgets/order_aftercare.dart"
@@ -9336,6 +9435,12 @@
   "text": "The seller accepted. The bank is now reviewing your loan application.",
   "files": [
    "lib/core/models/purchase_model.dart"
+  ]
+ },
+ {
+  "text": "The seller confirms it",
+  "files": [
+   "lib/features/purchase/widgets/balance_section.dart"
   ]
  },
  {
@@ -9379,6 +9484,13 @@
   "text": "The seller has not accepted yet, so everything you paid is refunded.",
   "files": [
    "lib/core/models/order_model.dart"
+  ]
+ },
+ {
+  "text": "The seller has not given their bank account here yet. Ask them for it, then send the receipt.",
+  "files": [
+   "lib/features/orders/screens/product_order_detail_screen.dart",
+   "lib/features/purchase/widgets/balance_section.dart"
   ]
  },
  {
@@ -9511,6 +9623,20 @@
   "text": "To",
   "files": [
    "lib/features/marketplace/widgets/filter_bottom_sheet.dart"
+  ]
+ },
+ {
+  "text": "To Ethio Build Connect",
+  "files": [
+   "lib/features/orders/screens/product_order_detail_screen.dart",
+   "lib/features/purchase/widgets/balance_section.dart"
+  ]
+ },
+ {
+  "text": "To the seller",
+  "files": [
+   "lib/features/orders/screens/product_order_detail_screen.dart",
+   "lib/features/purchase/widgets/balance_section.dart"
   ]
  },
  {
@@ -10224,6 +10350,12 @@
   ]
  },
  {
+  "text": "What is wrong with it?",
+  "files": [
+   "lib/core/widgets/report_sheet.dart"
+  ]
+ },
+ {
   "text": "What visitors read on your public page and in the exhibitor directory.",
   "files": [
    "lib/features/workspace/company/company_profile_screen.dart"
@@ -10246,6 +10378,13 @@
   "text": "What you build, supply or offer, and what visitors will find at your booth.",
   "files": [
    "lib/features/workspace/company/company_profile_screen.dart"
+  ]
+ },
+ {
+  "text": "Where are you sending the money?",
+  "files": [
+   "lib/features/orders/screens/product_order_detail_screen.dart",
+   "lib/features/purchase/widgets/balance_section.dart"
   ]
  },
  {
@@ -10371,6 +10510,12 @@
   "text": "Write your question.",
   "files": [
    "lib/core/widgets/enquiry_sheet.dart"
+  ]
+ },
+ {
+  "text": "Wrong or misleading information",
+  "files": [
+   "lib/core/services/report_service.dart"
   ]
  },
  {

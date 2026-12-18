@@ -5,7 +5,7 @@
 
 Google's iOS sign-in needs two entries the app cannot set at run time:
   - GIDClientID: the iOS OAuth client id (Google Cloud > Credentials > iOS client for
-    com.ethiobuildconnect.housingplatformapp);
+    com.ethiobuildconnect.app);
   - a URL scheme that is the reversed client id (com.googleusercontent.apps.<number>-<hash>),
     so Google can hand the user back to the app. Without it the app closes when the button
     is tapped.

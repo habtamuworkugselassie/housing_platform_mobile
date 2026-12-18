@@ -47,6 +47,8 @@ android {
     }
 
     defaultConfig {
+        // The app's permanent id on Google Play. It can never change after the first Play upload.
+        // The iPhone app's bundle id is the same.
         applicationId "com.ethiobuildconnect.app"
         // LiveKit / flutter_webrtc requires API 21+. Keep whichever is higher.
         minSdkVersion Math.max(flutter.minSdkVersion, 21)

@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>housing_platform_mobile</string>
+	<string>Build Connect</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -69,14 +69,22 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>Ethio Build Connect needs camera access to take photos for your property listings.</string>
+	<string>Ethio Build Connect uses the camera when you take photos for a listing or your profile, and when you broadcast live video from the exhibition.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Ethio Build Connect needs photo library access so you can choose images for your listings.</string>
+	<string>Ethio Build Connect opens your photo library so you can choose photos for a listing, a document or your profile.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Ethio Build Connect may save images you choose when you share or upload listing photos.</string>
+	<string>Ethio Build Connect saves a photo to your library only when you choose to save one.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Ethio Build Connect uses the microphone so you can broadcast live audio from the exhibition and record video for listings.</string>
+	<string>Ethio Build Connect uses the microphone for the sound of your live broadcast from the exhibition.</string>
 	<!-- App uses only standard encryption (HTTPS/TLS, WebRTC DTLS-SRTP); declare export-compliance exemption so submission doesn't prompt each time. -->
+	<!-- What canLaunchUrl may ask about: calling a company, emailing it, opening a link or maps. -->
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>tel</string>
+		<string>mailto</string>
+		<string>https</string>
+		<string>http</string>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 </dict>

@@ -111,7 +111,7 @@ class BuildingModel {
       );
 
   /// The building's full-screen 360° tour page on the website (opened in the in-app browser).
-  String get tourUrl => '${ApiConfig.baseOrigin}/buildings/$id/tour';
+  String get tourUrl => '${ApiConfig.baseOrigin}/marketplace/buildings/$id/tour';
 
   /// The building's photos (not its videos), as full addresses.
   List<String> get photoUrls => [

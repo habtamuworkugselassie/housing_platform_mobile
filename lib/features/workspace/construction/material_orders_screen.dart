@@ -20,7 +20,8 @@ import '../workspace_providers.dart';
 import 'construction_widgets.dart';
 
 /// Material orders, filtered by status and (for a developer) by project. A supplier sees the
-/// orders sent to it. Read-only: placing a material order stays on the website for now.
+/// orders sent to it. An order is opened and moved on here; placing a new one stays on the
+/// website for now.
 class MaterialOrdersScreen extends ConsumerStatefulWidget {
   const MaterialOrdersScreen({super.key});
 
@@ -172,7 +173,7 @@ class _MaterialOrdersScreenState extends ConsumerState<MaterialOrdersScreen> {
                               child: EmptyView(icon: LucideIcons.truck, message: 'No material orders found.'),
                             )
                           else
-                            for (final o in rows) MaterialOrderRow(o),
+                            for (final o in rows) MaterialOrderRow(o, mySupplierId: _supplierId, onChanged: _load),
                           if (_moreError != null) InlineError(_moreError!),
                           if (rows.isNotEmpty && _page + 1 < _totalPages)
                             SecondaryAction(key: const Key('material-orders-more'), label: _loadingMore ? 'Loading…' : 'Show more', onPressed: _loadingMore ? null : _more),
@@ -188,7 +189,13 @@ class _MaterialOrdersScreenState extends ConsumerState<MaterialOrdersScreen> {
 /// A material order in a list; opens its page.
 class MaterialOrderRow extends StatelessWidget {
   final MaterialOrder order;
-  const MaterialOrderRow(this.order, {super.key});
+
+  /// The supplier this account works for, when it is one: which side of the order it is on.
+  final String? mySupplierId;
+
+  /// Called when the order was changed on its page, so the list can be read again.
+  final VoidCallback? onChanged;
+  const MaterialOrderRow(this.order, {super.key, this.mySupplierId, this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -201,7 +208,7 @@ class MaterialOrderRow extends StatelessWidget {
         child: InkWell(
           key: Key('material-order-${o.id}'),
           borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MaterialOrderDetailScreen(order: o))),
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MaterialOrderDetailScreen(order: o, mySupplierId: mySupplierId, onChanged: onChanged))),
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -229,10 +236,114 @@ class MaterialOrderRow extends StatelessWidget {
   }
 }
 
-/// A material order's details and items (read-only).
-class MaterialOrderDetailScreen extends StatelessWidget {
+/// A material order: its details and items, and the next step for whoever is looking. The
+/// supplier moves it on (confirm, prepare, send); the ordering side sends a draft, records what
+/// arrived, or returns it; either side marks goods on their way as delivered. The server decides
+/// who may do what; a refusal is shown on the page.
+class MaterialOrderDetailScreen extends ConsumerStatefulWidget {
   final MaterialOrder order;
-  const MaterialOrderDetailScreen({super.key, required this.order});
+  final String? mySupplierId;
+  final VoidCallback? onChanged;
+  const MaterialOrderDetailScreen({super.key, required this.order, this.mySupplierId, this.onChanged});
+
+  @override
+  ConsumerState<MaterialOrderDetailScreen> createState() => _MaterialOrderDetailScreenState();
+}
+
+/// One step a side may take: the status it sets, its label, and whether it asks first.
+typedef _Step = ({String status, String label, String? confirm, bool danger});
+
+class _MaterialOrderDetailScreenState extends ConsumerState<MaterialOrderDetailScreen> {
+  late MaterialOrder order = widget.order;
+  bool _busy = false;
+  String? _error;
+
+  bool get _supplierSide => widget.mySupplierId != null && order.supplierId == widget.mySupplierId;
+
+  List<_Step> get _steps {
+    final s = order.status;
+    return [
+      if (_supplierSide && s == 'PENDING') (status: 'CONFIRMED', label: 'Confirm the order', confirm: null, danger: false),
+      if (_supplierSide && s == 'CONFIRMED') (status: 'PROCESSING', label: 'Start preparing it', confirm: null, danger: false),
+      if (_supplierSide && s == 'PROCESSING') (status: 'SHIPPED', label: 'Mark as sent', confirm: null, danger: false),
+      if (!_supplierSide && s == 'DRAFT') (status: 'PENDING', label: 'Send to the supplier', confirm: null, danger: false),
+      if (!_supplierSide && s == 'DELIVERED') (status: 'RETURNED', label: 'Return the order', confirm: 'Return this order to the supplier?', danger: true),
+      if (const ['DRAFT', 'PENDING', 'CONFIRMED'].contains(s)) (status: 'CANCELLED', label: 'Cancel the order', confirm: 'Cancel this order?', danger: true),
+    ];
+  }
+
+  bool get _canReceive => !_supplierSide && const ['SHIPPED', 'DELIVERED'].contains(order.status);
+
+  Future<void> _run(Future<MaterialOrder> Function() call) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final updated = await call();
+      if (!mounted) return;
+      setState(() => order = updated);
+      widget.onChanged?.call();
+    } catch (e) {
+      if (mounted) setState(() => _error = failureText(e, 'The order could not be updated.'));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<bool> _confirm(String question) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        content: Text(question),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('Not now')),
+          TextButton(key: const Key('confirm-yes'), onPressed: () => Navigator.pop(dialog, true), child: const Text('Yes')),
+        ],
+      ),
+    );
+    return ok == true;
+  }
+
+  Future<void> _take(_Step step) async {
+    if (step.confirm != null && !await _confirm(step.confirm!)) return;
+    await _run(() => ref.read(constructionServiceProvider).setMaterialOrderStatus(order.id, step.status));
+  }
+
+  Future<void> _deliver() async {
+    final now = DateTime.now();
+    final day = await showDatePicker(context: context, initialDate: now, firstDate: DateTime(now.year - 1), lastDate: now, helpText: 'Delivered on');
+    if (day == null) return;
+    await _run(() => ref.read(constructionServiceProvider).deliverMaterialOrder(order.id, day));
+  }
+
+  Future<void> _receive(MaterialOrderItem item) async {
+    final field = TextEditingController(text: marketMoneyQty(item.receivedQuantity ?? item.quantity));
+    final typed = await showDialog<String>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(item.title),
+        content: TextField(
+          key: const Key('receive-qty'),
+          controller: field,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: orderField('Quantity received'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('Cancel')),
+          TextButton(key: const Key('receive-save'), onPressed: () => Navigator.pop(dialog, field.text), child: const Text('Record')),
+        ],
+      ),
+    );
+    if (typed == null) return;
+    final qty = double.tryParse(typed.replaceAll(',', '').trim());
+    if (qty == null || qty < 0 || qty > item.quantity) {
+      setState(() => _error = 'Enter how many arrived: no more than were ordered.');
+      return;
+    }
+    await _run(() => ref.read(constructionServiceProvider).receiveMaterialOrderItem(order.id, item.id!, qty));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -283,6 +394,14 @@ class MaterialOrderDetailScreen extends StatelessWidget {
                   ]),
                 ),
                 if (i.totalPrice != null) Text(orderMoney(i.totalPrice!, o.currency), style: const TextStyle(fontWeight: FontWeight.w700)),
+                if (_canReceive && i.id != null)
+                  IconButton(
+                    key: Key('receive-${i.id}'),
+                    tooltip: 'Record what arrived',
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(LucideIcons.packageCheck, size: 20, color: AppTheme.primaryColor),
+                    onPressed: _busy ? null : () => _receive(i),
+                  ),
               ]),
             ),
           const SizedBox(height: 8),
@@ -295,6 +414,17 @@ class MaterialOrderDetailScreen extends StatelessWidget {
           if (o.notes != null) ...[
             const SectionTitle('Notes'),
             Text(o.notes!, style: const TextStyle(color: AppTheme.textPrimary, height: 1.4)),
+          ],
+          if (_error != null) ...[const SizedBox(height: 12), InlineError(_error!)],
+          if (o.status == 'SHIPPED') ...[
+            const SizedBox(height: 16),
+            PrimaryAction(key: const Key('order-delivered'), label: 'Mark as delivered', icon: LucideIcons.packageCheck, loading: _busy, onPressed: _busy ? null : _deliver),
+          ],
+          for (final step in _steps) ...[
+            const SizedBox(height: 10),
+            step.danger
+                ? SecondaryAction(key: Key('order-step-${step.status}'), label: step.label, danger: true, onPressed: _busy ? null : () => _take(step))
+                : PrimaryAction(key: Key('order-step-${step.status}'), label: step.label, loading: _busy, onPressed: _busy ? null : () => _take(step)),
           ],
         ],
       ),

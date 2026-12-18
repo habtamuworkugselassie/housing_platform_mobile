@@ -108,4 +108,19 @@ class ConstructionService {
         .data;
     return (rows: _list(data, MaterialOrder.fromJson), totalPages: _pages(data));
   }
+
+  /// Moves an order on (`PUT /material-orders/{id}/status`). The server decides which side may
+  /// set which status.
+  Future<MaterialOrder> setMaterialOrderStatus(String id, String status) async =>
+      MaterialOrder.fromJson(_json((await _api.put('/material-orders/$id/status?status=$status')).data));
+
+  /// Records the day the goods arrived, which also marks the order delivered.
+  Future<MaterialOrder> deliverMaterialOrder(String id, DateTime day) async {
+    final date = '${day.year.toString().padLeft(4, '0')}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+    return MaterialOrder.fromJson(_json((await _api.put('/material-orders/$id/delivery?deliveryDate=$date')).data));
+  }
+
+  /// The ordering side records how many of an item arrived.
+  Future<MaterialOrder> receiveMaterialOrderItem(String orderId, String itemId, double quantity) async =>
+      MaterialOrder.fromJson(_json((await _api.put('/material-orders/$orderId/items/$itemId/receive?receivedQuantity=$quantity')).data));
 }

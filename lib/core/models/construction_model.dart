@@ -278,6 +278,7 @@ class InventoryItem {
 }
 
 class MaterialOrderItem {
+  final String? id;
   final String? materialName;
   final String? description;
   final String? unit;
@@ -286,11 +287,12 @@ class MaterialOrderItem {
   final double? totalPrice;
   final double? receivedQuantity;
 
-  const MaterialOrderItem({this.materialName, this.description, this.unit, required this.quantity, this.unitPrice, this.totalPrice, this.receivedQuantity});
+  const MaterialOrderItem({this.id, this.materialName, this.description, this.unit, required this.quantity, this.unitPrice, this.totalPrice, this.receivedQuantity});
 
   String get title => materialName ?? description ?? 'Item';
 
   factory MaterialOrderItem.fromJson(Map<String, dynamic> j) => MaterialOrderItem(
+        id: j['id']?.toString(),
         materialName: _s(j['materialName']),
         description: _s(j['description']),
         unit: _s(j['unit']),
@@ -305,6 +307,7 @@ class MaterialOrder {
   final String id;
   final String orderNumber;
   final String? projectName;
+  final String? supplierId;
   final String? supplierName;
   final String status;
   final DateTime? orderDate;
@@ -323,6 +326,7 @@ class MaterialOrder {
     required this.id,
     required this.orderNumber,
     this.projectName,
+    this.supplierId,
     this.supplierName,
     required this.status,
     this.orderDate,
@@ -342,6 +346,7 @@ class MaterialOrder {
         id: j['id'].toString(),
         orderNumber: _s(j['orderNumber']) ?? '—',
         projectName: _s(j['projectName']),
+        supplierId: j['supplierId']?.toString(),
         supplierName: _s(j['supplierName']),
         status: _s(j['status']) ?? 'PENDING',
         orderDate: _t(j['orderDate']),

@@ -9,57 +9,72 @@ declarations both stores now require, and the blockers to clear first.
 
 ---
 
-## 0. App identity (already configured)
+## 0. App identity
 
 | Field | Value |
 |---|---|
 | App name | **Ethio Build Connect** |
 | Android application id | `com.ethiobuildconnect.app` |
-| iOS bundle id | `com.ethiobuildconnect.housingplatformapp` |
-| Version (pubspec) | `version: <name>+<build>` in `pubspec.yaml` (`1.2.0+7` on 2026-12-18). Codemagic reads both from there (iOS takes the build number from TestFlight instead) |
-| Launcher icon | `assets/branding/ethio-build-connect-logo.png` (via `flutter_launcher_icons`) |
+| iOS bundle id | `com.ethiobuildconnect.app` |
+| Version (pubspec) | `1.3.0+8`: marketing version `1.3.0`, build `8`. Codemagic reads both from `pubspec.yaml` (iOS takes the build number from TestFlight instead) |
+| Launcher icon | `assets/branding/app-icon.png` (via `flutter_launcher_icons`) |
+| Devices | Android phones and tablets; iPhone only for the first release (`TARGETED_DEVICE_FAMILY = 1`), so no iPad screenshots are needed |
 
-The application/bundle IDs are permanent once published — don't change them.
+Both ids are the same, and each is permanent once the first build is uploaded: do not change them.
+The iPhone id was `com.ethiobuildconnect.housingplatformapp` until 2026-12-18; anything registered
+at Apple or Google under that name (the App ID, an App Store Connect app record, the Sign in with
+Apple setting, an iOS OAuth client) has to be created again under the new one. The Kotlin `namespace` in `android/app/build.gradle` is `com.ethiobuildconnect.app`
+too. Up to 1.2.0 (7) the Android id was `com.ethio_properties.housing_platform_mobile`, only ever
+distributed as an APK: Android treats the new id as a different app, so people with the old APK
+uninstall it and sign in again in the new one.
 
-The Android id was `com.ethio_properties.housing_platform_mobile` up to version 1.2.0 (7), which
-was only ever distributed as an APK from the download page. Android treats the new id as a
-different app: the first APK built with it installs beside the old one instead of updating it, so
-people with the old APK uninstall it and sign in again in the new one. The Android OAuth client
-for Google sign-in must also be created again for the new package name
-(`docs/PURCHASE_ORDERS_MOBILE.md`, "Google sign-in setup").
+**The APK that was on the website used the old Android id** (`com.ethio_properties.housing_platform_mobile`).
+A build with the new id installs as a second app beside it, so people who have the old one remove it
+once. After the Play listing is live, point the website's download page at the Play listing instead of
+the APK: an APK signed with the sideload key and the Play build cannot update each other.
 
 ---
 
-## 1. What the stores check, and where each one stands (2026-12-18)
+## 1. What the stores require, and where it is in the app
 
-| Requirement | State |
+| Requirement | Status |
 |---|---|
-| HTTPS only | **Done.** The app's default API is `https://ethiobuildconnect.et/api/v1`. A release build refuses plain HTTP and trusts only system certificates (`android/app/src/main/res/xml/network_security_config.xml`); only a debug build allows HTTP (`src/debug/res/xml`). |
-| Privacy policy | **Done.** `https://ethiobuildconnect.et/privacy` covers account data, camera, microphone and live video. |
-| Account deletion in the app | **Done.** Profile → Delete account (`DELETE /users/me`). |
-| Account deletion on the web | **Done once the frontend is deployed.** `https://ethiobuildconnect.et/delete-account` explains the app, website and email routes and what is kept. Give this address to Play ("Delete account URL") and to App Store Connect. |
-| Reporting user-generated content | **Done once the backend is deployed.** A flag button on the live viewer and on every replay opens "Report this broadcast"; admins review reports under Admin → Live broadcasts → Viewer reports and can take the broadcast down. Broadcasts also need an organizer's approval before going live. |
-| Target API level | The build targets whatever the Flutter in `codemagic.yaml` targets (API 36 with Flutter 3.44+). Check the Console's "Target API level" notice before each release. |
-| 16 KB memory pages | **Checked** on the 1.2.0 (7) arm64 APK: every native library, WebRTC included, is aligned to 16 KB or more. Recheck after a Flutter or `livekit_client` upgrade. |
-| LiveKit reachable | The live feature needs the LiveKit server up over TLS at review time, or switch live off in Admin → Display settings so reviewers do not meet a dead screen. |
+| HTTPS only | Done. Release builds call `https://ethiobuildconnect.et/api/v1`; Android cleartext is off in release, iOS has no ATS exception. |
+| Privacy policy | Done. `https://ethiobuildconnect.et/privacy`, linked in the app (sign-in screen, Profile > About). |
+| Terms of use, with no tolerance for objectionable content | Done. `https://ethiobuildconnect.et/terms`, section "Objectionable content and reporting"; shown on the sign-in and register screens. |
+| Delete the account in the app | Done. Profile > Delete my account. Web address for the Play form: `https://ethiobuildconnect.et/privacy#delete-account`. |
+| Sign in with Apple beside Google (Apple 4.8) | Done in code. **Needs the owner's setup in 1a.** |
+| Report content, and act on reports (Apple 1.2, Play user-generated content) | Done. The flag on a review, live broadcast, property, building, listing, tender and company page; the reported item is hidden for that person at once; reports arrive at `/admin/reports` on the website. **Someone must look at that page daily** (Apple expects action within 24 hours). |
+| iOS privacy manifest | Done. `ios/Runner/PrivacyInfo.xcprivacy`. |
+| No payment for digital goods outside the stores | Nothing to do. Everything paid for through the app is a physical good, a property or an exhibition stand, which the stores do not take a share of. Say so in the review notes (section 8). |
 
-### What only the account owner can do
+### 1a. Sign in with Apple: one-time setup (owner)
 
-1. **Play Console developer account** ($25 once) with identity verification. An organisation account
-   (Dream Team Trading PLC) needs a D-U-N-S number; a personal account created since late 2023 must
-   run a closed test with real testers before production (Google's rule: check the current numbers
-   in the Console; it was 12 testers for 14 days).
-2. **Upload keystore** in Codemagic as `ethiobuildconnect_keystore`, and a Google Cloud service
-   account with access to the app in the Codemagic group `google_play`
-   (`GCLOUD_SERVICE_ACCOUNT_CREDENTIALS`). Google requires the first `.aab` of a new app to be
-   uploaded by hand in the Console; after that the `android-internal` workflow publishes.
-3. **A test login for reviewers** (§8) and the screenshots and feature graphic (§4).
+1. developer.apple.com > Certificates, IDs & Profiles > Identifiers > `com.ethiobuildconnect.app`:
+   tick **Sign In with Apple**, save. Codemagic fetches a new profile on the next build.
+2. Nothing else is needed to sign in: the server checks the token against the bundle id above.
+3. So that deleting an account also revokes the Apple sign-in (Apple 5.1.1(v)): Keys > create a key
+   with **Sign In with Apple**, download the `.p8` once, then set on the server:
+   `APPLE_SIGNIN_TEAM_ID`, `APPLE_SIGNIN_KEY_ID`, `APPLE_SIGNIN_PRIVATE_KEY` (the contents of the `.p8`).
+   Without them sign-in works and deletion still deletes the account; only the revoke call is skipped.
 
-### The Play build and the download-page APK are signed differently
+### 1b. Sign in with Google on Android: new OAuth client (owner)
 
-Play re-signs the app with its own key. A phone that has the APK from `download.html` cannot update
-to the Play build: the person uninstalls the APK first. Say so on the download page when the Play
-listing goes live, and stop publishing new APKs if Play becomes the only channel.
+Google sign-in moved to the Google Cloud project `ethio-build-connect-518112` (the
+ethiobuildconnectexpo account) on 2026-12-18: the app, the website and the backend use its web
+client, and the backend still accepts the previous project's for older copies of the app. That
+project has an **Android OAuth client** for package `com.ethiobuildconnect.app` with the SHA-1 of the
+Codemagic keystore (`D0:05:A4:0D:82:DA:98:48:E6:E4:22:A2:E5:18:56:74:5E:F9:E3:EF`), which signs the
+sideload APKs and the bundles uploaded to Play. After the first Play upload add a second Android
+client with the SHA-1 of the **Play App Signing key** (Play Console > App integrity), or the Google
+button fails for installs from Play. The iPhone needs its own iOS client in the same project
+(`codemagic.yaml`, `GOOGLE_IOS_CLIENT_ID`); until then the Google button is hidden on iPhone.
+
+### 1c. Live streaming at review time
+
+Reviewers will open the Live tab. With no broadcast it shows a clear empty state, which is fine.
+"Go live" needs a signed-in exhibitor and an organizer's approval; the review notes explain it.
+LiveKit must be reachable while the app is in review.
 
 ---
 
@@ -73,7 +88,7 @@ listing goes live, and stop publishing new APKs if Play becomes the only channel
 
 Override at build time without editing the file:
 ```bash
-flutter build appbundle --build-name=1.0.1 --build-number=2 --dart-define=...   # Codemagic derives these from pubspec.yaml
+flutter build appbundle --build-name=1.3.0 --build-number=8 --dart-define=...   # Codemagic derives these from pubspec.yaml
 ```
 
 ---
@@ -130,7 +145,7 @@ sideload APK is signed with a dedicated keystore (`sideload-keystore.jks`, alias
 ```bash
 flutter build appbundle \
   --release \
-  --build-name=1.0.1 --build-number=2 \
+  --build-name=1.3.0 --build-number=8 \
   --dart-define=API_BASE_URL=https://ethiobuildconnect.et/api/v1
 # output: build/app/outputs/bundle/release/app-release.aab
 ```
@@ -151,14 +166,7 @@ show at runtime.
      signed-in features and the "Go live" flow. Note in review comments that live
      broadcasting requires an approved request (or that an organizer approves).
    - **Target audience & content** — not directed at children.
-   - **Privacy policy** URL: `https://ethiobuildconnect.et/privacy`.
-   - **Data deletion**: account-deletion URL `https://ethiobuildconnect.et/delete-account`.
-   - **Ads**: the app contains no ads.
-   - **Financial features**: declare that the app shows information about bank loans and
-     mortgages from partner banks; it does not itself lend. Property and goods are physical, so
-     Google Play Billing does not apply to those payments.
-   - **User-generated content**: live video is approved by an organizer before it is shown, can
-     be reported from the viewer and from each replay, and is taken down by admins.
+   - **Privacy policy** URL (section 1).
    - **Store listing** assets + copy — §4 and §6.
 4. Promote to **Closed → Open → Production** as you gain confidence.
 
@@ -173,100 +181,55 @@ Play declarations.
 
 ---
 
-## 4. Required graphical assets (both stores)
+## 4. Pictures (ready in `store/`)
 
-Prepare these once; sizes below.
+| File | Use |
+|---|---|
+| `store/screenshots/iphone-6.9/*.jpg` (1290x2796, six) | App Store Connect > iPhone 6.9" display. Apple scales them for smaller iPhones. |
+| `store/screenshots/play-phone/*.jpg` (1080x1920, six) | Play Console > Phone screenshots. |
+| `store/play-feature-graphic.png` (1024x500) | Play Console > Feature graphic. |
+| `store/play-icon-512.png` | Play Console > App icon. The App Store takes its icon from the build. |
 
-**Google Play**
-- App icon: 512×512 PNG (32-bit, with alpha).
-- Feature graphic: 1024×500 PNG/JPG.
-- Phone screenshots: 2–8, min 1080px on the short side (16:9 or 9:16).
-- (Optional) 7" & 10" tablet screenshots if you list tablet support.
-
-**Apple App Store**
-- App icon: 1024×1024 PNG, **no alpha, no rounded corners**.
-- iPhone 6.7" screenshots (1290×2796) — required.
-- iPhone 6.5" (1242×2688) — required if you don't provide 6.7"-only.
-- (Optional) iPad 12.9" screenshots if you support iPad.
-
-**Suggested screens to capture** (light theme): Home/marketplace, property
-detail, the **Live** tab / broadcast wall, **Go live** preview, exhibition
-register. Use a clean device frame; show the violet brand.
+The screens inside them are the real app drawn from the live site's data, without a phone's status
+bar. They are remade by capturing the app again; nothing in them is mocked up.
 
 ---
 
 ## 5. Privacy declarations
 
-Answer these consistently across both stores and your privacy policy.
+Answer the same way in both stores; this matches `ios/Runner/PrivacyInfo.xcprivacy` and the
+privacy policy.
 
-**What the app collects**
-- **Account:** name, email, phone number (sign-in / registration).
-- **User content:** listing photos (image picker), and **video + audio** when a
-  user broadcasts live or submits video feedback.
-- **Diagnostics:** none beyond standard crash/network (no analytics SDK is bundled).
-- Data is sent over the network to the backend and, for live, to the LiveKit
-  server. Encrypted in transit (HTTPS and WebRTC).
+| Data | Collected | Linked to the person | Purpose | Shared | Tracking |
+|---|---|---|---|---|---|
+| Name | yes | yes | App functionality, account | no | no |
+| Email address | yes | yes | App functionality, account | no | no |
+| Phone number | yes | yes | App functionality, account | no | no |
+| User ID (the Google or Apple account identifier, when used to sign in) | yes | yes | App functionality | no | no |
+| Photos and videos (listing pictures, live video) | yes | yes | App functionality | no | no |
+| Audio (live broadcasts) | yes | yes | App functionality | no | no |
+| Other user content (reviews, enquiries, messages, reports) | yes | yes | App functionality | no | no |
+| Purchase history (orders and reservations) | yes | yes | App functionality | no | no |
+| Location, contacts, browsing history, advertising id, diagnostics | no | | | | |
 
-**Google Play → Data safety**
-- Personal info: Name, Email address, Phone number → *Collected*, purpose
-  "Account management / App functionality", **not shared**, encrypted in transit,
-  user can request deletion (in the app, or `https://ethiobuildconnect.et/delete-account`).
-- Financial info → *Purchase history* (orders and payments made through the platform), purpose
-  "App functionality". Card numbers are entered on the payment provider's page, not in the app.
-- Photos and videos, and Voice/audio → *Collected*, purpose "App functionality"
-  (live broadcasting / feedback). Not shared for advertising.
-- Data is not used for tracking/ads.
-
-**Apple → App Privacy (nutrition labels)**
-- **Contact Info:** Name, Email, Phone → linked to identity, used for App Functionality.
-- **User Content:** Photos/Videos, Audio Data → linked, App Functionality.
-- **Data Not Used to Track You.**
-
-**Content rating**
-- The app hosts **user-generated live video/feedback**, which raises the rating
-  even though submissions are **admin-moderated** (broadcasts require approval).
-  Answer the IARC questionnaire honestly (there is user-generated content that is
-  moderated); expect roughly **Teen / 12+**. On Apple, note UGC + moderation in
-  the questionnaire.
-
-**Export compliance (Apple):** the app uses only standard encryption (HTTPS/TLS
-and WebRTC DTLS-SRTP), so `ITSAppUsesNonExemptEncryption=false` is set in
-`Info.plist` — no yearly self-classification report needed.
+- No advertising, no analytics SDK, no tracking. Apple: **Data Not Used to Track You**.
+- Encrypted in transit: yes. People can ask for deletion: yes (in the app, and the address in section 1).
+- Play asks whether payment details are collected: card and wallet details are typed on Chapa's page
+  in the browser, not in the app, so **no**.
+- **Content rating:** answer that people can post content (reviews, live video), that it is moderated
+  and can be reported and blocked. Expect Teen / 12+.
+- **Play > App content > Target audience:** 18 and over. **Ads:** none.
+- **Export compliance (Apple):** `ITSAppUsesNonExemptEncryption=false` is already in `Info.plist`.
 
 ---
 
-## 6. Store listing copy (ready to paste)
+## 6. Listing text
 
-**Title:** Ethio Build Connect
+Ready to paste, English and Amharic, in `store/listing.md`.
 
-**Short description / subtitle (≤80 Play / ≤30 Apple):**
-`Ethiopia's real estate & construction marketplace`
-
-**Promotional text (Apple, ≤170):**
-`Browse verified properties, connect with builders and banks, and watch the Build Connect expo live.`
-
-**Full description:**
-```
-Ethio Build Connect is Ethiopia's marketplace for real estate and construction —
-connecting home buyers and renters with trusted developers, real estate
-companies, banks, contractors, suppliers, consultants and architects.
-
-• Browse verified property and building listings across Addis Ababa and beyond
-• Explore financing options and industry partners in one place
-• Follow the Ethio Build Connect exhibition — watch live broadcasts from booths
-  and the show floor, and go live yourself from an exhibitor stand
-• Register your interest as a visitor or exhibitor
-
-Find your next home, project partner, or investment — all in one app.
-```
-
-**Keywords (Apple, ≤100 chars, comma-separated):**
-`real estate,Ethiopia,property,rent,buy,construction,housing,Addis Ababa,exhibition,builders`
-
-**Category:** Play → *House & Home* (alt: Business). Apple → *Lifestyle* (alt: Business).
-
-**Contact / URLs:** support email + `https://ethiobuildconnect.et` (marketing),
-`https://ethiobuildconnect.et/privacy` (privacy policy). Provide a support URL both stores require.
+- **Category:** Play: *House & Home*. Apple: primary *Business*, secondary *Lifestyle*.
+- **Support URL:** `https://ethiobuildconnect.et/contact`. **Marketing URL:** `https://ethiobuildconnect.et`.
+  **Privacy policy:** `https://ethiobuildconnect.et/privacy`.
 
 ---
 
@@ -291,17 +254,16 @@ and the `Podfile` instead of being re-applied on every build.
 Requires a **Mac with Xcode** and an **Apple Developer Program** membership ($99/yr).
 
 1. **App Store Connect:** create the app record with bundle id
-   `com.ethiobuildconnect.housingplatformapp` and name "Ethio Build Connect".
+   `com.ethiobuildconnect.app` and name "Ethio Build Connect".
 2. **Signing:** in Xcode (`ios/Runner.xcworkspace`) set your Team; let Xcode
    manage signing, or create an App Store distribution certificate + provisioning
    profile. The camera/mic usage strings are already in `Info.plist`.
 3. **Confirm min iOS** and that CocoaPods installed (`cd ios && pod install`).
-   LiveKit/WebRTC generally need **iOS 13+**; set the deployment target
-   accordingly in Xcode if a pod requires it.
+   The deployment target is iOS 15.0.
 4. **Build & archive:**
    ```bash
    flutter build ipa --release \
-     --build-name=1.0.1 --build-number=2 \
+     --build-name=1.3.0 --build-number=8 \
      --dart-define=API_BASE_URL=https://ethiobuildconnect.et/api/v1
    ```
    Then open `build/ios/archive/Runner.xcarchive` in Xcode Organizer (or use
@@ -315,37 +277,42 @@ Requires a **Mac with Xcode** and an **Apple Developer Program** membership ($99
 
 ---
 
-## 8. Reviewer notes (paste into both stores' review-notes field)
+## 8. Reviewer notes (paste into both stores)
 
 ```
-Test account: <email / phone + OTP or password you provision>
+Test account: <an email and password you create for the reviewer; do not use a real customer's>
 
-Most of the app (marketplace, listings, exhibition info) is usable without an
-account. To review live video:
-- Open the "Live" tab in the bottom navigation to see the public live wall.
-- Tap "Go live" to open the broadcaster screen; grant camera + microphone.
-- Broadcasting requires organizer approval before it goes live; we have
-  pre-approved a stream / an organizer will approve during review.
-User-generated broadcasts and video feedback are admin-moderated before they
-appear publicly. Any viewer can report a broadcast or a replay with the flag
-button on the player and on each replay; our admins review reports and remove
-broadcasts that break the rules.
-Account deletion: Profile -> Delete account, or https://ethiobuildconnect.et/delete-account
+Most of the app works without an account: properties, products, services, tenders,
+the company directory and the exhibition pages.
+
+Sign in: email or phone with a password, Google, or Sign in with Apple.
+Delete account: Profile > Delete my account.
+
+User content and moderation: people can post reviews and exhibitors can broadcast
+live video. Every review, broadcast, listing and company page has a flag button to
+report it; the reported item is hidden for that person at once and our moderators
+act on reports within 24 hours. The terms of use, shown at sign-in, do not allow
+objectionable content.
+
+Live video: the Live tab shows current broadcasts. "Go live" is for exhibitors of
+the Ethio Build Connect Expo (9-13 January 2027) and needs an organizer's approval,
+so the tab can be empty outside the exhibition.
+
+Payments: orders in the app are for physical goods, real property and exhibition
+stands, paid by bank transfer or through Chapa (an Ethiopian payment provider) in
+the browser. No digital content or subscription is sold.
 ```
 
 ---
 
-## 9. Final pre-submission checklist
+## 9. What only the owner can do
 
-- [ ] Backend with broadcast reports (migration `V116`) and frontend with `/delete-account` are **deployed** before the build is submitted.
-- [ ] **Privacy policy** and **delete-account** URLs open in a private browser window.
-- [ ] LiveKit reachable over TLS at review time, or live toggled off (§1).
-- [ ] Report a test broadcast from the app and see it under Admin → Live broadcasts → Viewer reports.
-- [ ] Release build **tested on a real device** (Android R8 + iOS), live path included.
-- [ ] `key.properties` + keystore created, backed up, **not committed**.
-- [ ] Build number incremented for this upload.
-- [ ] Data safety / App Privacy filled to match §5.
-- [ ] Content rating questionnaire completed (UGC + moderation noted).
-- [ ] Icons + screenshots + feature graphic prepared (§4).
-- [ ] Listing copy + support/privacy URLs entered (§6).
-- [ ] Reviewer test account + notes provided (§8).
+- [ ] Apple Developer: tick **Sign In with Apple** on the app id; create the key and set the three server values (1a).
+- [ ] Google Cloud: Android OAuth client for the new package and SHA-1s (1b).
+- [ ] App Store Connect: create the app, put its numeric Apple ID in `APP_APPLE_ID` in `codemagic.yaml` (it is still `0000000000`), run the *iOS - TestFlight* workflow.
+- [ ] Play Console: create the app with id `com.ethiobuildconnect.app`, run *Android - Play internal*, test, then promote. A new personal developer account must run a closed test with 12 testers for 14 days before production; an organization account does not.
+- [ ] Both stores: upload the pictures (section 4), paste the text (section 6), fill the privacy forms (section 5), paste the review notes with a test account (section 8).
+- [ ] Install the TestFlight and internal builds on real phones: sign in each way, report something, delete a test account, open the Live tab, call a company.
+- [ ] Have a native reader check the Amharic in `store/listing.md` and `docs/amharic-review.csv`.
+- [ ] Name the person who reads `/admin/reports` every day.
+- [ ] Keep the upload keystore and its passwords backed up outside the repository.

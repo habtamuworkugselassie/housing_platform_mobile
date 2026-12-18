@@ -1,3 +1,5 @@
+import 'package:housing_platform_mobile/core/widgets/report_sheet.dart';
+import 'package:housing_platform_mobile/core/services/report_service.dart';
 import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import '../../../core/widgets/action_buttons.dart';
 import 'package:flutter/material.dart' hide Text;
@@ -132,6 +134,7 @@ class _TenderDetailScreenState extends ConsumerState<TenderDetailScreen> {
               icon: const Icon(LucideIcons.share2, size: 20),
               onPressed: () => Share.share('${tender.title}\n$_webUrl'),
             ),
+          if (tender != null) ReportAction(target: ReportTarget.tender, targetId: tender.reference, title: tender.title),
         ],
       ),
       body: tender == null

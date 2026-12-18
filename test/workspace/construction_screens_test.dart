@@ -208,6 +208,58 @@ void main() {
       expect(find.text('Items (1)'), findsOneWidget);
     });
 
+    testWidgets('the supplier moves an order on, and a refusal is shown on the page', (tester) async {
+      final c = FakeConstructionService();
+      await pumpConstruction(tester, const MaterialOrdersScreen(), c, roles: ['SUPPLIER'], organization: abay);
+      await tapKey(tester, 'material-order-m1');
+      // The supplier confirms; recording what arrived is for the ordering side.
+      expect(find.byKey(const Key('receive-it1')), findsNothing);
+      await tester.ensureVisible(find.byKey(const Key('order-step-CONFIRMED')));
+      await tapKey(tester, 'order-step-CONFIRMED');
+      expect(c.calls, contains('orderStatus:m1:CONFIRMED'));
+      // The page now offers the next step, and the list behind it was read again.
+      expect(find.byKey(const Key('order-step-PROCESSING')), findsOneWidget);
+      expect(c.calls.last, startsWith('orders:'));
+
+      c.orderActionFails = const ApiException('You are not allowed to set this order to PROCESSING');
+      await tester.ensureVisible(find.byKey(const Key('order-step-PROCESSING')));
+      await tapKey(tester, 'order-step-PROCESSING');
+      expect(find.textContaining('not allowed'), findsOneWidget);
+    });
+
+    testWidgets('the ordering side records what arrived, never more than was ordered, and cancelling asks first', (tester) async {
+      final c = FakeConstructionService();
+      await pumpConstruction(tester, const MaterialOrdersScreen(), c);
+      await tapKey(tester, 'material-order-m2'); // delivered
+      expect(find.byKey(const Key('order-step-CONFIRMED')), findsNothing);
+      await tapKey(tester, 'receive-it1');
+      await tester.enterText(find.byKey(const Key('receive-qty')), '50');
+      await tapKey(tester, 'receive-save');
+      expect(find.text('Enter how many arrived: no more than were ordered.'), findsOneWidget);
+      expect(c.calls.where((x) => x.startsWith('orderReceive')), isEmpty);
+
+      await tapKey(tester, 'receive-it1');
+      await tester.enterText(find.byKey(const Key('receive-qty')), '15');
+      await tapKey(tester, 'receive-save');
+      expect(c.calls, contains('orderReceive:m2:it1:15.0'));
+      expect(find.textContaining('15 received'), findsOneWidget);
+    });
+
+    testWidgets('cancelling an order asks first', (tester) async {
+      final c = FakeConstructionService();
+      await pumpConstruction(tester, const MaterialOrdersScreen(), c);
+      await tapKey(tester, 'material-order-m1'); // waiting for the supplier
+      await tester.ensureVisible(find.byKey(const Key('order-step-CANCELLED')));
+      await tapKey(tester, 'order-step-CANCELLED');
+      await tester.tap(find.text('Not now'));
+      await settle(tester);
+      expect(c.calls.where((x) => x.startsWith('orderStatus')), isEmpty);
+
+      await tapKey(tester, 'order-step-CANCELLED');
+      await tapKey(tester, 'confirm-yes');
+      expect(c.calls, contains('orderStatus:m1:CANCELLED'));
+    });
+
     testWidgets('a developer can filter by project', (tester) async {
       final c = FakeConstructionService();
       await pumpConstruction(tester, const MaterialOrdersScreen(), c);

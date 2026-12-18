@@ -1,3 +1,5 @@
+import 'package:housing_platform_mobile/core/widgets/report_sheet.dart';
+import 'package:housing_platform_mobile/core/services/report_service.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,6 +75,7 @@ class _BuildingDetailScreenState extends ConsumerState<BuildingDetailScreen> {
         leading: const CustomBackButton(),
         backgroundColor: AppTheme.scaffoldBackgroundColor,
         elevation: 0,
+        actions: [if (b != null) ReportAction(target: ReportTarget.building, targetId: b.id, title: b.name)],
       ),
       body: b == null
           ? (_error != null ? LoadErrorView(message: _error, onRetry: _load) : const Center(child: CircularProgressIndicator()))
