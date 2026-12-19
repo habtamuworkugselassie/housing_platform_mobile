@@ -8,7 +8,7 @@ class SponsorshipService {
 
   /// Exclusive sponsors only (for splash and hero). Public endpoint.
   Future<List<SponsoredOrganizationModel>> getExclusiveOrganizations() async {
-    final response = await _apiClient.get('/sponsorships/exclusive-organizations');
+    final response = await _apiClient.getContent('/sponsorships/exclusive-organizations');
     final list = response.data;
     if (list is! List) return [];
     return list
@@ -19,7 +19,7 @@ class SponsorshipService {
 
   /// All sponsored organizations (for partners list). Public endpoint.
   Future<List<SponsoredOrganizationModel>> getSponsoredOrganizations() async {
-    final response = await _apiClient.get('/sponsorships/sponsored-organizations');
+    final response = await _apiClient.getContent('/sponsorships/sponsored-organizations');
     final list = response.data;
     if (list is! List) return [];
     return list

@@ -26,7 +26,7 @@ class PropertyService {
     if (city != null && city.isNotEmpty) queryParams['city'] = city;
     if (type != null && type.isNotEmpty) queryParams['type'] = type;
 
-    final response = await _apiClient.get(
+    final response = await _apiClient.getContent(
       '/properties',
       queryParameters: queryParams,
     );
@@ -38,7 +38,7 @@ class PropertyService {
   }
 
   Future<PropertyModel> getPropertyById(String id) async {
-    final response = await _apiClient.get('/properties/$id');
+    final response = await _apiClient.getContent('/properties/$id');
     return PropertyModel.fromJson(response.data);
   }
 
@@ -46,7 +46,7 @@ class PropertyService {
   Future<List<PropertyModel>> getPropertiesByOrganization(
       String organizationId) async {
     final response =
-        await _apiClient.get('/properties/organization/$organizationId/list');
+        await _apiClient.getContent('/properties/organization/$organizationId/list');
     final list = response.data;
     if (list is! List) return [];
     return list
@@ -73,7 +73,7 @@ class PropertyService {
     if (country != null && country.isNotEmpty) queryParams['country'] = country;
     if (title != null && title.isNotEmpty) queryParams['title'] = title;
 
-    final response = await _apiClient.get(
+    final response = await _apiClient.getContent(
       '/properties/search',
       queryParameters: queryParams,
     );
@@ -83,7 +83,7 @@ class PropertyService {
   }
 
   Future<List<ReviewModel>> getReviews(String propertyId) async {
-    final response = await _apiClient.get('/properties/$propertyId/reviews');
+    final response = await _apiClient.getContent('/properties/$propertyId/reviews');
     final list = response.data;
     if (list is! List) return [];
     return list
@@ -120,22 +120,22 @@ class PropertyService {
 
   /// Banks' loans offered on this property. Public.
   Future<List<FinancingOffer>> getFinancingOffers(String propertyId) async =>
-      _list((await _apiClient.get('/properties/$propertyId/financing-offers')).data, FinancingOffer.fromJson);
+      _list((await _apiClient.getContent('/properties/$propertyId/financing-offers')).data, FinancingOffer.fromJson);
 
   /// Public: the property's 360° tour (scenes and external link).
   Future<PropertyTour> getTour(String propertyId) async =>
-      PropertyTour.fromJson(_json((await _apiClient.get('/properties/$propertyId/tour')).data));
+      PropertyTour.fromJson(_json((await _apiClient.getContent('/properties/$propertyId/tour')).data));
 
   /// Public: a company's buildings.
   Future<List<BuildingModel>> getBuildingsByOrganization(String organizationId) async =>
-      _list((await _apiClient.get('/buildings/organization/$organizationId/list')).data, BuildingModel.fromJson);
+      _list((await _apiClient.getContent('/buildings/organization/$organizationId/list')).data, BuildingModel.fromJson);
 
   Future<BuildingModel> getBuilding(String id) async =>
-      BuildingModel.fromJson(_json((await _apiClient.get('/buildings/$id')).data));
+      BuildingModel.fromJson(_json((await _apiClient.getContent('/buildings/$id')).data));
 
   Future<List<PropertyModel>> getBuildingUnits(String buildingId) async =>
-      _list((await _apiClient.get('/buildings/$buildingId/units')).data, PropertyModel.fromJson);
+      _list((await _apiClient.getContent('/buildings/$buildingId/units')).data, PropertyModel.fromJson);
 
   Future<List<FinancingOffer>> getBuildingFinancingOffers(String buildingId) async =>
-      _list((await _apiClient.get('/buildings/$buildingId/financing-offers')).data, FinancingOffer.fromJson);
+      _list((await _apiClient.getContent('/buildings/$buildingId/financing-offers')).data, FinancingOffer.fromJson);
 }

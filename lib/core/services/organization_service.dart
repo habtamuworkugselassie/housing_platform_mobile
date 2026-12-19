@@ -9,7 +9,7 @@ class OrganizationService {
 
   /// Public catalog of active material supplier subcategories (filters).
   Future<List<SupplierSubcategoryRef>> getSupplierSubcategoriesPublic() async {
-    final response = await _apiClient.get('/supplier-subcategories');
+    final response = await _apiClient.getContent('/supplier-subcategories');
     final list = response.data;
     if (list is! List) return [];
     return list
@@ -30,7 +30,7 @@ class OrganizationService {
     if (subcategoryId != null && subcategoryId.isNotEmpty) {
       query['subcategoryId'] = subcategoryId;
     }
-    final response = await _apiClient.get(
+    final response = await _apiClient.getContent(
       '/organizations/marketplace',
       queryParameters: query,
     );
@@ -44,7 +44,7 @@ class OrganizationService {
 
   /// Fetch organization by ID (for detail page). Public.
   Future<OrganizationModel> getOrganizationById(String id) async {
-    final response = await _apiClient.get('/organizations/$id');
+    final response = await _apiClient.getContent('/organizations/$id');
     return OrganizationModel.fromJson(
       response.data is Map<String, dynamic> ? response.data as Map<String, dynamic> : Map<String, dynamic>.from(response.data as Map),
     );
@@ -52,7 +52,7 @@ class OrganizationService {
 
   /// Reviews of a company. The API answers this only for a signed-in person.
   Future<List<ReviewModel>> getReviews(String organizationId) async {
-    final list = (await _apiClient.get('/organizations/$organizationId/reviews')).data;
+    final list = (await _apiClient.getContent('/organizations/$organizationId/reviews')).data;
     if (list is! List) return [];
     return list
         .map((e) => ReviewModel.fromJson(e is Map<String, dynamic> ? e : Map<String, dynamic>.from(e as Map)))

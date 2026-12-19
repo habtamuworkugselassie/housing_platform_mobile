@@ -8,11 +8,11 @@ class CompareService {
 
   /// Two to four listings of one category, side by side.
   Future<CompareResult> compare(List<String> ids) async {
-    final data = (await _api.get('/market/listings/compare', queryParameters: {'ids': ids.join(',')})).data;
+    final data = (await _api.getContent('/market/listings/compare', queryParameters: {'ids': ids.join(',')})).data;
     return CompareResult.fromJson(Map<String, dynamic>.from(data as Map));
   }
 
   /// A listing's recorded prices, oldest first. Records without a price are left out.
   Future<List<PricePoint>> priceHistory(String listingId) async =>
-      priceSeries((await _api.get('/market/listings/$listingId/price-history')).data);
+      priceSeries((await _api.getContent('/market/listings/$listingId/price-history')).data);
 }
