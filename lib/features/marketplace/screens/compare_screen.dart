@@ -121,7 +121,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       children: [
         Text(
-          [if (r.categoryName.isNotEmpty) r.categoryName, 'Price per unit, delivery, lead time and specifications, side by side.'].join(' · '),
+          [if (r.categoryName.isNotEmpty) tr(r.categoryName), tr('Price per unit, delivery, lead time and specifications, side by side.')].join(' · '),
           style: const TextStyle(color: AppTheme.textSecondary, height: 1.35),
         ),
         const SizedBox(height: 12),

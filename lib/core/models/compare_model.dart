@@ -2,6 +2,7 @@
 /// `/market/listings/compare` and `/market/listings/{id}/price-history` return them.
 library;
 
+import '../i18n/i18n.dart';
 import 'market_model.dart';
 
 Map<String, dynamic> _map(dynamic v) => v is Map ? Map<String, dynamic>.from(v) : const {};
@@ -70,6 +71,7 @@ class CompareResult {
       final price = _num(value);
       if (price != null) prices[id] = price;
     });
+    learnAmharic(_str(category['nameEn']), _str(category['nameAm']));
     return CompareResult(
       categoryName: _str(category['nameEn']) ?? '',
       kind: _str(category['kind']) ?? 'PRODUCT',

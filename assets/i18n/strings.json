@@ -6858,6 +6858,12 @@
   ]
  },
  {
+  "text": "Price per unit, delivery, lead time and specifications, side by side.",
+  "files": [
+   "lib/features/marketplace/screens/compare_screen.dart"
+  ]
+ },
+ {
   "text": "Price range",
   "files": [
    "lib/features/workspace/screens/seller_listing_form_screen.dart"

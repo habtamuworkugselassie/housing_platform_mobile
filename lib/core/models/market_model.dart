@@ -1,6 +1,7 @@
 /// Marketplace models: products, services and tenders, as the public `/market/*` API returns them.
 library;
 
+import '../i18n/i18n.dart';
 import '../utils/financing_math.dart';
 import 'bid_model.dart';
 
@@ -53,7 +54,7 @@ class MarketCategory {
   factory MarketCategory.fromJson(Map<String, dynamic> json) => MarketCategory(
         id: json['id']?.toString() ?? '',
         slug: json['slug']?.toString() ?? '',
-        name: _str(json['nameEn']) ?? json['slug']?.toString() ?? '',
+        name: _both(json['nameEn'], json['nameAm']) ?? json['slug']?.toString() ?? '',
         kind: json['kind']?.toString() ?? 'PRODUCT',
         tenderable: json['tenderable'] == true,
         publishedCount: _int(json['publishedCount']) ?? 0,
@@ -246,9 +247,9 @@ class MarketListing {
       slug: json['slug']?.toString() ?? '',
       kind: json['kind']?.toString() ?? 'PRODUCT',
       categoryId: _str(json['categoryId']),
-      categoryName: _str(json['categoryNameEn']) ?? '',
+      categoryName: _both(json['categoryNameEn'], json['categoryNameAm']) ?? '',
       title: json['title']?.toString() ?? '',
-      description: _str(json['descriptionEn']),
+      description: _both(json['descriptionEn'], json['descriptionAm']),
       priceModel: json['priceModel']?.toString() ?? 'ON_REQUEST',
       unitPrice: _num(json['unitPrice']),
       priceFrom: _num(json['priceFrom']),
@@ -428,9 +429,9 @@ class Tender {
         id: json['id']?.toString() ?? '',
         reference: json['reference']?.toString() ?? '',
         developer: SellerSummary.fromJson(_map(json['developer'])),
-        categoryName: _str(json['categoryNameEn']) ?? '',
+        categoryName: _both(json['categoryNameEn'], json['categoryNameAm']) ?? '',
         title: json['title']?.toString() ?? '',
-        scope: _str(json['scopeEn']),
+        scope: _both(json['scopeEn'], json['scopeAm']),
         siteLocation: _str(json['siteLocation']),
         region: _str(json['region']),
         budgetMin: _num(json['budgetMin']),
@@ -528,4 +529,12 @@ String organizationTypeLabel(String? type) {
     default:
       return (type ?? '').replaceAll('_', ' ').toLowerCase();
   }
+}
+
+/// The English value, after remembering the Amharic the server sent beside it, so the app's
+/// `Text` shows it in Amharic to an Amharic reader.
+String? _both(dynamic english, dynamic amharic) {
+  final en = _str(english);
+  learnAmharic(en, _str(amharic));
+  return en;
 }

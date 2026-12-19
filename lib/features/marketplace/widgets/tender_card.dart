@@ -1,3 +1,4 @@
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -78,7 +79,7 @@ class TenderCard extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                [tender.categoryName, tender.region ?? tender.siteLocation ?? ''].where((e) => e.isNotEmpty).join(' · '),
+                [tr(tender.categoryName), tender.region ?? tender.siteLocation ?? ''].where((e) => e.isNotEmpty).join(' · '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),

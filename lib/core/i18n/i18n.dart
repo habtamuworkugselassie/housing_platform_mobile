@@ -86,6 +86,21 @@ String? _byPattern(String english) {
   return null;
 }
 
+/// Amharic the server sent beside an English value (a category's name, a listing's Amharic
+/// description). [tr] uses it, so the value shows in Amharic wherever it is displayed, and goes
+/// back to English when the reader does.
+final Map<String, String> _learned = {};
+
+/// Remembers the Amharic for a value that came from the server. Nothing happens when either is
+/// missing.
+void learnAmharic(String? english, String? amharic) {
+  final en = english?.trim() ?? '';
+  final am = amharic?.trim() ?? '';
+  if (en.isEmpty || am.isEmpty || en == am) return;
+  if (_learned.length > 5000) _learned.clear();
+  _learned[en] = am;
+}
+
 /// The current language code, for the few places that send it to the server.
 String get currentLanguage => _language;
 
@@ -94,6 +109,10 @@ String tr(String english) {
   if (_active.isEmpty || english.isEmpty) return english;
   final hit = _active[english];
   if (hit != null && hit.isNotEmpty) return hit;
+  if (_language == AppLanguage.amharic) {
+    final learned = _learned[english.trim()];
+    if (learned != null) return english.replaceFirst(english.trim(), learned);
+  }
   // Sentences are stored trimmed; text that carries its own leading or trailing space keeps it.
   final trimmed = english.trim();
   if (trimmed.length != english.length) {

@@ -268,7 +268,7 @@ class _TenderDetailScreenState extends ConsumerState<TenderDetailScreen> {
         Text(t.title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppTheme.textPrimary, height: 1.2)),
         const SizedBox(height: 6),
         Text(
-          [t.categoryName, if (deadline != null) deadline].where((e) => e.isNotEmpty).join(' · '),
+          [tr(t.categoryName), if (deadline != null) deadline].where((e) => e.isNotEmpty).join(' · '),
           style: const TextStyle(color: AppTheme.textSecondary),
         ),
         const SizedBox(height: 16),
