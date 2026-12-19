@@ -1,0 +1,69 @@
+# Ethio Build Connect: mobile app
+
+Flutter (Riverpod, Dio). Android and iPhone, id `com.ethiobuildconnect.app`. Built by Codemagic
+(`codemagic.yaml`, Flutter 3.47.9); a merge to `main` publishes the website APK.
+
+One product in three repositories: this one, `housing-platform-backend` (server) and
+`housing-platform-frontend` (website). Most features touch all three; the server goes first. Each
+has a `CLAUDE.md`; read the one of every repository you change.
+
+## Before building anything
+
+These exist because work was built twice or built the wrong way. They come before speed.
+
+1. **Look for it first.** The table below says where things are. If a request sounds like something
+   in it ("messages", "translations", "reports"), open that screen before writing any. Say in two or
+   three lines what exists and what is missing, then build only what is missing.
+2. **Ask once when the request can be read two ways**, with the options and a recommendation, before
+   writing code. Do not build one reading and rebuild it after a correction.
+3. **Follow the website.** A screen here does what the same page does there, with the same words;
+   `housing-platform-frontend/docs/BOUNDARIES.md` holds the owner's decisions.
+4. **No lists in code of what the server already knows** (fields, record types, languages).
+5. **Do the whole job in one pass:** server, website, app, tests, the Amharic. State what was not
+   done or not verified in the last lines of the reply. Nothing here runs on a real phone: say so.
+6. **Keep it short.** No restating the request, no narrating steps. Run the tests of what changed
+   while working and the full suite once before pushing.
+
+## The owner's rules
+
+- **The bottom bar is not changed while a user is signed in.** Account entries are the floating
+  buttons at the top right.
+- The colour theme is not changed (violet and gold; never black or green).
+- **No new package** without asking. `sign_in_with_apple` was approved once.
+- **`pubspec.lock` is not committed with changes.** After any `flutter` command run
+  `git checkout -- pubspec.lock`.
+- No request that changes data is sent to the live site from a test, a script or a screenshot.
+- Do not open a pull request unless asked, and never merge one: the owner merges.
+
+## Where things already are
+
+| Need | Use this, do not write another |
+|---|---|
+| Calling the server | `core/network/api_client.dart`; one service per area in `core/services/`, provided in `core/providers/` |
+| Text in Amharic | Write plain English in `Text('...')`: `core/i18n/text.dart` translates it. `tr()` for text joined in code. Amharic is `assets/i18n/am.json` (sorted, one-space indent, no final newline); `python3 tool/extract_strings.py` rebuilds `assets/i18n/strings.json` |
+| Typed content in Amharic (titles, descriptions) | The server does it: public reads use `ApiClient.getContent`. The workspace uses `get`, so a form holds the stored English. `learnAmharic` keeps the Amharic a record carries beside its English |
+| The workspace menu | `features/workspace/workspace_groups.dart` (who sees what: `workspace_access.dart`) |
+| Workspace cards, errors, empty states | `features/workspace/widgets/workspace_widgets.dart`, `core/widgets/browse_widgets.dart` (`LoadErrorView`, `EmptyView`, `TagChip`) |
+| A private question to a company | `core/services/enquiry_service.dart`, `features/workspace/screens/enquiries_screen.dart` (a company's inbox, a sender's own list, the company's reviews) |
+| A chat between a buyer and an agent | `features/workspace/properties/agent_messages_screen.dart`. Not the same as an enquiry |
+| Reviews on a public screen | `core/widgets/record_sections.dart` (`ReviewsSection`) |
+| Reporting content | `core/services/report_service.dart`, `core/widgets/report_sheet.dart` (`ReportAction`) |
+| Calling, mailing, opening a link | `callNumber` and friends in `core/widgets/record_sections.dart` |
+| Terms, privacy, support, the app's version | `core/widgets/legal_links.dart` |
+| Signing in | `features/auth`, `core/services/google_auth_gateway.dart`, `apple_auth_gateway.dart` |
+| Releasing to the stores | `docs/STORE_SUBMISSION.md`, pictures and listing text in `store/` |
+
+Add a row when you add something another task could rebuild.
+
+## Checks that are easy to get wrong
+
+- `flutter test` and `flutter analyze` before pushing. A newer local Flutter prints many
+  `material_ui` deprecation notes: they are not from the change.
+- A test that lists the workspace menu fails when an entry is added: update it, that is expected.
+- After adding text, run `tool/extract_strings.py` and add every new sentence to `assets/i18n/am.json`
+  and to `docs/amharic-review.csv` (seven columns, CRLF). Amharic not written by a native reader is
+  flagged there and in the pull request.
+- Android: a plugin can add permissions to the build. `test/android_manifest_test.dart` keeps out the
+  ones Google Play rejects; a new plugin's manifest is checked before it is added.
+- A new build for a store needs a higher build number in `pubspec.yaml` (`version: x.y.z+N`).
+- The company's registered name is **Dream Team Trading PLC**.
