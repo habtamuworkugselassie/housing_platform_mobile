@@ -158,7 +158,7 @@ class PurchasePaymentStep extends StatelessWidget {
         if (fees != null) ...[
           const SizedBox(height: 16),
           FeeSummary(markupPercent: fees.markupPercent, markupAmount: fees.markupAmount, vatRate: fees.vatRate, vatAmount: fees.vatAmount, total: fees.total, currency: fees.currency,
-              note: 'Paid to Dream Teams Trading PLC once the seller accepts, separately from the price. Stated in the Promise to Purchase.'),
+              note: 'Paid to Dream Team Trading PLC once the seller accepts, separately from the price. Stated in the Promise to Purchase.'),
         ],
         if (form.financingApplied) ...[
           const SizedBox(height: 12),

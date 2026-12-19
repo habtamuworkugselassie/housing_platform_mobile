@@ -1431,7 +1431,8 @@
   "files": [
    "lib/features/exhibition/screens/go_live_screen.dart",
    "lib/features/profile/screens/profile_screen.dart",
-   "lib/features/purchase/screens/purchase_order_detail_screen.dart"
+   "lib/features/purchase/screens/purchase_order_detail_screen.dart",
+   "lib/features/workspace/construction/material_orders_screen.dart"
   ]
  },
  {
@@ -1468,13 +1469,15 @@
  {
   "text": "Cancel the order",
   "files": [
-   "lib/features/orders/widgets/order_aftercare.dart"
+   "lib/features/orders/widgets/order_aftercare.dart",
+   "lib/features/workspace/construction/material_orders_screen.dart"
   ]
  },
  {
   "text": "Cancel this order?",
   "files": [
-   "lib/features/orders/widgets/order_aftercare.dart"
+   "lib/features/orders/widgets/order_aftercare.dart",
+   "lib/features/workspace/construction/material_orders_screen.dart"
   ]
  },
  {
@@ -1921,6 +1924,12 @@
   "text": "Confirm received",
   "files": [
    "lib/features/workspace/properties/seller_balance_section.dart"
+  ]
+ },
+ {
+  "text": "Confirm the order",
+  "files": [
+   "lib/features/workspace/construction/material_orders_screen.dart"
   ]
  },
  {
@@ -2760,6 +2769,12 @@
   "text": "Delivered goods can be sent back within the days you choose.",
   "files": [
    "lib/features/workspace/screens/seller_listings_screen.dart"
+  ]
+ },
+ {
+  "text": "Delivered on",
+  "files": [
+   "lib/features/workspace/construction/material_orders_screen.dart"
   ]
  },
  {
@@ -4778,9 +4793,27 @@
   ]
  },
  {
+  "text": "Mark all as read",
+  "files": [
+   "lib/features/notifications/notifications_screen.dart"
+  ]
+ },
+ {
+  "text": "Mark as delivered",
+  "files": [
+   "lib/features/workspace/construction/material_orders_screen.dart"
+  ]
+ },
+ {
   "text": "Mark as dispatched",
   "files": [
    "lib/features/workspace/screens/seller_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Mark as sent",
+  "files": [
+   "lib/features/workspace/construction/material_orders_screen.dart"
   ]
  },
  {
@@ -5610,7 +5643,8 @@
   "text": "Not now",
   "files": [
    "lib/features/bids/screens/bid_form_screen.dart",
-   "lib/features/orders/screens/product_order_detail_screen.dart"
+   "lib/features/orders/screens/product_order_detail_screen.dart",
+   "lib/features/workspace/construction/material_orders_screen.dart"
   ]
  },
  {
@@ -5709,6 +5743,13 @@
   "text": "Nothing waiting on you. Nice.",
   "files": [
    "lib/features/workspace/screens/workspace_screen.dart"
+  ]
+ },
+ {
+  "text": "Notifications",
+  "files": [
+   "lib/core/widgets/account_button.dart",
+   "lib/features/notifications/notifications_screen.dart"
   ]
  },
  {
@@ -6100,7 +6141,7 @@
   ]
  },
  {
-  "text": "Paid to Dream Teams Trading PLC once the seller accepts, separately from the price. Stated in the Promise to Purchase.",
+  "text": "Paid to Dream Team Trading PLC once the seller accepts, separately from the price. Stated in the Promise to Purchase.",
   "files": [
    "lib/features/purchase/widgets/purchase_payment_widgets.dart"
   ]
@@ -7174,6 +7215,12 @@
   ]
  },
  {
+  "text": "Quantity received",
+  "files": [
+   "lib/features/workspace/construction/material_orders_screen.dart"
+  ]
+ },
+ {
   "text": "Question sent.",
   "files": [
    "lib/features/bids/widgets/bid_widgets.dart"
@@ -7410,6 +7457,12 @@
   ]
  },
  {
+  "text": "Record",
+  "files": [
+   "lib/features/workspace/construction/material_orders_screen.dart"
+  ]
+ },
+ {
   "text": "Record a payment received",
   "files": [
    "lib/features/workspace/properties/seller_balance_section.dart"
@@ -7419,6 +7472,12 @@
   "text": "Record payment",
   "files": [
    "lib/features/workspace/properties/seller_balance_section.dart"
+  ]
+ },
+ {
+  "text": "Record what arrived",
+  "files": [
+   "lib/features/workspace/construction/material_orders_screen.dart"
   ]
  },
  {
@@ -7723,6 +7782,7 @@
   "files": [
    "lib/core/widgets/record_sections.dart",
    "lib/core/widgets/report_sheet.dart",
+   "lib/features/exhibition/screens/live_broadcasts_screen.dart",
    "lib/features/exhibition/screens/live_viewer_screen.dart"
   ]
  },
@@ -7959,6 +8019,18 @@
   "files": [
    "lib/features/orders/widgets/order_aftercare.dart",
    "lib/features/workspace/screens/seller_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Return the order",
+  "files": [
+   "lib/features/workspace/construction/material_orders_screen.dart"
+  ]
+ },
+ {
+  "text": "Return this order to the supplier?",
+  "files": [
+   "lib/features/workspace/construction/material_orders_screen.dart"
   ]
  },
  {
@@ -8444,6 +8516,12 @@
   ]
  },
  {
+  "text": "Send to the supplier",
+  "files": [
+   "lib/features/workspace/construction/material_orders_screen.dart"
+  ]
+ },
+ {
   "text": "Sending",
   "files": [
    "lib/features/bids/widgets/bid_widgets.dart"
@@ -8861,6 +8939,12 @@
   "files": [
    "lib/features/property/screens/building_detail_screen.dart",
    "lib/features/property/screens/property_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Start preparing it",
+  "files": [
+   "lib/features/workspace/construction/material_orders_screen.dart"
   ]
  },
  {
@@ -9414,7 +9498,7 @@
   ]
  },
  {
-  "text": "The rest of the price, paid to Dream Teams Trading PLC after the seller accepts.",
+  "text": "The rest of the price, paid to Dream Team Trading PLC after the seller accepts.",
   "files": [
    "lib/features/purchase/widgets/balance_section.dart"
   ]
@@ -10537,6 +10621,7 @@
    "lib/core/models/market_model.dart",
    "lib/features/property/screens/building_detail_screen.dart",
    "lib/features/property/screens/property_detail_screen.dart",
+   "lib/features/workspace/construction/material_orders_screen.dart",
    "lib/features/workspace/screens/seller_listing_form_screen.dart"
   ]
  },

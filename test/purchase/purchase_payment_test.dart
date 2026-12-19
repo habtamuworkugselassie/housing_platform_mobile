@@ -87,7 +87,7 @@ Map<String, dynamic> balanceJson({double inProgress = 0, bool withFees = true}) 
       'payable': true,
       'checkoutAvailable': true,
       'paymentMethods': DepositMethods.all,
-      'bankAccount': {'bankName': 'Commercial Bank of Ethiopia', 'accountName': 'Dream Teams Trading PLC', 'accountNumber': '1000123456789'},
+      'bankAccount': {'bankName': 'Commercial Bank of Ethiopia', 'accountName': 'Dream Team Trading PLC', 'accountNumber': '1000123456789'},
       'transferReference': 'PPO-2026-1F99D681-BAL',
       'instalments': [
         {'sequence': 1, 'label': 'On signing', 'amount': 1168000, 'covered': 0, 'paid': false, 'overdue': false},
