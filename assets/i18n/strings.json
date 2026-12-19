@@ -133,6 +133,12 @@
   ]
  },
  {
+  "text": "About your company",
+  "files": [
+   "lib/features/workspace/screens/enquiries_screen.dart"
+  ]
+ },
+ {
   "text": "Accept and continue",
   "files": [
    "lib/features/purchase/screens/purchase_order_detail_screen.dart"
@@ -533,6 +539,12 @@
   "text": "Answer and publish",
   "files": [
    "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Answered",
+  "files": [
+   "lib/features/workspace/screens/enquiries_screen.dart"
   ]
  },
  {
@@ -1724,7 +1736,8 @@
    "lib/core/widgets/photo_viewer.dart",
    "lib/features/exhibition/screens/reserve_package_screen.dart",
    "lib/features/purchase/widgets/purchase_payment_widgets.dart",
-   "lib/features/workspace/properties/received_purchase_order_detail_screen.dart"
+   "lib/features/workspace/properties/received_purchase_order_detail_screen.dart",
+   "lib/features/workspace/screens/enquiries_screen.dart"
   ]
  },
  {
@@ -1750,7 +1763,8 @@
   "files": [
    "lib/core/models/developer_tender_model.dart",
    "lib/core/models/market_model.dart",
-   "lib/features/workspace/banking/banking_widgets.dart"
+   "lib/features/workspace/banking/banking_widgets.dart",
+   "lib/features/workspace/screens/enquiries_screen.dart"
   ]
  },
  {
@@ -3187,7 +3201,9 @@
  {
   "text": "Enquiries",
   "files": [
-   "lib/features/workspace/screens/seller_listings_screen.dart"
+   "lib/features/workspace/screens/enquiries_screen.dart",
+   "lib/features/workspace/screens/seller_listings_screen.dart",
+   "lib/features/workspace/workspace_groups.dart"
   ]
  },
  {
@@ -4799,6 +4815,12 @@
   ]
  },
  {
+  "text": "Mark as answered",
+  "files": [
+   "lib/features/workspace/screens/enquiries_screen.dart"
+  ]
+ },
+ {
   "text": "Mark as delivered",
   "files": [
    "lib/features/workspace/construction/material_orders_screen.dart"
@@ -5054,6 +5076,13 @@
   ]
  },
  {
+  "text": "My enquiries",
+  "files": [
+   "lib/features/workspace/screens/enquiries_screen.dart",
+   "lib/features/workspace/workspace_groups.dart"
+  ]
+ },
+ {
   "text": "My orders",
   "files": [
    "lib/features/orders/screens/my_orders_screen.dart",
@@ -5120,6 +5149,12 @@
   "text": "Needs your attention",
   "files": [
    "lib/features/workspace/screens/workspace_screen.dart"
+  ]
+ },
+ {
+  "text": "New",
+  "files": [
+   "lib/features/workspace/screens/enquiries_screen.dart"
   ]
  },
  {
@@ -5313,6 +5348,12 @@
   "files": [
    "lib/features/purchase/screens/purchase_order_detail_screen.dart",
    "lib/features/purchase/widgets/purchase_form_steps.dart"
+  ]
+ },
+ {
+  "text": "No enquiries yet.",
+  "files": [
+   "lib/features/workspace/screens/enquiries_screen.dart"
   ]
  },
  {
@@ -5527,7 +5568,8 @@
  {
   "text": "No reviews yet.",
   "files": [
-   "lib/core/widgets/record_sections.dart"
+   "lib/core/widgets/record_sections.dart",
+   "lib/features/workspace/screens/enquiries_screen.dart"
   ]
  },
  {
@@ -7754,6 +7796,12 @@
   ]
  },
  {
+  "text": "Reopen",
+  "files": [
+   "lib/features/workspace/screens/enquiries_screen.dart"
+  ]
+ },
+ {
   "text": "Repayment period",
   "files": [
    "lib/features/purchase/screens/purchase_order_detail_screen.dart"
@@ -8091,7 +8139,9 @@
   "text": "Reviews",
   "files": [
    "lib/features/marketplace/screens/organization_detail_screen.dart",
-   "lib/features/property/screens/property_detail_screen.dart"
+   "lib/features/property/screens/property_detail_screen.dart",
+   "lib/features/workspace/screens/enquiries_screen.dart",
+   "lib/features/workspace/workspace_groups.dart"
   ]
  },
  {
@@ -9401,9 +9451,21 @@
   ]
  },
  {
+  "text": "The company has not marked it as answered yet. It replies to your email or phone.",
+  "files": [
+   "lib/features/workspace/screens/enquiries_screen.dart"
+  ]
+ },
+ {
   "text": "The company has your question and will reply to the email you gave.",
   "files": [
    "lib/core/widgets/enquiry_sheet.dart"
+  ]
+ },
+ {
+  "text": "The company marked it as answered. Check your email or phone for its reply.",
+  "files": [
+   "lib/features/workspace/screens/enquiries_screen.dart"
   ]
  },
  {
@@ -10440,9 +10502,33 @@
   ]
  },
  {
+  "text": "What customers wrote about your company and properties.",
+  "files": [
+   "lib/features/workspace/workspace_groups.dart"
+  ]
+ },
+ {
+  "text": "What customers wrote about your company and your properties. Everyone can read them on your public pages.",
+  "files": [
+   "lib/features/workspace/screens/enquiries_screen.dart"
+  ]
+ },
+ {
   "text": "What is wrong with it?",
   "files": [
    "lib/core/widgets/report_sheet.dart"
+  ]
+ },
+ {
+  "text": "What people asked from your pages, and how to reply.",
+  "files": [
+   "lib/features/workspace/workspace_groups.dart"
+  ]
+ },
+ {
+  "text": "What people asked from your pages. Each one was also emailed to your company.",
+  "files": [
+   "lib/features/workspace/screens/enquiries_screen.dart"
   ]
  },
  {
@@ -10462,6 +10548,18 @@
   "files": [
    "lib/features/orders/widgets/order_aftercare.dart",
    "lib/features/workspace/screens/seller_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "What you asked companies about while signed in. A company replies to your email or phone.",
+  "files": [
+   "lib/features/workspace/screens/enquiries_screen.dart"
+  ]
+ },
+ {
+  "text": "What you asked companies about.",
+  "files": [
+   "lib/features/workspace/workspace_groups.dart"
   ]
  },
  {
@@ -10725,6 +10823,12 @@
   "text": "You have not placed any purchase orders yet.",
   "files": [
    "lib/features/purchase/screens/my_purchase_orders_screen.dart"
+  ]
+ },
+ {
+  "text": "You have not sent an enquiry while signed in yet.",
+  "files": [
+   "lib/features/workspace/screens/enquiries_screen.dart"
   ]
  },
  {
