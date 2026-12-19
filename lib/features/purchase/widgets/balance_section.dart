@@ -233,7 +233,7 @@ class _BalanceSectionState extends ConsumerState<BalanceSection> with WidgetsBin
             const Expanded(child: Text('Balance', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.textPrimary))),
             _pill(b.fullyPaid ? 'Paid in full' : 'Open', b.fullyPaid),
           ]),
-          const Text('The rest of the price, paid to Dream Teams Trading PLC after the seller accepts.', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+          const Text('The rest of the price, paid to Dream Team Trading PLC after the seller accepts.', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
           const SizedBox(height: 10),
           row('Price', money(b.listedPrice, c)),
           if (b.depositCredit > 0) row('Reservation deposit', '− ${money(b.depositCredit, c)}'),

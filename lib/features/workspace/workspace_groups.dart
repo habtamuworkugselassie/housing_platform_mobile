@@ -16,6 +16,7 @@ import 'properties/company_buildings_screen.dart';
 import 'properties/my_properties_screen.dart';
 import 'properties/property_form_screen.dart';
 import 'properties/received_purchase_orders_screen.dart';
+import 'screens/enquiries_screen.dart';
 import 'screens/seller_listings_screen.dart';
 import 'screens/seller_orders_screen.dart';
 import 'screens/seller_quotes_screen.dart';
@@ -275,6 +276,13 @@ final List<WorkspaceGroup> workspaceGroups = [
         builder: (_) => const MyOrdersScreen(),
       ),
       WorkspaceItem(
+        id: 'myEnquiries',
+        title: 'My enquiries',
+        description: 'What you asked companies about.',
+        icon: LucideIcons.mailCheck,
+        builder: (_) => const EnquiriesScreen(mine: true),
+      ),
+      WorkspaceItem(
         id: 'myQuotes',
         title: 'My quotes',
         description: 'Prices you asked sellers for.',
@@ -303,6 +311,20 @@ final List<WorkspaceGroup> workspaceGroups = [
         description: 'Logo, description, photos and expo reservations.',
         icon: LucideIcons.building2,
         builder: (_) => const CompanyProfileScreen(),
+      ),
+      WorkspaceItem(
+        id: 'enquiries',
+        title: 'Enquiries',
+        description: 'What people asked from your pages, and how to reply.',
+        icon: LucideIcons.mailQuestion,
+        builder: (_) => const EnquiriesScreen(),
+      ),
+      WorkspaceItem(
+        id: 'reviews',
+        title: 'Reviews',
+        description: 'What customers wrote about your company and properties.',
+        icon: LucideIcons.star,
+        builder: (_) => const ReceivedReviewsScreen(),
       ),
     ],
   ),

@@ -1,3 +1,4 @@
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -75,9 +76,9 @@ class MarketListingCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       [
-                        if (listing.categoryName.isNotEmpty) listing.categoryName,
+                        if (listing.categoryName.isNotEmpty) tr(listing.categoryName),
                         if (listing.brand != null) listing.brand!,
-                        if (inStock != null) inStock ? 'In stock' : 'Out of stock',
+                        if (inStock != null) tr(inStock ? 'In stock' : 'Out of stock'),
                         if (listing.leadTimeDays != null) '${listing.leadTimeDays} day lead time',
                       ].join(' · '),
                       maxLines: 1,

@@ -11,7 +11,7 @@ class MarketService {
   MarketService(this._api);
 
   Future<List<MarketCategory>> categories() async {
-    final data = (await _api.get('/market/categories')).data;
+    final data = (await _api.getContent('/market/categories')).data;
     return data is List ? data.map((e) => MarketCategory.fromJson(_json(e))).toList() : const [];
   }
 
@@ -26,7 +26,7 @@ class MarketService {
     int page = 0,
     int size = 20,
   }) async {
-    final response = await _api.get('/market/listings', queryParameters: {
+    final response = await _api.getContent('/market/listings', queryParameters: {
       'kind': kind,
       if (category != null && category.isNotEmpty) 'category': category,
       if (query != null && query.trim().isNotEmpty) 'q': query.trim(),
@@ -40,16 +40,16 @@ class MarketService {
   }
 
   Future<MarketListing> listing(String slug) async =>
-      MarketListing.fromJson(_json((await _api.get('/market/listings/${Uri.encodeComponent(slug)}')).data));
+      MarketListing.fromJson(_json((await _api.getContent('/market/listings/${Uri.encodeComponent(slug)}')).data));
 
   Future<List<MarketListing>> listingsOf(String organizationId) async {
-    final data = (await _api.get('/market/organizations/$organizationId/listings')).data;
+    final data = (await _api.getContent('/market/organizations/$organizationId/listings')).data;
     return data is List ? data.map((e) => MarketListing.fromJson(_json(e))).toList() : const [];
   }
 
   /// [status] is OPEN, UNDER_EVALUATION or AWARDED; null lists every public tender.
   Future<PagedResponse<Tender>> tenders({String? query, String? status, String? organizationId, int page = 0, int size = 18}) async {
-    final response = await _api.get('/market/tenders', queryParameters: {
+    final response = await _api.getContent('/market/tenders', queryParameters: {
       if (query != null && query.trim().isNotEmpty) 'q': query.trim(),
       if (status != null) 'status': status,
       if (organizationId != null) 'organizationId': organizationId,
@@ -60,18 +60,18 @@ class MarketService {
   }
 
   Future<Tender> tender(String reference) async =>
-      Tender.fromJson(_json((await _api.get('/market/tenders/${Uri.encodeComponent(reference)}')).data));
+      Tender.fromJson(_json((await _api.getContent('/market/tenders/${Uri.encodeComponent(reference)}')).data));
 
   /// The counts on the Marketplace tiles. A count that cannot be read is left at zero.
   Future<MarketSummary> summary() async {
     var products = 0, services = 0, open = 0;
     try {
-      final m = _json((await _api.get('/market/summary')).data);
+      final m = _json((await _api.getContent('/market/summary')).data);
       products = (m['products'] as num?)?.toInt() ?? 0;
       services = (m['services'] as num?)?.toInt() ?? 0;
     } catch (_) {}
     try {
-      open = (_json((await _api.get('/market/tenders/summary')).data)['open'] as num?)?.toInt() ?? 0;
+      open = (_json((await _api.getContent('/market/tenders/summary')).data)['open'] as num?)?.toInt() ?? 0;
     } catch (_) {}
     return MarketSummary(products: products, services: services, openTenders: open);
   }

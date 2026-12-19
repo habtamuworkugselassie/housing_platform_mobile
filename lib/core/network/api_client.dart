@@ -1,8 +1,12 @@
+import '../i18n/i18n.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'api_config.dart';
 import 'api_exceptions.dart';
+
+/// Asks the server for typed content in the reader's language.
+const contentLanguageHeader = 'X-Content-Language';
 
 class ApiClient {
   /// Use shared config so release builds can point to Droplet via --dart-define=API_BASE_URL=...
@@ -219,6 +223,23 @@ class ApiClient {
   Future<Response> get(String path, {Map<String, dynamic>? queryParameters}) async {
     try {
       return await _dio.get(path, queryParameters: queryParameters);
+    } on DioException catch (e) {
+      throw e.error ?? e;
+    }
+  }
+
+  /// A read of what the public screens show (properties, listings, companies). People type that
+  /// in English; in Amharic the server returns its translation of titles, descriptions and
+  /// addresses instead ([contentLanguageHeader]). Never used by the workspace: a form there must
+  /// show, and save back, the English that is stored.
+  Future<Response> getContent(String path, {Map<String, dynamic>? queryParameters}) async {
+    if (currentLanguage != AppLanguage.amharic) return get(path, queryParameters: queryParameters);
+    try {
+      return await _dio.get(
+        path,
+        queryParameters: queryParameters,
+        options: Options(headers: {contentLanguageHeader: AppLanguage.amharic}),
+      );
     } on DioException catch (e) {
       throw e.error ?? e;
     }

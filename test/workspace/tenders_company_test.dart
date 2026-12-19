@@ -43,13 +43,13 @@ void main() {
     test('a developer company gets My tenders, My bids, Tender alerts and Company profile', () {
       final a = WorkspaceAccess(roles: ['REALTOR'], hasOrganization: true, orgType: 'REAL_ESTATE_COMPANY');
       expect(itemsOf(a, 'tenders'), {'myTenders', 'myBids', 'tenderAlerts'});
-      expect(itemsOf(a, 'company'), {'companyProfile'});
+      expect(itemsOf(a, 'company'), {'companyProfile', 'enquiries', 'reviews'});
     });
 
     test('a contractor bids but posts no tenders', () {
       final a = WorkspaceAccess(roles: ['SUPPLIER'], hasOrganization: true, orgType: 'CONTRACTOR');
       expect(itemsOf(a, 'tenders'), {'myBids', 'tenderAlerts'});
-      expect(itemsOf(a, 'company'), {'companyProfile'});
+      expect(itemsOf(a, 'company'), {'companyProfile', 'enquiries', 'reviews'});
     });
 
     test('a realtor without a company only has My tenders; a bank neither bids nor posts', () {
@@ -57,7 +57,7 @@ void main() {
       expect(itemsOf(WorkspaceAccess(roles: ['REALTOR']), 'company'), isEmpty);
       final bank = WorkspaceAccess(roles: ['BANKER'], hasOrganization: true, orgType: 'BANK');
       expect(itemsOf(bank, 'tenders'), isEmpty);
-      expect(itemsOf(bank, 'company'), {'companyProfile'});
+      expect(itemsOf(bank, 'company'), {'companyProfile', 'enquiries', 'reviews'});
     });
 
     test('My bids opens the existing bid screen', () {
