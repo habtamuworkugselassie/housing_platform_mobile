@@ -189,8 +189,10 @@ workflows:
   # Runs on every push to main. Builds the signed per-ABI APKs and commits them into the
   # frontend repo's public/downloads/, whose own deploy then puts them live on
   # ethiobuildconnect.et/download.html. Needs, besides the keystore, an environment variable
-  # group "github_publish" with GITHUB_TOKEN: a GitHub token that can push to
-  # habtamuworkugselassie/housing-platform-frontend (fine-grained, Contents: read & write).
+  # group "github_publish" with SITE_DEPLOY_KEY: the private half of a deploy key added to
+  # habtamuworkugselassie/housing-platform-frontend with write access (Settings > Deploy keys).
+  # The website's branch rules let that key, and nobody else, push to main without a pull
+  # request. Until it is set, GITHUB_TOKEN (a person's token) is used as before.
   android-apk-publish:
     name: Android – APK → website (on push to main)
     max_build_duration: 60
@@ -255,12 +257,31 @@ workflows:
       - name: Publish the APKs to the website repo
         script: |
           set -e
-          if [ -z "${GITHUB_TOKEN:-}" ]; then
-            echo "GITHUB_TOKEN is not set in the github_publish group; APKs built but not published."
+          rm -rf site
+          if [ -n "${SITE_DEPLOY_KEY:-}" ]; then
+            # The website repo's own deploy key: the one identity its branch rules let push to
+            # main without a pull request. The variable holds the private key, as it is or
+            # base64-encoded (a secure variable does not always keep line breaks).
+            mkdir -p "$HOME/.ssh"
+            KEY_FILE="$HOME/.ssh/site_deploy_key"
+            if printf '%s' "$SITE_DEPLOY_KEY" | grep -q "BEGIN"; then
+              printf '%s\n' "$SITE_DEPLOY_KEY" > "$KEY_FILE"
+            else
+              printf '%s' "$SITE_DEPLOY_KEY" | tr -d ' \n\r' | base64 --decode > "$KEY_FILE"
+            fi
+            chmod 600 "$KEY_FILE"
+            ssh-keygen -y -f "$KEY_FILE" > /dev/null || { echo "SITE_DEPLOY_KEY is not a usable private key."; exit 1; }
+            export GIT_SSH_COMMAND="ssh -i $KEY_FILE -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+            git clone --depth 1 "git@github.com:${SITE_REPO}.git" site
+          elif [ -n "${GITHUB_TOKEN:-}" ]; then
+            # The older way, a person's token. It still works until the website's rules stop a
+            # person from pushing to main; set SITE_DEPLOY_KEY before that.
+            echo "SITE_DEPLOY_KEY is not set; publishing with GITHUB_TOKEN."
+            git clone --depth 1 "https://x-access-token:${GITHUB_TOKEN}@github.com/${SITE_REPO}.git" site
+          else
+            echo "Neither SITE_DEPLOY_KEY nor GITHUB_TOKEN is set in the github_publish group; APKs built but not published."
             exit 1
           fi
-          rm -rf site
-          git clone --depth 1 "https://x-access-token:${GITHUB_TOKEN}@github.com/${SITE_REPO}.git" site
           cp build/app/outputs/flutter-apk/ethio-build-connect.apk site/public/downloads/ethio-build-connect.apk
           cp build/app/outputs/flutter-apk/ethio-build-connect-32bit.apk site/public/downloads/ethio-build-connect-32bit.apk
           # Keep the version chip on the download page in step with pubspec.yaml.

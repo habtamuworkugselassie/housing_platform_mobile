@@ -1,3 +1,4 @@
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +15,8 @@ import '../../marketplace/screens/organization_list_screen.dart';
 
 /// Sponsored companies shown at the top of the Directory, the first eight as on the web.
 final directorySponsorsProvider = FutureProvider<List<SponsoredOrganizationModel>>((ref) async {
+  // Read again when the language changes: the server sends this content in that language.
+  ref.watch(languageProvider);
   final all = await ref.read(sponsorshipServiceProvider).getSponsoredOrganizations();
   return all.take(8).toList();
 });

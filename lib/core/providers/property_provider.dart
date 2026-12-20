@@ -1,3 +1,4 @@
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/property_model.dart';
 import '../services/property_service.dart';
@@ -234,10 +235,14 @@ class PropertyNotifier extends StateNotifier<PropertyState> {
 }
 
 final propertyProvider = StateNotifierProvider<PropertyNotifier, PropertyState>((ref) {
+  // Read again when the language changes: the server sends this content in that language.
+  ref.watch(languageProvider);
   return PropertyNotifier(ref.read(propertyServiceProvider));
 });
 
 // Separate Provider for Explore Screen to maintain independent state/pagination
 final explorePropertyProvider = StateNotifierProvider<PropertyNotifier, PropertyState>((ref) {
+  // Read again when the language changes: the server sends this content in that language.
+  ref.watch(languageProvider);
   return PropertyNotifier(ref.read(propertyServiceProvider));
 });
