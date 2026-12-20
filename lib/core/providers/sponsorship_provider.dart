@@ -1,15 +1,20 @@
+import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/sponsored_organization_model.dart';
 import 'auth_provider.dart';
 
 /// Exclusive-only sponsor slides for splash screen.
 final exclusiveSponsorSlidesProvider = FutureProvider<List<SponsoredOrganizationModel>>((ref) async {
+  // Read again when the language changes: the server sends this content in that language.
+  ref.watch(languageProvider);
   final service = ref.watch(sponsorshipServiceProvider);
   return service.getExclusiveOrganizations();
 });
 
 /// Hero carousel: EXCLUSIVE and PLATINUM (legacy API may still return PREMIUM).
 final premiumSponsorSlidesProvider = FutureProvider<List<SponsoredOrganizationModel>>((ref) async {
+  // Read again when the language changes: the server sends this content in that language.
+  ref.watch(languageProvider);
   final service = ref.watch(sponsorshipServiceProvider);
   final list = await service.getSponsoredOrganizations();
   const exclusive = 'EXCLUSIVE';
