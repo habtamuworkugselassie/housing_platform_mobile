@@ -198,7 +198,18 @@ class _PurchaseOrderDetailScreenState extends ConsumerState<PurchaseOrderDetailS
 
   Future<void> _openAgreement(PurchaseAgreement summary) async {
     final service = ref.read(purchaseServiceProvider);
-    final full = await service.getAgreement(_order!.id, summary.id);
+    final PurchaseAgreement full;
+    try {
+      full = await service.getAgreement(_order!.id, summary.id);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(e is ApiException ? e.message : 'The action could not be completed.'),
+          backgroundColor: AppTheme.error,
+        ));
+      }
+      return;
+    }
     if (!mounted) return;
     final signed = await showModalBottomSheet<bool>(
       context: context,

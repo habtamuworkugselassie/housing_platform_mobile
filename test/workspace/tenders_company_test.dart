@@ -77,6 +77,17 @@ void main() {
       expect(find.byType(DeveloperTenderDetailScreen), findsOneWidget);
     });
 
+    testWidgets('a list that cannot be read again on the way back keeps its rows and says so', (tester) async {
+      final tenders = FakeDeveloperTenderService();
+      await pumpWorkspaceScreen(tester, const DeveloperTendersScreen(), tenders: tenders);
+      await tap(tester, 'tender-t1');
+      tenders.loadFailure = const ApiException('The server is not answering.');
+      Navigator.of(tester.element(find.byType(DeveloperTenderDetailScreen))).pop();
+      await settle(tester);
+      expect(find.text('The server is not answering.'), findsOneWidget);
+      expect(find.byKey(const Key('tender-t1')), findsOneWidget);
+    });
+
     testWidgets('a company that may not post tenders is told why', (tester) async {
       final tenders = FakeDeveloperTenderService()..loadFailure = const ApiException('Only real-estate developers can post tenders');
       await pumpWorkspaceScreen(tester, const DeveloperTendersScreen(), tenders: tenders);
@@ -224,6 +235,22 @@ void main() {
       // A rejected bid can no longer be awarded or shortlisted.
       expect(find.byKey(const Key('bid-award-b2')), findsNothing);
       expect(find.byKey(const Key('bid-award-b1')), findsOneWidget);
+    });
+
+    testWidgets('a bid shows what the server answered even when the tender cannot be read again, and the page says so', (tester) async {
+      final tenders = FakeDeveloperTenderService();
+      await pumpWorkspaceScreen(tester, const DeveloperTenderDetailScreen(tenderId: 't1'), tenders: tenders);
+      tenders.reloadFailure = const ApiException('The server is not answering.');
+      await tap(tester, 'bid-shortlist-b1');
+      expect(tenders.calls.last, 'shortlist:b1:true');
+      expect(find.text('Remove from shortlist'), findsOneWidget);
+      expect(find.byKey(const Key('tender-reload-error')), findsOneWidget);
+      expect(find.text('The server is not answering.'), findsOneWidget);
+
+      // Reading it again clears the message.
+      tenders.reloadFailure = null;
+      await tap(tester, 'bid-shortlist-b1');
+      expect(find.byKey(const Key('tender-reload-error')), findsNothing);
     });
 
     testWidgets('award: a failure stays in the sheet; then the tender is awarded and the decisions go', (tester) async {

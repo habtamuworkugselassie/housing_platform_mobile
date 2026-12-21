@@ -88,17 +88,16 @@ class _DeveloperTenderDetailScreenState extends ConsumerState<DeveloperTenderDet
         });
       }
     } catch (e) {
+      // With a tender on screen the failure shows above the tabs: what is listed may be out of date.
       if (mounted) setState(() => _loadError = failureText(e, 'Could not load this tender.'));
     }
   }
 
-  Future<void> _reloadBids() async {
-    try {
-      final bids = await ref.read(developerTenderServiceProvider).bids(widget.tenderId);
-      if (mounted) setState(() => _bids = bids);
-    } catch (_) {
-      // The page keeps the bids it shows; pulling down reads them again.
-    }
+  /// Shows the bid an action returned at once, then reads the tender again with its bids and
+  /// invitations: scoring one bid moves the others, and the counts follow.
+  Future<void> _afterBid(TenderBid bid) async {
+    setState(() => _bids = [for (final b in _bids ?? const <TenderBid>[]) b.id == bid.id ? bid : b]);
+    await _load();
   }
 
   /// Runs an action on the tender from the page; the result or the failure shows on the page.
@@ -131,10 +130,10 @@ class _DeveloperTenderDetailScreenState extends ConsumerState<DeveloperTenderDet
       _notice = done;
       _error = null;
     });
-    if (result is DeveloperTender) {
-      await _load();
+    if (result is TenderBid) {
+      await _afterBid(result);
     } else {
-      await _reloadBids();
+      await _load();
     }
   }
 
@@ -233,10 +232,10 @@ class _DeveloperTenderDetailScreenState extends ConsumerState<DeveloperTenderDet
       _notice = null;
     });
     try {
-      await ref.read(developerTenderServiceProvider).shortlist(t.id, b.id, value: on);
+      final bid = await ref.read(developerTenderServiceProvider).shortlist(t.id, b.id, value: on);
       if (!mounted) return;
       setState(() => _notice = on ? '${b.bidderName} is shortlisted.' : '${b.bidderName} is off the shortlist.');
-      await _reloadBids();
+      await _afterBid(bid);
     } catch (e) {
       if (mounted) setState(() => _error = failureText(e, 'Could not change the shortlist.'));
     } finally {
@@ -398,6 +397,7 @@ class _DeveloperTenderDetailScreenState extends ConsumerState<DeveloperTenderDet
         if (t.status == 'CANCELLED' && t.cancelReason != null) _banner('Cancelled: ${t.cancelReason}'),
         if (_notice != null) ...[const SizedBox(height: 10), InlineNotice(_notice!)],
         if (_error != null) ...[const SizedBox(height: 10), InlineError(_error!)],
+        if (_loadError != null) ...[const SizedBox(height: 10), InlineError(_loadError!, key: const Key('tender-reload-error'))],
         const SizedBox(height: 14),
         PillChoices<String>(
           key: const Key('tender-tabs'),

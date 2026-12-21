@@ -440,6 +440,19 @@ void main() {
       expect(ws.calls, contains('deleteBuilding:bd1:org-9'));
       expect(find.text('Building deleted.'), findsOneWidget);
     });
+
+    testWidgets('the unit counts are read again on the way back from adding a unit', (tester) async {
+      final ws = FakePropertyWorkspaceService();
+      await pumpProperty(tester, const CompanyBuildingsScreen(), workspace: ws);
+      expect(find.textContaining('10 of 48 units available'), findsOneWidget);
+      await tapKey(tester, 'building-add-unit-bd1');
+      expect(find.byType(PropertyFormScreen), findsOneWidget);
+      // A unit was added in the form.
+      ws.buildingRows = [ownBuilding(totalUnits: 49, availableUnits: 11)];
+      Navigator.of(tester.element(find.byType(PropertyFormScreen))).pop();
+      await settle(tester);
+      expect(find.textContaining('11 of 49 units available'), findsOneWidget);
+    });
   });
 
   group('360° tour', () {

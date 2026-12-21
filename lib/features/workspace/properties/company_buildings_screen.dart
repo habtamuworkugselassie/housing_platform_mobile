@@ -174,7 +174,11 @@ class _CompanyBuildingsScreenState extends ConsumerState<CompanyBuildingsScreen>
               key: Key('building-add-unit-${b.id}'),
               label: 'Add unit',
               icon: LucideIcons.plus,
-              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PropertyFormScreen(buildingId: b.id))),
+              // A unit added there changes the building's unit counts.
+              onPressed: () async {
+                await Navigator.push(context, MaterialPageRoute(builder: (_) => PropertyFormScreen(buildingId: b.id)));
+                if (mounted) _load();
+              },
             ),
           ),
           const SizedBox(width: 8),

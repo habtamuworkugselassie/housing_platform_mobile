@@ -138,8 +138,12 @@ class FakeConstructionService extends ConstructionService {
   @override
   Future<RowsPage<MaterialOrder>> materialOrders({int page = 0, int size = 20, String? status, String? projectId, String? supplierId, String? sort}) async {
     calls.add('orders:${status ?? ''}:${projectId ?? ''}:${supplierId ?? ''}:$size');
+    if (listFailure != null) throw listFailure!;
     return (rows: [for (final o in orderRows) if (status == null || o.status == status) o], totalPages: 1);
   }
+
+  /// Set to make reading the material orders fail.
+  Object? listFailure;
 
   /// What the server answers to the next order action; an exception to refuse it.
   Object? orderActionFails;

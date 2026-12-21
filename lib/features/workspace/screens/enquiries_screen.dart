@@ -259,6 +259,7 @@ class _ReceivedReviewsScreenState extends ConsumerState<ReceivedReviewsScreen> {
                     style: TextStyle(color: AppTheme.textSecondary),
                   ),
                   const SizedBox(height: 12),
+                  if (_error != null) ...[InlineError(_error!), const SizedBox(height: 10)],
                   if (rows.isEmpty)
                     const Padding(
                       padding: EdgeInsets.only(top: 40),

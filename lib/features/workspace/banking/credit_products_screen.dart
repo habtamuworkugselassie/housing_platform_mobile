@@ -108,6 +108,8 @@ class _CreditProductsScreenState extends ConsumerState<CreditProductsScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                     children: [
                       if (_notice != null) ...[InlineNotice(_notice!), const SizedBox(height: 12)],
+                      // The rows stay when they cannot be read again; the reader is told they may be out of date.
+                      if (_loadError != null) ...[InlineError(_loadError!), const SizedBox(height: 12)],
                       if (rows.isEmpty)
                         const Padding(
                           padding: EdgeInsets.only(top: 80),

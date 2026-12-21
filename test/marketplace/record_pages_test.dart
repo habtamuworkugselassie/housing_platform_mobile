@@ -12,6 +12,10 @@ import 'package:housing_platform_mobile/core/network/api_exceptions.dart';
 import 'package:housing_platform_mobile/core/providers/auth_provider.dart';
 import 'package:housing_platform_mobile/core/providers/market_provider.dart';
 import 'package:housing_platform_mobile/core/providers/property_provider.dart';
+import 'package:housing_platform_mobile/core/providers/purchase_provider.dart';
+import 'package:housing_platform_mobile/core/services/purchase_service.dart';
+import 'package:housing_platform_mobile/core/widgets/action_buttons.dart';
+import 'package:housing_platform_mobile/features/purchase/screens/purchase_order_screen.dart';
 import 'package:housing_platform_mobile/core/services/auth_service.dart';
 import 'package:housing_platform_mobile/core/services/organization_service.dart';
 import 'package:housing_platform_mobile/core/services/property_service.dart';
@@ -103,6 +107,12 @@ class _Orgs extends OrganizationService {
       reviewsNeedSignIn ? throw const ApiException('Authentication required.', statusCode: 401) : [];
 }
 
+/// The order form opened from a property page: it reads nothing here.
+class _NoPurchases implements PurchaseService {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw const ApiException('offline');
+}
+
 class _SignedIn implements AuthService {
   @override
   Future<bool> isAuthenticated() async => true;
@@ -123,7 +133,7 @@ Future<void> settle(WidgetTester tester) async {
 }
 
 Future<void> pump(WidgetTester tester, Widget screen, _Properties properties,
-    {FakeMarketService? market, _Orgs? orgs, bool signedIn = false}) async {
+    {FakeMarketService? market, _Orgs? orgs, bool signedIn = false, List<Override> more = const []}) async {
   tester.view.physicalSize = const Size(1080, 6000);
   tester.view.devicePixelRatio = 2.5;
   addTearDown(tester.view.reset);
@@ -134,6 +144,7 @@ Future<void> pump(WidgetTester tester, Widget screen, _Properties properties,
       organizationServiceProvider.overrideWithValue(orgs ?? _Orgs()),
       if (signedIn)
         authProvider.overrideWith((ref) => AuthNotifier(_SignedIn(), _Me())),
+      ...more,
     ],
     child: MaterialApp(home: screen),
   ));
@@ -200,6 +211,22 @@ void main() {
       await settle(tester);
       expect(market.enquiries.single['propertyId'], 'p1');
       expect(market.enquiries.single['listingId'], isNull);
+    });
+
+    testWidgets('the property is read again on the way back from the order form', (tester) async {
+      final service = _Properties()..fresh = property({});
+      await pump(tester, PropertyDetailScreen(property: property({})), service,
+          more: [purchaseServiceProvider.overrideWithValue(_NoPurchases())]);
+      expect(find.text('Purchase order'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('place-purchase-order')));
+      await settle(tester);
+      expect(find.byType(PurchaseOrderScreen), findsOneWidget);
+      // An order was placed and the property is now reserved.
+      service.fresh = property({'status': 'RESERVED'});
+      Navigator.of(tester.element(find.byType(PurchaseOrderScreen))).pop();
+      await settle(tester);
+      expect(find.text('Not available'), findsOneWidget);
+      expect(tester.widget<PrimaryAction>(find.byKey(const Key('place-purchase-order'))).onPressed, isNull);
     });
 
     testWidgets('a signed-in person writes a review; a failure stays in the form', (tester) async {

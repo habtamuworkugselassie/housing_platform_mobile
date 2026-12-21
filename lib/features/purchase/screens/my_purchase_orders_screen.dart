@@ -66,7 +66,7 @@ class _MyPurchaseOrdersScreenState extends ConsumerState<MyPurchaseOrdersScreen>
                             borderRadius: BorderRadius.circular(16),
                             onTap: () async {
                               await Navigator.of(context).push(MaterialPageRoute(builder: (_) => PurchaseOrderDetailScreen(orderId: o.id)));
-                              _load();
+                              if (mounted) _load();
                             },
                             child: Container(
                               padding: const EdgeInsets.all(14),
