@@ -84,7 +84,9 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
 
   Future<void> _orderNow(MarketListing listing) async {
     if (!await ensureSignedIn(context, ref) || !mounted) return;
-    Navigator.push(context, MaterialPageRoute(builder: (_) => ProductOrderCreateScreen(listing: listing)));
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => ProductOrderCreateScreen(listing: listing)));
+    // An order takes from the stock: the listing is read again on the way back.
+    if (mounted) _load();
   }
 
   Future<void> _requestQuote(MarketListing listing) async {

@@ -210,12 +210,16 @@ privacy policy.
 | Audio (live broadcasts) | yes | yes | App functionality | no | no |
 | Other user content (reviews, enquiries, messages, reports) | yes | yes | App functionality | no | no |
 | Purchase history (orders and reservations) | yes | yes | App functionality | no | no |
+| Address (a delivery address typed on an order) | yes | yes | App functionality | no | no |
+| Payment info (a refund account the buyer types on an order) | yes | yes | App functionality | no | no |
 | Location, contacts, browsing history, advertising id, diagnostics | no | | | | |
 
 - No advertising, no analytics SDK, no tracking. Apple: **Data Not Used to Track You**.
 - Encrypted in transit: yes. People can ask for deletion: yes (in the app, and the address in section 1).
 - Play asks whether payment details are collected: card and wallet details are typed on Chapa's page
-  in the browser, not in the app, so **no**.
+  in the browser, not in the app, but a buyer may type a refund account on an order, so **yes, optional**.
+- The filled Play form is `store/play_data_safety.csv` (Play Console > App content > Data safety >
+  Import from CSV). Change it when the app starts or stops collecting something.
 - **Content rating:** answer that people can post content (reviews, live video), that it is moderated
   and can be reported and blocked. Expect Teen / 12+.
 - **Play > App content > Target audience:** 18 and over. **Ads:** none.
@@ -295,7 +299,7 @@ act on reports within 24 hours. The terms of use, shown at sign-in, do not allow
 objectionable content.
 
 Live video: the Live tab shows current broadcasts. "Go live" is for exhibitors of
-the Ethio Build Connect Expo (9-13 January 2027) and needs an organizer's approval,
+the Ethio Build Connect Expo (20-24 February 2027) and needs an organizer's approval,
 so the tab can be empty outside the exhibition.
 
 Payments: orders in the app are for physical goods, real property and exhibition

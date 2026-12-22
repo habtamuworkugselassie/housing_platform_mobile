@@ -72,7 +72,7 @@ class _MyQuotesScreenState extends ConsumerState<MyQuotesScreen> {
     if (order == null || !mounted) return;
     await Navigator.push(
         context, MaterialPageRoute(builder: (_) => ProductOrderDetailScreen(orderId: order.id, initial: order, justPlaced: true)));
-    _load();
+    if (mounted) _load();
   }
 
   @override

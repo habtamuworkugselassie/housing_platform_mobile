@@ -11,6 +11,7 @@ import '../../../core/widgets/browse_widgets.dart';
 import '../../../core/widgets/custom_back_button.dart';
 import '../../../core/widgets/record_sections.dart';
 import '../../orders/screens/product_order_detail_screen.dart' show marketMoneyQty;
+import '../../orders/widgets/order_widgets.dart' show InlineError;
 import '../construction/inventory_screen.dart';
 import '../construction/material_orders_screen.dart';
 import '../widgets/workspace_widgets.dart';
@@ -70,7 +71,11 @@ class _SupplierDashboardScreenState extends ConsumerState<SupplierDashboardScree
     }
   }
 
-  void _go(Widget screen) => Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+  /// Orders and stock change on the screens opened from here, so the figures are read again on the way back.
+  Future<void> _go(Widget screen) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+    if (mounted) _load();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -98,6 +103,8 @@ class _SupplierDashboardScreenState extends ConsumerState<SupplierDashboardScree
                       if (_name != null)
                         Text(_name!, key: const Key('supplier-name'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
                       const SizedBox(height: 12),
+                      // The figures stay when they cannot be read again; the reader is told they may be out of date.
+                      if (_loadError != null) ...[InlineError(_loadError!), const SizedBox(height: 12)],
                       TileGrid(children: [
                         KpiTile(
                             key: const Key('kpi-total-orders'),

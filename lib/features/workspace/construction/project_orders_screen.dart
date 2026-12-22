@@ -64,6 +64,8 @@ class _ProjectOrdersScreenState extends ConsumerState<ProjectOrdersScreen> {
                       : ListView(
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                           children: [
+                            // The rows stay when they cannot be read again; the reader is told they may be out of date.
+                            if (_loadError != null) ...[InlineError(_loadError!), const SizedBox(height: 12)],
                             for (final o in rows)
                               Container(
                                 margin: const EdgeInsets.only(bottom: 10),
@@ -75,10 +77,14 @@ class _ProjectOrdersScreenState extends ConsumerState<ProjectOrdersScreen> {
                                     title: Text(o.orderNumber, style: const TextStyle(fontWeight: FontWeight.w800)),
                                     subtitle: Text('${o.seller.name} · ${orderMoney(o.total, o.currency)}'),
                                     trailing: OrderStatusChip(o.status),
-                                    onTap: () => Navigator.push(
-                                      context,
-                                      MaterialPageRoute(builder: (_) => ProductOrderDetailScreen(orderId: o.id, initial: o)),
-                                    ),
+                                    // The order can be cancelled, paid or confirmed there: read the list again.
+                                    onTap: () async {
+                                      await Navigator.push(
+                                        context,
+                                        MaterialPageRoute(builder: (_) => ProductOrderDetailScreen(orderId: o.id, initial: o)),
+                                      );
+                                      if (mounted) _load();
+                                    },
                                   ),
                                 ),
                               ),

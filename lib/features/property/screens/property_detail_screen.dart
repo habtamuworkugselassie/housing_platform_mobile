@@ -747,7 +747,11 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
         label: property.canPlacePurchaseOrder ? 'Purchase order' : 'Not available',
         icon: property.canPlacePurchaseOrder ? LucideIcons.fileSignature : null,
         onPressed: property.canPlacePurchaseOrder
-            ? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PurchaseOrderScreen(property: property)))
+            // An order placed there can take the property off the market: read it again on the way back.
+            ? () async {
+                await Navigator.of(context).push(MaterialPageRoute(builder: (_) => PurchaseOrderScreen(property: property)));
+                if (mounted) _refresh();
+              }
             : null,
       ),
     ]);

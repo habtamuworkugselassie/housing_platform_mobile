@@ -102,6 +102,9 @@ class FakeDeveloperTenderService extends DeveloperTenderService {
 
   Object? failure;
   Object? loadFailure;
+
+  /// Set to make reading one tender again fail.
+  Object? reloadFailure;
   List<DeveloperTender> rows = [devTender()];
   List<TenderBid> bidRows = [devBid(), devBid(id: 'b2', name: 'Abay Construction', amount: 13000000)];
   List<TenderInvitation> invitationRows = [
@@ -132,7 +135,10 @@ class FakeDeveloperTenderService extends DeveloperTenderService {
   }
 
   @override
-  Future<DeveloperTender> one(String id) async => _find(id);
+  Future<DeveloperTender> one(String id) async {
+    if (reloadFailure != null) throw reloadFailure!;
+    return _find(id);
+  }
   @override
   Future<List<MarketCategory>> tenderCategories() async => tenderCategoryTree;
 

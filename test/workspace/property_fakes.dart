@@ -169,7 +169,7 @@ PropertyModel ownProperty({String id = 'p1', String status = 'AVAILABLE', String
       'images': images,
     });
 
-BuildingModel ownBuilding({String id = 'bd1', String name = 'Sunrise Tower'}) => BuildingModel.fromJson({
+BuildingModel ownBuilding({String id = 'bd1', String name = 'Sunrise Tower', int totalUnits = 48, int availableUnits = 10}) => BuildingModel.fromJson({
       'id': id,
       'name': name,
       'address': 'Kazanchis',
@@ -178,8 +178,8 @@ BuildingModel ownBuilding({String id = 'bd1', String name = 'Sunrise Tower'}) =>
       'country': 'Ethiopia',
       'zipCode': '1000',
       'totalFloors': 12,
-      'totalUnits': 48,
-      'availableUnits': 10,
+      'totalUnits': totalUnits,
+      'availableUnits': availableUnits,
       'buildingType': 'APARTMENT_COMPLEX',
       'category': 'FOR_SALE',
       'status': 'UNDER_CONSTRUCTION',

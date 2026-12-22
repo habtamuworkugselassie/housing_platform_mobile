@@ -208,6 +208,10 @@ class _ReviewsSectionState extends ConsumerState<ReviewsSection> {
   @override
   Widget build(BuildContext context) {
     final signedIn = ref.watch(authProvider).isAuthenticated;
+    // What a visitor could not read is read again for the person who signs in.
+    ref.listen<String?>(authProvider.select((s) => s.user?.userId), (previous, next) {
+      if (next != null && next != previous) _load();
+    });
     // A review this person reported is out of their sight at once.
     final hidden = ref.watch(hiddenContentProvider);
     final reviews = [

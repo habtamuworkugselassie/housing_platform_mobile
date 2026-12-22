@@ -167,6 +167,8 @@ class _MaterialOrdersScreenState extends ConsumerState<MaterialOrdersScreen> {
                       child: ListView(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                         children: [
+                          // The rows stay when they cannot be read again; the reader is told they may be out of date.
+                          if (_loadError != null) ...[InlineError(_loadError!), const SizedBox(height: 12)],
                           if (rows.isEmpty)
                             const Padding(
                               padding: EdgeInsets.only(top: 80),

@@ -127,7 +127,7 @@ class _VisitorBadgeScreenState extends ConsumerState<VisitorBadgeScreen> {
         const SectionHeader(
           eyebrow: 'Expo 2027',
           title: 'Your visitor badge',
-          subtitle: '9–13 January 2027 · Addis Convention Center',
+          subtitle: '20–24 February 2027 · Addis Convention Center',
         ),
         const SizedBox(height: 20),
         Container(

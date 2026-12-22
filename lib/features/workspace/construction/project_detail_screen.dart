@@ -155,7 +155,11 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
               key: const Key('project-orders'),
               label: 'Orders',
               icon: LucideIcons.shoppingBag,
-              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectOrdersScreen(projectId: p.id, projectName: p.name))),
+              // An order cancelled there changes the project's cost so far.
+              onPressed: () async {
+                await Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectOrdersScreen(projectId: p.id, projectName: p.name)));
+                if (mounted) _load();
+              },
             ),
           ),
         ]),

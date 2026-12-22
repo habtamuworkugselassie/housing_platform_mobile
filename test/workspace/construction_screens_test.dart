@@ -8,6 +8,7 @@ import 'package:housing_platform_mobile/features/orders/screens/product_order_de
 import 'package:housing_platform_mobile/features/workspace/construction/inventory_screen.dart';
 import 'package:housing_platform_mobile/features/workspace/construction/material_orders_screen.dart';
 import 'package:housing_platform_mobile/features/workspace/construction/project_detail_screen.dart';
+import 'package:housing_platform_mobile/features/workspace/construction/project_orders_screen.dart';
 import 'package:housing_platform_mobile/features/workspace/construction/projects_screen.dart';
 import 'package:housing_platform_mobile/features/workspace/screens/workspace_screen.dart';
 import 'package:housing_platform_mobile/features/workspace/supply/supplier_dashboard_screen.dart';
@@ -152,6 +153,19 @@ void main() {
       await tapKey(tester, 'project-order-o1');
       expect(find.byType(ProductOrderDetailScreen), findsOneWidget);
     });
+
+    testWidgets('the project orders are read again on the way back from one', (tester) async {
+      final c = FakeConstructionService();
+      await pumpConstruction(tester, const ProjectOrdersScreen(projectId: 'pr1'), c);
+      expect(find.text('Placed'), findsOneWidget);
+      await tapKey(tester, 'project-order-o1');
+      // The buyer cancelled the order on its page.
+      c.projectOrderRows = [sellerOrder(status: 'CANCELLED')];
+      Navigator.of(tester.element(find.byType(ProductOrderDetailScreen))).pop();
+      await settle(tester);
+      expect(find.text('Placed'), findsNothing);
+      expect(find.text('Cancelled'), findsOneWidget);
+    });
   });
 
   group('inventory', () {
@@ -284,6 +298,26 @@ void main() {
     expect(find.text('Low stock'), findsOneWidget);
     await tapKey(tester, 'supplier-go-inventory');
     expect(find.byType(MaterialInventoryScreen), findsOneWidget);
+  });
+
+  testWidgets('supplier dashboard counts again on the way back from the orders, and says so when it cannot', (tester) async {
+    final c = FakeConstructionService();
+    await pumpConstruction(tester, const SupplierDashboardScreen(), c, roles: ['SUPPLIER'], organization: abay);
+    await tapKey(tester, 'kpi-pending-orders');
+    expect(find.byType(MaterialOrdersScreen), findsOneWidget);
+    // The supplier confirmed the pending order there.
+    c.orderRows = [materialOrder(status: 'CONFIRMED'), ...c.orderRows.skip(1)];
+    Navigator.of(tester.element(find.byType(MaterialOrdersScreen))).pop();
+    await settle(tester);
+    expect(find.descendant(of: find.byKey(const Key('kpi-pending-orders')), matching: find.text('0')), findsOneWidget);
+
+    // A re-read that fails keeps the figures and tells the reader.
+    await tapKey(tester, 'supplier-go-orders');
+    c.listFailure = const ApiException('The server is not answering.');
+    Navigator.of(tester.element(find.byType(MaterialOrdersScreen))).pop();
+    await settle(tester);
+    expect(find.text('The server is not answering.'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('kpi-total-orders')), matching: find.text('3')), findsOneWidget);
   });
 
   group('service requests', () {

@@ -80,7 +80,7 @@ class _MyOrdersScreenState extends ConsumerState<MyOrdersScreen> {
                                 onTap: () async {
                                   await Navigator.push(context,
                                       MaterialPageRoute(builder: (_) => ProductOrderDetailScreen(orderId: o.id, initial: o)));
-                                  _load();
+                                  if (mounted) _load();
                                 },
                                 title: Text(o.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
                                 subtitle: Text('${o.orderNumber} · ${o.seller.name}\n${orderMoney(o.total, o.currency)}'),

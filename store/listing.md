@@ -14,7 +14,7 @@ steps are in `docs/STORE_SUBMISSION.md`.
 **Play short description** (80): `Homes, building materials, verified companies and the Expo, all in one app.`
 
 **Apple promotional text** (170):
-`Browse homes from verified developers, ask suppliers for a quote, and get your free visitor badge for the Ethio Build Connect Expo, 9 to 13 January 2027 in Addis Ababa.`
+`Browse homes from verified developers, ask suppliers for a quote, and get your free visitor badge for the Ethio Build Connect Expo, 20 to 24 February 2027 in Addis Ababa.`
 
 **Apple keywords** (100): `real estate,Ethiopia,Addis Ababa,apartment,house,property,construction,cement,tender,expo,bank`
 
@@ -40,7 +40,7 @@ KNOW WHO YOU ARE DEALING WITH
 • Verified companies carry a badge
 • Reviews, contacts, offices and current projects on every company page
 
-THE ETHIO BUILD CONNECT EXPO, 9 TO 13 JANUARY 2027
+THE ETHIO BUILD CONNECT EXPO, 20 TO 24 FEBRUARY 2027
 • Register once for a free visitor badge with a QR code
 • See the exhibitors and reserve a stand or a sponsor package
 • Watch live video from the exhibition floor
@@ -60,7 +60,7 @@ time, and report anything that should not be there.
 **Play short description** (80): `ቤቶች፣ የግንባታ ዕቃዎች፣ የተረጋገጡ ድርጅቶች እና ኤክስፖው በአንድ መተግበሪያ።`
 
 **Apple promotional text**:
-`ከተረጋገጡ አልሚዎች ቤቶችን ይመልከቱ፣ ከአቅራቢዎች የዋጋ ማቅረቢያ ይጠይቁ፣ እና ከጥር 9 እስከ 13 ቀን 2027 በአዲስ አበባ ለሚካሄደው የኢትዮ ቢልድ ኮኔክት ኤክስፖ ነፃ የጎብኚ ባጅዎን ያግኙ።`
+`ከተረጋገጡ አልሚዎች ቤቶችን ይመልከቱ፣ ከአቅራቢዎች የዋጋ ማቅረቢያ ይጠይቁ፣ እና ከፌብሩዋሪ 20 እስከ 24 ቀን 2027 በአዲስ አበባ ለሚካሄደው የኢትዮ ቢልድ ኮኔክት ኤክስፖ ነፃ የጎብኚ ባጅዎን ያግኙ።`
 
 **Full description**
 
@@ -84,7 +84,7 @@ time, and report anything that should not be there.
 • የተረጋገጡ ድርጅቶች ምልክት አላቸው
 • በእያንዳንዱ የድርጅት ገጽ ላይ አስተያየቶች፣ አድራሻዎች፣ ቢሮዎች እና ፕሮጀክቶች
 
-የኢትዮ ቢልድ ኮኔክት ኤክስፖ፣ ከጥር 9 እስከ 13 ቀን 2027
+የኢትዮ ቢልድ ኮኔክት ኤክስፖ፣ ከፌብሩዋሪ 20 እስከ 24 ቀን 2027
 • አንድ ጊዜ ተመዝግበው QR ኮድ ያለው ነፃ የጎብኚ ባጅ ያግኙ
 • ኤግዚቢተሮችን ይመልከቱ፣ ቦታ ወይም የስፖንሰር ፓኬጅ ይያዙ
 • ከኤግዚቢሽኑ የቀጥታ ቪዲዮ ይመልከቱ

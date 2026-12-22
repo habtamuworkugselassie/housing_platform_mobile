@@ -10,6 +10,7 @@ import '../../../core/widgets/action_buttons.dart';
 import '../../../core/widgets/browse_widgets.dart';
 import '../../../core/widgets/custom_back_button.dart';
 import '../../marketplace/widgets/tender_card.dart' show tenderStatusColors;
+import '../../orders/widgets/order_widgets.dart' show InlineError;
 import '../widgets/workspace_widgets.dart';
 import 'developer_tender_detail_screen.dart';
 import 'developer_tender_form_screen.dart';
@@ -85,6 +86,8 @@ class _DeveloperTendersScreenState extends ConsumerState<DeveloperTendersScreen>
                       const Text('Post tenders, follow invitations and bids, evaluate and award.',
                           style: TextStyle(color: AppTheme.textSecondary, height: 1.35)),
                       const SizedBox(height: 12),
+                      // The rows stay when they cannot be read again; the reader is told they may be out of date.
+                      if (_loadError != null) ...[InlineError(_loadError!), const SizedBox(height: 12)],
                       PrimaryAction(
                         key: const Key('tender-new'),
                         label: 'Post a tender',

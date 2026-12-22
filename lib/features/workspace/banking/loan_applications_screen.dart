@@ -83,6 +83,8 @@ class _LoanApplicationsScreenState extends ConsumerState<LoanApplicationsScreen>
                         onSelected: (s) => setState(() => _status = s),
                       ),
                       const SizedBox(height: 12),
+                      // The rows stay when they cannot be read again; the reader is told they may be out of date.
+                      if (_loadError != null) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), child: InlineError(_loadError!)),
                       if (shown.isEmpty)
                         const Padding(
                           padding: EdgeInsets.only(top: 80),
