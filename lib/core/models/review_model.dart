@@ -1,3 +1,5 @@
+import 'package:housing_platform_mobile/core/utils/server_time.dart';
+
 class ReviewModel {
   final String id;
   final String userId;
@@ -25,9 +27,7 @@ class ReviewModel {
       userImageUrl: json['userImageUrl'] as String?,
       rating: (json['rating'] as num?)?.toInt() ?? 0,
       comment: json['comment'] as String? ?? '',
-      createdAt: json['createdAt'] != null
-          ? DateTime.parse(json['createdAt'] as String)
-          : DateTime.now(),
+      createdAt: serverTime(json['createdAt']) ?? DateTime.now(),
     );
   }
 
@@ -39,7 +39,7 @@ class ReviewModel {
       'userImageUrl': userImageUrl,
       'rating': rating,
       'comment': comment,
-      'createdAt': createdAt.toIso8601String(),
+      'createdAt': sendTime(createdAt),
     };
   }
 }

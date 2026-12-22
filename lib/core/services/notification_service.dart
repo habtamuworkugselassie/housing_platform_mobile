@@ -1,3 +1,4 @@
+import 'package:housing_platform_mobile/core/utils/server_time.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../network/api_client.dart';
@@ -21,7 +22,7 @@ class AppNotification {
         message: '${j['message'] ?? ''}',
         isRead: j['isRead'] == true,
         actionUrl: j['actionUrl'] as String?,
-        createdAt: j['createdAt'] == null ? null : DateTime.tryParse('${j['createdAt']}'),
+        createdAt: serverTime(j['createdAt']),
       );
 
   AppNotification read() => AppNotification(id: id, title: title, message: message, isRead: true, actionUrl: actionUrl, createdAt: createdAt);

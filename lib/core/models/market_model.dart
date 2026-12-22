@@ -1,6 +1,7 @@
 /// Marketplace models: products, services and tenders, as the public `/market/*` API returns them.
 library;
 
+import 'package:housing_platform_mobile/core/utils/server_time.dart';
 import '../i18n/i18n.dart';
 import '../utils/financing_math.dart';
 import 'bid_model.dart';
@@ -12,7 +13,7 @@ String? _str(dynamic v) {
   return (s == null || s.isEmpty) ? null : s;
 }
 
-DateTime? _date(dynamic v) => v == null ? null : DateTime.tryParse(v.toString());
+DateTime? _date(dynamic v) => serverTime(v);
 List<String> _strings(dynamic v) => v is List ? v.map((e) => e.toString()).toList() : const [];
 Map<String, dynamic> _map(dynamic v) => v is Map ? Map<String, dynamic>.from(v) : const {};
 

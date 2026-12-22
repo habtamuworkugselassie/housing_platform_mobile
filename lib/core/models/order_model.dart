@@ -1,6 +1,7 @@
 /// Product orders and quote requests, as `/market/orders` and `/market/quotes` return them.
 library;
 
+import 'package:housing_platform_mobile/core/utils/server_time.dart';
 import 'market_model.dart';
 
 double _d(dynamic v) => v is num ? v.toDouble() : 0;
@@ -10,7 +11,7 @@ String? _s(dynamic v) {
   return (s == null || s.isEmpty) ? null : s;
 }
 
-DateTime? _t(dynamic v) => v == null ? null : DateTime.tryParse(v.toString());
+DateTime? _t(dynamic v) => serverTime(v);
 Map<String, dynamic> _m(dynamic v) => v is Map ? Map<String, dynamic>.from(v) : const {};
 List<Map<String, dynamic>> _l(dynamic v) => v is List ? v.map(_m).toList() : const [];
 

@@ -2,6 +2,7 @@
 /// (`/developer/tenders/*`), and a bidder's tender alert settings (`/bids/settings`).
 library;
 
+import 'package:housing_platform_mobile/core/utils/server_time.dart';
 import 'bid_model.dart' show BidItem;
 import 'order_model.dart' show orderMoney;
 
@@ -12,7 +13,7 @@ String? _str(dynamic v) {
   return (s == null || s.isEmpty) ? null : s;
 }
 
-DateTime? _date(dynamic v) => v == null ? null : DateTime.tryParse(v.toString());
+DateTime? _date(dynamic v) => serverTime(v);
 List<String> _strings(dynamic v) => v is List ? v.map((e) => e.toString()).toList() : const [];
 Map<String, dynamic> _map(dynamic v) => v is Map ? Map<String, dynamic>.from(v) : const {};
 List<T> _list<T>(dynamic v, T Function(Map<String, dynamic>) parse) => v is List ? v.map((e) => parse(_map(e))).toList() : <T>[];
@@ -347,13 +348,8 @@ class TenderInvitation {
   String get bidLabel => declinedAt != null ? 'Declined' : (bidSubmitted ? 'Bid submitted' : 'No bid yet');
 }
 
-/// "2026-12-20T10:00", the local date and time the API's tender times are written in.
-String isoMinute(DateTime d) {
-  String two(int n) => n.toString().padLeft(2, '0');
-  return '${d.year.toString().padLeft(4, '0')}-${two(d.month)}-${two(d.day)}T${two(d.hour)}:${two(d.minute)}';
-}
-
-String _isoDay(DateTime d) => isoMinute(d).substring(0, 10);
+String _isoDay(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
 /// The body of `POST /developer/tenders` and `PUT /developer/tenders/{id}`, as the website's
 /// form sends it.
@@ -427,9 +423,9 @@ class TenderRequest {
         'weightExperience': weightExperience,
         'weightDuration': weightDuration,
         'weightQuality': weightQuality,
-        'questionsDeadline': questionsDeadline == null ? null : isoMinute(questionsDeadline!),
-        'submissionDeadline': submissionDeadline == null ? null : isoMinute(submissionDeadline!),
-        'openingAt': openingAt == null ? null : isoMinute(openingAt!),
+        'questionsDeadline': questionsDeadline == null ? null : sendTime(questionsDeadline!),
+        'submissionDeadline': submissionDeadline == null ? null : sendTime(submissionDeadline!),
+        'openingAt': openingAt == null ? null : sendTime(openingAt!),
         'expectedAwardAt': expectedAwardAt == null ? null : _isoDay(expectedAwardAt!),
         'publish': publish,
       };

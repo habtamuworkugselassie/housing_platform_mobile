@@ -147,7 +147,10 @@ void main() {
       expect(body['budgetMax'], 2500000);
       expect(body['evaluationMethod'], 'WEIGHTED');
       expect([body['weightPrice'], body['weightExperience'], body['weightDuration'], body['weightQuality']], [50, 20, 10, 20]);
-      expect(body['submissionDeadline'], matches(RegExp(r'^\d{4}-\d\d-\d\dT17:00$')));
+      // 17:00 on the phone's clock, sent as the moment it is (UTC), not as bare text.
+      final sent = DateTime.parse(body['submissionDeadline'] as String);
+      expect(sent.isUtc, isTrue);
+      expect([sent.toLocal().hour, sent.toLocal().minute], [17, 0]);
       expect(body['visibility'], 'PUBLIC');
       expect(body['minVerification'], 'HALF');
       expect(body['publish'], true);

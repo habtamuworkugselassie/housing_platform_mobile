@@ -3,6 +3,7 @@
 /// that create or change a property or a building.
 library;
 
+import 'package:housing_platform_mobile/core/utils/server_time.dart';
 import 'purchase_model.dart';
 
 Map<String, dynamic> _map(dynamic v) => v is Map<String, dynamic> ? v : (v is Map ? Map<String, dynamic>.from(v) : const {});
@@ -11,7 +12,7 @@ String? _str(dynamic v) {
   return (s == null || s.isEmpty) ? null : s;
 }
 
-DateTime? _dt(dynamic v) => v == null ? null : DateTime.tryParse(v.toString());
+DateTime? _dt(dynamic v) => serverTime(v);
 
 // ---------------------------------------------------------------- purchase orders received
 

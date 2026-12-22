@@ -1,3 +1,5 @@
+import 'package:housing_platform_mobile/core/utils/server_time.dart';
+
 /// Response from GET /api/v1/users/me (matches backend UserResponse).
 class UserProfile {
   final String id;
@@ -69,8 +71,8 @@ class UserProfile {
       emailVerified: json['emailVerified'] as bool? ?? false,
       phoneVerified: json['phoneVerified'] as bool? ?? false,
       roles: rolesList,
-      createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'].toString()) : null,
-      updatedAt: json['updatedAt'] != null ? DateTime.tryParse(json['updatedAt'].toString()) : null,
+      createdAt: serverTime(json['createdAt']),
+      updatedAt: serverTime(json['updatedAt']),
       organizationId: json['organizationId']?.toString(),
       enabled: json['enabled'] as bool? ?? true,
       profileImageUrl: json['profileImageUrl'] as String?,

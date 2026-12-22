@@ -1,6 +1,9 @@
+
 /// Construction projects, their phases, material inventory and material orders, with the field
 /// names the server sends (`ConstructionProjectResponse`, `MaterialInventoryResponse`, ...).
 library;
+
+import 'package:housing_platform_mobile/core/utils/server_time.dart';
 
 String? _s(dynamic v) {
   final s = v?.toString().trim();
@@ -9,7 +12,7 @@ String? _s(dynamic v) {
 
 double? _d(dynamic v) => v is num ? v.toDouble() : (v is String ? double.tryParse(v) : null);
 int? _i(dynamic v) => v is num ? v.toInt() : (v is String ? int.tryParse(v) : null);
-DateTime? _t(dynamic v) => v is String ? DateTime.tryParse(v) : null;
+DateTime? _t(dynamic v) => serverTime(v);
 Map<String, dynamic> _m(dynamic v) => v is Map<String, dynamic> ? v : Map<String, dynamic>.from(v as Map);
 
 const projectStatuses = ['PLANNING', 'IN_PROGRESS', 'ON_HOLD', 'COMPLETED', 'CANCELLED'];

@@ -2,6 +2,7 @@
 /// `/market/listings/compare` and `/market/listings/{id}/price-history` return them.
 library;
 
+import 'package:housing_platform_mobile/core/utils/server_time.dart';
 import '../i18n/i18n.dart';
 import 'market_model.dart';
 
@@ -105,7 +106,7 @@ class PricePoint {
 
   /// Null when the record has no date or no price (a price on request).
   static PricePoint? fromJson(Map<String, dynamic> j) {
-    final at = j['recordedAt'] == null ? null : DateTime.tryParse(j['recordedAt'].toString());
+    final at = serverTime(j['recordedAt']);
     final value = _num(j['unitPrice']) ?? _num(j['priceFrom']);
     if (at == null || value == null) return null;
     return PricePoint(recordedAt: at, value: value, currency: _str(j['currency']) ?? 'ETB');
