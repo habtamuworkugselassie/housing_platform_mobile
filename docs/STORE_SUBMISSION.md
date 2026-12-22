@@ -314,7 +314,7 @@ the browser. No digital content or subscription is sold.
 - [ ] Apple Developer: tick **Sign In with Apple** on the app id; create the key and set the three server values (1a).
 - [ ] Google Cloud: Android OAuth client for the new package and SHA-1s (1b).
 - [ ] App Store Connect: create the app, put its numeric Apple ID in `APP_APPLE_ID` in `codemagic.yaml` (it is still `0000000000`), run the *iOS - TestFlight* workflow.
-- [ ] Play Console: create the app with id `com.ethiobuildconnect.app`, run *Android - Play internal*, test, then promote. A new personal developer account must run a closed test with 12 testers for 14 days before production; an organization account does not.
+- [ ] Play Console: create the app with id `com.ethiobuildconnect.app`, run *Android – Play alpha (closed testing)* in Codemagic for testers (version `1.3.0-alpha`), and *Android – Play production* for the public release (version `1.3.0`); *Android – Play internal testing* is for the team only. Each build has its own version code, so an upload is never refused as already used. A new personal developer account must run a closed test with 12 testers for 14 days before production; an organization account does not.
 - [ ] Both stores: upload the pictures (section 4), paste the text (section 6), fill the privacy forms (section 5), paste the review notes with a test account (section 8).
 - [ ] Install the TestFlight and internal builds on real phones: sign in each way, report something, delete a test account, open the Live tab, call a company.
 - [ ] Have a native reader check the Amharic in `store/listing.md` and `docs/amharic-review.csv`.

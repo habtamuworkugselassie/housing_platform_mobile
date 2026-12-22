@@ -11,9 +11,55 @@
 #     com.ethiobuildconnect.app, and note its Apple ID (the numeric
 #     "App Apple ID"); put it in the APP_APPLE_ID variable below.
 #  4. API_BASE_URL below points at the production HTTPS API.
-#  5. (Android) To also push to Play internal testing, create a Google Play
+#  5. (Android) To also push to Google Play (internal, alpha or production), create a Google Play
 #     service-account JSON, add it to Codemagic as GCLOUD_SERVICE_ACCOUNT_CREDENTIALS,
 #     and configure Android signing (keystore) in the Codemagic UI as a group.
+
+# What the three Google Play workflows share. Codemagic ignores this section itself; the
+# workflows below point at its parts.
+definitions:
+  play_signing: &play_signing
+    - ethiobuildconnect_keystore   # name of the keystore group added in Codemagic
+  play_groups: &play_groups
+    - google_play                  # group holding GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+  play_scripts: &play_scripts
+    - name: Flutter packages
+      script: flutter pub get
+    - name: Unit tests
+      script: flutter test
+    - name: Prepare signing from the Codemagic keystore
+      script: |
+        # android/app/build.gradle reads android/key.properties; Codemagic exposes the uploaded
+        # keystore as CM_KEYSTORE_PATH / CM_KEYSTORE_PASSWORD / CM_KEY_ALIAS / CM_KEY_PASSWORD.
+        cat > android/key.properties <<EOT
+        storePassword=$CM_KEYSTORE_PASSWORD
+        keyPassword=$CM_KEY_PASSWORD
+        keyAlias=$CM_KEY_ALIAS
+        storeFile=$CM_KEYSTORE_PATH
+        EOT
+    - name: Build AAB
+      script: |
+        # The version name comes from pubspec.yaml (`version: 1.3.0+9` -> 1.3.0), with the
+        # track's tag after it on a testing track (1.3.0-alpha). The version code must be new for
+        # every upload: Google Play refuses a code it has seen once, even from a release that was
+        # discarded. So it is the pubspec number plus Codemagic's own build counter, which rises
+        # with every build of any workflow and never repeats. The sideload APKs keep the plain
+        # pubspec number; they are signed differently and never update a Play install.
+        BUILD_NAME=$(sed -n 's/^version: *\([^+[:space:]]*\).*/\1/p' pubspec.yaml)
+        BASE_NUMBER=$(sed -n 's/^version: *[^+]*+\([0-9]*\).*/\1/p' pubspec.yaml)
+        test -n "$BUILD_NAME" -a -n "$BASE_NUMBER" || { echo "pubspec.yaml version must be <name>+<number>"; exit 1; }
+        test -n "${PROJECT_BUILD_NUMBER:-}" || { echo "PROJECT_BUILD_NUMBER is not set: this step runs on Codemagic"; exit 1; }
+        if [ "$VERSION_TAG" != "production" ]; then BUILD_NAME="$BUILD_NAME-$VERSION_TAG"; fi
+        BUILD_NUMBER=$((BASE_NUMBER + PROJECT_BUILD_NUMBER))
+        echo "Building $BUILD_NAME ($BUILD_NUMBER)"
+        echo "Release name for Play: $BUILD_NUMBER ($BUILD_NAME)"
+        flutter build appbundle --release \
+          --build-name="$BUILD_NAME" \
+          --build-number="$BUILD_NUMBER" \
+          --dart-define=API_BASE_URL="$API_BASE_URL"
+  play_artifacts: &play_artifacts
+    - build/**/outputs/bundle/**/*.aab
+    - build/**/outputs/**/mapping.txt
 
 workflows:
   # ───────────────────────────── iOS → TestFlight ─────────────────────────────
@@ -86,65 +132,74 @@ workflows:
         # beta_groups:
         #   - "Ethio Build Connect Testers"
 
-  # ─────────────────── Android → Google Play internal testing ─────────────────
-  # Optional. Requires: Android signing group configured in Codemagic UI, and a
-  # Google Play service-account JSON in GCLOUD_SERVICE_ACCOUNT_CREDENTIALS.
+  # ───────────────────────── Android → Google Play ─────────────────────────
+  # Three workflows, one per Play track, started by hand in Codemagic. They share every step
+  # (`definitions` at the bottom of this file) and differ only in the track and the version name:
+  #   android-internal    internal testing    1.3.0-internal
+  #   android-alpha       closed testing      1.3.0-alpha
+  #   android-production  production          1.3.0
+  # Each needs the Android signing group and a Google Play service-account JSON in
+  # GCLOUD_SERVICE_ACCOUNT_CREDENTIALS (group "google_play").
+  #
+  # Until the app's first release has been reviewed, Google accepts only draft releases from the
+  # API ("Only releases with status draft may be created on draft app"), so each upload lands as
+  # a draft and is rolled out with one click in the Play Console. Set submit_as_draft to false on
+  # the testing tracks once the app is live; leave production as a draft so a person releases it.
   android-internal:
-    name: Android – Play internal
+    name: Android – Play internal testing
     max_build_duration: 60
     instance_type: linux_x2
     environment:
-      android_signing:
-        - ethiobuildconnect_keystore   # ← name of the keystore group you add in Codemagic
-      groups:
-        - google_play                  # ← group holding GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+      android_signing: *play_signing
+      groups: *play_groups
       vars:
         API_BASE_URL: "https://ethiobuildconnect.et/api/v1"  # production API
+        VERSION_TAG: "internal"
       flutter: 3.47.9   # the version the APKs are built and tested with; "stable" moved to a Flutter that needs Gradle 9
-    scripts:
-      - name: Flutter packages
-        script: flutter pub get
-      - name: Unit tests
-        script: flutter test
-      - name: Prepare signing from the Codemagic keystore
-        script: |
-          # android/app/build.gradle reads android/key.properties; Codemagic exposes the uploaded
-          # keystore as CM_KEYSTORE_PATH / CM_KEYSTORE_PASSWORD / CM_KEY_ALIAS / CM_KEY_PASSWORD.
-          cat > android/key.properties <<EOT
-          storePassword=$CM_KEYSTORE_PASSWORD
-          keyPassword=$CM_KEY_PASSWORD
-          keyAlias=$CM_KEY_ALIAS
-          storeFile=$CM_KEYSTORE_PATH
-          EOT
-      - name: Build AAB
-        script: |
-          # The version name comes from pubspec.yaml (`version: 1.3.0+9` -> 1.3.0). The version code
-          # must be new for every upload: Google Play refuses a code it has seen once, even from a
-          # release that was discarded. So it is the pubspec number plus Codemagic's own build
-          # counter, which rises with every build and never repeats. The sideload APKs keep the
-          # plain pubspec number; they are signed differently and never update a Play install.
-          BUILD_NAME=$(sed -n 's/^version: *\([^+[:space:]]*\).*/\1/p' pubspec.yaml)
-          BASE_NUMBER=$(sed -n 's/^version: *[^+]*+\([0-9]*\).*/\1/p' pubspec.yaml)
-          test -n "$BUILD_NAME" -a -n "$BASE_NUMBER" || { echo "pubspec.yaml version must be <name>+<number>"; exit 1; }
-          test -n "${PROJECT_BUILD_NUMBER:-}" || { echo "PROJECT_BUILD_NUMBER is not set: this step runs on Codemagic"; exit 1; }
-          BUILD_NUMBER=$((BASE_NUMBER + PROJECT_BUILD_NUMBER))
-          echo "Building $BUILD_NAME ($BUILD_NUMBER)"
-          echo "Release name for Play: $BUILD_NAME ($BUILD_NUMBER) alpha"
-          flutter build appbundle --release \
-            --build-name="$BUILD_NAME" \
-            --build-number="$BUILD_NUMBER" \
-            --dart-define=API_BASE_URL="$API_BASE_URL"
-    artifacts:
-      - build/**/outputs/bundle/**/*.aab
-      - build/**/outputs/**/mapping.txt
+    scripts: *play_scripts
+    artifacts: *play_artifacts
     publishing:
       google_play:
         credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
         track: internal
-        # Until the app's first release has been reviewed, Google accepts only draft releases
-        # from the API ("Only releases with status draft may be created on draft app"), so the
-        # upload lands as a draft and is rolled out with one click in the Play Console. Set to
-        # false once the app is live to publish to internal testers without that click.
+        submit_as_draft: true
+
+  android-alpha:
+    name: Android – Play alpha (closed testing)
+    max_build_duration: 60
+    instance_type: linux_x2
+    environment:
+      android_signing: *play_signing
+      groups: *play_groups
+      vars:
+        API_BASE_URL: "https://ethiobuildconnect.et/api/v1"  # production API
+        VERSION_TAG: "alpha"
+      flutter: 3.47.9   # the version the APKs are built and tested with; "stable" moved to a Flutter that needs Gradle 9
+    scripts: *play_scripts
+    artifacts: *play_artifacts
+    publishing:
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: alpha
+        submit_as_draft: true
+
+  android-production:
+    name: Android – Play production
+    max_build_duration: 60
+    instance_type: linux_x2
+    environment:
+      android_signing: *play_signing
+      groups: *play_groups
+      vars:
+        API_BASE_URL: "https://ethiobuildconnect.et/api/v1"  # production API
+        VERSION_TAG: "production"   # no tag: the version name is the plain pubspec one
+      flutter: 3.47.9   # the version the APKs are built and tested with; "stable" moved to a Flutter that needs Gradle 9
+    scripts: *play_scripts
+    artifacts: *play_artifacts
+    publishing:
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: production
         submit_as_draft: true
 
   # ───────────────────────── Android → signed APKs (no store) ─────────────────────────

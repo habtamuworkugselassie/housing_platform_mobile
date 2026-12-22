@@ -65,5 +65,5 @@ Add a row when you add something another task could rebuild.
   flagged there and in the pull request.
 - Android: a plugin can add permissions to the build. `test/android_manifest_test.dart` keeps out the
   ones Google Play rejects; a new plugin's manifest is checked before it is added.
-- Google Play refuses a version code it has seen once. The Play bundle's code is the `pubspec.yaml` number plus Codemagic's build counter (`codemagic.yaml`, Build AAB), so every build is new without a change here. The sideload APK and the iPhone build do not use it. Raise `version: x.y.z` in `pubspec.yaml` for a new release name.
+- Google Play refuses a version code it has seen once. The Play bundle's code is the `pubspec.yaml` number plus Codemagic's build counter (`codemagic.yaml`, Build AAB), so every build is new without a change here. Play has one workflow per track (`android-internal`, `android-alpha`, `android-production`) sharing the steps under `definitions`; a testing track's version name carries its tag (`1.3.0-alpha`). The sideload APK and the iPhone build do not use it. Raise `version: x.y.z` in `pubspec.yaml` for a new release name.
 - The company's registered name is **Dream Team Trading PLC**.
