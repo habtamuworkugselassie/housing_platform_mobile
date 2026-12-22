@@ -1,10 +1,12 @@
+import 'package:housing_platform_mobile/core/utils/server_time.dart';
+
 /// Mirrors of the backend `purchase` module DTOs.
 
 double _d(dynamic v) => v == null ? 0 : (v as num).toDouble();
 double? _dn(dynamic v) => v == null ? null : (v as num).toDouble();
 int _i(dynamic v) => v == null ? 0 : (v as num).toInt();
 int? _in(dynamic v) => v == null ? null : (v as num).toInt();
-DateTime? _dt(dynamic v) => v == null ? null : DateTime.tryParse(v.toString());
+DateTime? _dt(dynamic v) => serverTime(v);
 
 class FinancingOption {
   final String financingOfferId;

@@ -1,7 +1,10 @@
+
 /// The company profile screen: the organization the signed-in person manages, in full
 /// (`GET /organizations/mine`), its media with their review state, its expo reservations and
 /// the sponsorships the team granted it.
 library;
+
+import 'package:housing_platform_mobile/core/utils/server_time.dart';
 
 double? _num(dynamic v) => v is num ? v.toDouble() : (v is String ? double.tryParse(v) : null);
 int? _int(dynamic v) => v is num ? v.toInt() : (v is String ? int.tryParse(v) : null);
@@ -10,7 +13,7 @@ String? _str(dynamic v) {
   return (s == null || s.isEmpty) ? null : s;
 }
 
-DateTime? _date(dynamic v) => v == null ? null : DateTime.tryParse(v.toString());
+DateTime? _date(dynamic v) => serverTime(v);
 Map<String, dynamic> _map(dynamic v) => v is Map ? Map<String, dynamic>.from(v) : const {};
 List<T> _list<T>(dynamic v, T Function(Map<String, dynamic>) parse) => v is List ? v.map((e) => parse(_map(e))).toList() : <T>[];
 

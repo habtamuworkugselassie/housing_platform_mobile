@@ -1,6 +1,9 @@
+
 /// A bank's use of the platform: its profile, credit products, financing offers and the loan
 /// applications it receives. Field names are those the website's banking views read and send.
 library;
+
+import 'package:housing_platform_mobile/core/utils/server_time.dart';
 
 String? _s(dynamic v) {
   final s = v?.toString().trim();
@@ -9,7 +12,7 @@ String? _s(dynamic v) {
 
 double? _d(dynamic v) => v is num ? v.toDouble() : (v is String ? double.tryParse(v) : null);
 int? _i(dynamic v) => v is num ? v.toInt() : (v is String ? int.tryParse(v) : null);
-DateTime? _t(dynamic v) => v is String ? DateTime.tryParse(v) : null;
+DateTime? _t(dynamic v) => serverTime(v);
 
 /// The bank the signed-in banker manages (`GET /organizations/my-bank`).
 class BankProfile {

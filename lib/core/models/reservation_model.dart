@@ -2,6 +2,7 @@
 /// confirmation and its status with payments. Mirrors the website's reservation.api.ts.
 library;
 
+import 'package:housing_platform_mobile/core/utils/server_time.dart';
 import '../network/api_config.dart';
 import 'market_model.dart' show marketMoney;
 
@@ -350,7 +351,7 @@ class ReservationPayment {
         currency: _s(j['currency']) ?? 'ETB',
         status: _s(j['status']) ?? 'PENDING',
         checkoutUrl: _s(j['checkoutUrl']),
-        paidAt: j['paidAt'] == null ? null : DateTime.tryParse(j['paidAt'].toString()),
+        paidAt: serverTime(j['paidAt']),
       );
 
   String get purposeLabel => purpose == 'BALANCE' ? 'Balance' : 'Deposit';
@@ -425,7 +426,7 @@ class ReservationStatus {
             : const [],
         bankAccounts: BankAccount.listFrom(j['bankAccounts']),
         payee: j['payee']?.toString() ?? '',
-        paymentDueAt: j['paymentDueAt'] == null ? null : DateTime.tryParse(j['paymentDueAt'].toString()),
+        paymentDueAt: serverTime(j['paymentDueAt']),
         overdue: j['overdue'] == true,
       );
 

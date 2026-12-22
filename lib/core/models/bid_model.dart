@@ -1,6 +1,7 @@
 /// Tender bidding, as `/bids/*` and the signed-in part of `/market/tenders/{reference}` return it.
 library;
 
+import 'package:housing_platform_mobile/core/utils/server_time.dart';
 import 'market_model.dart';
 import 'order_model.dart' show orderMoney;
 
@@ -11,7 +12,7 @@ String? _str(dynamic v) {
   return (s == null || s.isEmpty) ? null : s;
 }
 
-DateTime? _date(dynamic v) => v == null ? null : DateTime.tryParse(v.toString());
+DateTime? _date(dynamic v) => serverTime(v);
 Map<String, dynamic> _map(dynamic v) => v is Map ? Map<String, dynamic>.from(v) : const {};
 
 /// Whether the person reading a tender may bid on it, and the server's reason when not.
