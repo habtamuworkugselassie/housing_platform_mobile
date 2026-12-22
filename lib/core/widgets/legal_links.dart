@@ -11,8 +11,12 @@ import '../theme/theme.dart';
 /// The website's legal pages, which the app links to rather than copies.
 class LegalPages {
   LegalPages._();
-  static String get terms => '${ApiConfig.baseOrigin}/terms';
-  static String get privacy => '${ApiConfig.baseOrigin}/privacy';
+  static String get terms => webPage('/terms');
+  static String get privacy => webPage('/privacy');
+
+  /// A page of the website in the reader's language: Amharic pages are under `/am`.
+  static String webPage(String path) =>
+      '${ApiConfig.baseOrigin}${currentLanguage == AppLanguage.amharic ? '/am' : ''}$path';
   static const supportEmail = 'ethiobuildconnectexpo@gmail.com';
 
   static Future<void> open(String url) async {

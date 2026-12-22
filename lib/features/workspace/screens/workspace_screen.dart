@@ -9,7 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/models/market_model.dart';
 import '../../../core/models/order_model.dart';
 import '../../../core/models/seller_model.dart';
-import '../../../core/network/api_config.dart';
+import '../../../core/widgets/legal_links.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/seller_provider.dart';
 import '../../../core/theme/theme.dart';
@@ -202,7 +202,7 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
           SecondaryAction(
             label: 'Register your company on the website',
             icon: LucideIcons.externalLink,
-            onPressed: () => launchUrl(Uri.parse('${ApiConfig.baseOrigin}/register-company'), mode: LaunchMode.externalApplication),
+            onPressed: () => launchUrl(Uri.parse(LegalPages.webPage('/register-company')), mode: LaunchMode.externalApplication),
           ),
         ]),
       );
