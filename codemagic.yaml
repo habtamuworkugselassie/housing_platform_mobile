@@ -118,12 +118,18 @@ workflows:
           EOT
       - name: Build AAB
         script: |
-          # Version and build number both come from pubspec.yaml (`version: 1.0.1+2`), the same
-          # source the sideload APK uses, so Play and the download page never disagree.
+          # The version name comes from pubspec.yaml (`version: 1.3.0+9` -> 1.3.0). The version code
+          # must be new for every upload: Google Play refuses a code it has seen once, even from a
+          # release that was discarded. So it is the pubspec number plus Codemagic's own build
+          # counter, which rises with every build and never repeats. The sideload APKs keep the
+          # plain pubspec number; they are signed differently and never update a Play install.
           BUILD_NAME=$(sed -n 's/^version: *\([^+[:space:]]*\).*/\1/p' pubspec.yaml)
-          BUILD_NUMBER=$(sed -n 's/^version: *[^+]*+\([0-9]*\).*/\1/p' pubspec.yaml)
-          test -n "$BUILD_NAME" -a -n "$BUILD_NUMBER" || { echo "pubspec.yaml version must be <name>+<number>"; exit 1; }
+          BASE_NUMBER=$(sed -n 's/^version: *[^+]*+\([0-9]*\).*/\1/p' pubspec.yaml)
+          test -n "$BUILD_NAME" -a -n "$BASE_NUMBER" || { echo "pubspec.yaml version must be <name>+<number>"; exit 1; }
+          test -n "${PROJECT_BUILD_NUMBER:-}" || { echo "PROJECT_BUILD_NUMBER is not set: this step runs on Codemagic"; exit 1; }
+          BUILD_NUMBER=$((BASE_NUMBER + PROJECT_BUILD_NUMBER))
           echo "Building $BUILD_NAME ($BUILD_NUMBER)"
+          echo "Release name for Play: $BUILD_NAME ($BUILD_NUMBER) alpha"
           flutter build appbundle --release \
             --build-name="$BUILD_NAME" \
             --build-number="$BUILD_NUMBER" \
