@@ -215,6 +215,7 @@ privacy policy.
 | Location, contacts, browsing history, advertising id, diagnostics | no | | | | |
 
 - No advertising, no analytics SDK, no tracking. Apple: **Data Not Used to Track You**.
+- Play Console > App content > **Advertising ID**: answer **No**. The manifest removes the `AD_ID` permission and `test/android_manifest_test.dart` checks it.
 - Encrypted in transit: yes. People can ask for deletion: yes (in the app, and the address in section 1).
 - Play asks whether payment details are collected: card and wallet details are typed on Chapa's page
   in the browser, not in the app, but a buyer may type a refund account on an order, so **yes, optional**.
