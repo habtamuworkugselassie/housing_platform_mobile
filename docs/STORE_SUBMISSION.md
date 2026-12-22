@@ -299,7 +299,7 @@ act on reports within 24 hours. The terms of use, shown at sign-in, do not allow
 objectionable content.
 
 Live video: the Live tab shows current broadcasts. "Go live" is for exhibitors of
-the Ethio Build Connect Expo (9-13 January 2027) and needs an organizer's approval,
+the Ethio Build Connect Expo (20-24 February 2027) and needs an organizer's approval,
 so the tab can be empty outside the exhibition.
 
 Payments: orders in the app are for physical goods, real property and exhibition
