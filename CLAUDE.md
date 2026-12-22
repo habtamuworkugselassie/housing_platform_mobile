@@ -41,6 +41,7 @@ These exist because work was built twice or built the wrong way. They come befor
 |---|---|
 | Calling the server | `core/network/api_client.dart`; one service per area in `core/services/`, provided in `core/providers/` |
 | Text in Amharic | Write plain English in `Text('...')`: `core/i18n/text.dart` translates it. `tr()` for text joined in code. Amharic is `assets/i18n/am.json` (sorted, one-space indent, no final newline); `python3 tool/extract_strings.py` rebuilds `assets/i18n/strings.json` |
+| The Expo's dates | `core/i18n/expo_dates.dart`: a setting on the server (a super admin edits it on the website), read once at start and kept on the phone. Never write the date: name it in the text, `Text('{{expo_dates}} · Addis Convention Center')`, and `tr` fills it. The names are the server's (`ExpoDates.placeholders()`) |
 | Typed content in Amharic (titles, descriptions) | The server does it: public reads use `ApiClient.getContent`. The workspace uses `get`, so a form holds the stored English. `learnAmharic` keeps the Amharic a record carries beside its English |
 | The workspace menu | `features/workspace/workspace_groups.dart` (who sees what: `workspace_access.dart`) |
 | Workspace cards, errors, empty states | `features/workspace/widgets/workspace_widgets.dart`, `core/widgets/browse_widgets.dart` (`LoadErrorView`, `EmptyView`, `TagChip`) |

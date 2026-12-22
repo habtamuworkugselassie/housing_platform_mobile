@@ -22,6 +22,13 @@ void main() {
     }
   });
 
+  test('the advertising ID is not used, as declared in the Play Console', () {
+    expect(
+      manifest,
+      contains('android:name="com.google.android.gms.permission.AD_ID" tools:node="remove"'),
+    );
+  });
+
   test('no permission that Play restricts is asked for', () {
     for (final name in [
       'MANAGE_EXTERNAL_STORAGE',

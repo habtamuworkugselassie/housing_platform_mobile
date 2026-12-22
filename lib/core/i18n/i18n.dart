@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../network/api_client.dart';
 import '../providers/auth_provider.dart';
+import 'expo_dates.dart';
 
 /// The app's two languages. Text is written in plain English in the code, as on the website,
 /// and looked up by that English sentence: a sentence with no Amharic yet shows in English.
@@ -104,8 +105,11 @@ void learnAmharic(String? english, String? amharic) {
 /// The current language code, for the few places that send it to the server.
 String get currentLanguage => _language;
 
-/// The sentence in the current language; the English itself when there is no translation.
-String tr(String english) {
+/// The sentence in the current language; the English itself when there is no translation. A
+/// sentence that names the Expo's dates (`{{expo_dates}}`) gets the dates in force.
+String tr(String english) => fillExpo(_translated(english));
+
+String _translated(String english) {
   if (_active.isEmpty || english.isEmpty) return english;
   final hit = _active[english];
   if (hit != null && hit.isNotEmpty) return hit;
