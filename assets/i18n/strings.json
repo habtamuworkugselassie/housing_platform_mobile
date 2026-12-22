@@ -6,6 +6,12 @@
   ]
  },
  {
+  "text": ") : trn(",
+  "files": [
+   "lib/core/widgets/report_sheet.dart"
+  ]
+ },
+ {
   "text": ", VAT included",
   "files": [
    "lib/features/workspace/screens/seller_quotes_screen.dart"
@@ -10508,6 +10514,12 @@
  },
  {
   "text": "What is wrong with it?",
+  "files": [
+   "lib/core/widgets/report_sheet.dart"
+  ]
+ },
+ {
+  "text": "What is wrong?",
   "files": [
    "lib/core/widgets/report_sheet.dart"
   ]

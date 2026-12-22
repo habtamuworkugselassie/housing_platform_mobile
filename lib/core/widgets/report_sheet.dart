@@ -75,6 +75,11 @@ class _ReportFormState extends ConsumerState<ReportForm> {
     });
     final reason = _reason;
     if (reason == null) return;
+    // "Something else" with nothing written leaves the admin with a name and no fault.
+    if (reason == 'OTHER' && _details.text.trim().isEmpty) {
+      setState(() => _error = 'Write what is wrong, so our team knows what to look at.');
+      return;
+    }
     setState(() => _busy = true);
     try {
       await ref.read(reportServiceProvider).send(
@@ -168,7 +173,7 @@ class _ReportFormState extends ConsumerState<ReportForm> {
             maxLines: 3,
             maxLength: 2000,
             decoration: InputDecoration(
-              labelText: trn('Details (optional)'),
+              labelText: _reason == 'OTHER' ? trn('What is wrong?') : trn('Details (optional)'),
               alignLabelWithHint: true,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppTheme.radiusInput)),
             ),

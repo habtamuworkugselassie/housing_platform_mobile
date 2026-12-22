@@ -64,6 +64,22 @@ void main() {
     expect(find.byKey(const Key('report-sent')), findsOneWidget);
   });
 
+  testWidgets('"Something else" is not sent with nothing written: it tells the admin nothing', (tester) async {
+    final reports = _Reports();
+    await tester.pumpWidget(_app(reports, const ReportForm(target: ReportTarget.organization, targetId: 'o1', title: 'Abay')));
+    await tester.tap(find.byKey(const Key('report-reason-OTHER')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('report-send')));
+    await tester.pump();
+    expect(find.byKey(const Key('report-error')), findsOneWidget);
+    expect(find.byKey(const Key('report-sent')), findsNothing);
+
+    await tester.enterText(find.byKey(const Key('report-details')), 'The phone number belongs to someone else.');
+    await tester.tap(find.byKey(const Key('report-send')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('report-sent')), findsOneWidget);
+  });
+
   testWidgets('a failure is shown in the form, which stays open to try again', (tester) async {
     final reports = _Reports(failure: const ApiException('Rate limit exceeded.'));
     await tester.pumpWidget(_app(reports, const ReportForm(target: ReportTarget.organization, targetId: 'o1', title: 'Abay')));
