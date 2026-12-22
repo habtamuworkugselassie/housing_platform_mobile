@@ -507,7 +507,7 @@ void main() {
         ..current = statusOf(status: 'PAID', depositPaid: true, checkout: false);
       await tester.tap(find.byKey(const Key('reservation-refresh')));
       await tester.pumpAndSettle();
-      expect(find.text('Paid in full. Your place is confirmed; see you in February.'), findsOneWidget);
+      expect(find.text('Paid in full. Your place is confirmed; see you in January.'), findsOneWidget);
       expect(find.byKey(const Key('reservation-pay-balance')), findsNothing);
 
       await tester.tap(find.byKey(const Key('reservation-another')));

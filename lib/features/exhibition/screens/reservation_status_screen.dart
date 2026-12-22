@@ -354,7 +354,7 @@ class _ReservationStatusScreenState extends ConsumerState<ReservationStatusScree
       else if (s.paidInFull)
         Padding(
           padding: const EdgeInsets.only(top: 12),
-          child: _banner('Paid in full. Your place is confirmed; see you in February.', good: true),
+          child: _banner('Paid in full. Your place is confirmed; see you in {{expo_month}}.', good: true),
         ),
       if (s.payments.isNotEmpty) ...[
         const SectionTitle('Online payments'),

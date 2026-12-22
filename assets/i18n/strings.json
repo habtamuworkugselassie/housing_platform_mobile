@@ -36,13 +36,6 @@
   ]
  },
  {
-  "text": "20–24 February 2027 · Addis Convention Center",
-  "files": [
-   "lib/features/exhibition/screens/visitor_badge_screen.dart",
-   "lib/features/exhibition/widgets/exhibition_info_section.dart"
-  ]
- },
- {
   "text": "360° tour",
   "files": [
    "lib/features/property/screens/property_detail_screen.dart",
@@ -6165,7 +6158,7 @@
   ]
  },
  {
-  "text": "Paid in full. Your place is confirmed; see you in February.",
+  "text": "Paid in full. Your place is confirmed; see you in {{expo_month}}.",
   "files": [
    "lib/features/exhibition/screens/reservation_status_screen.dart"
   ]
@@ -11452,6 +11445,13 @@
   "text": "{1} – {2} months",
   "files": [
    "lib/features/workspace/banking/credit_products_screen.dart"
+  ]
+ },
+ {
+  "text": "{{expo_dates}} · Addis Convention Center",
+  "files": [
+   "lib/features/exhibition/screens/visitor_badge_screen.dart",
+   "lib/features/exhibition/widgets/exhibition_info_section.dart"
   ]
  },
  {

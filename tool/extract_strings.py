@@ -46,7 +46,9 @@ def is_sentence(s):
     return True
 
 # Not text the reader is shown as a sentence: country names and dial codes, configuration.
-SKIP = {'lib/core/network/api_client.dart', 'lib/core/data/country_codes.dart', 'lib/core/config/google_config.dart', 'lib/core/network/api_config.dart'}
+SKIP = {'lib/core/network/api_client.dart', 'lib/core/data/country_codes.dart', 'lib/core/config/google_config.dart', 'lib/core/network/api_config.dart',
+        # The shipped words of the Expo's dates: the server writes them in both languages.
+        'lib/core/i18n/expo_dates.dart'}
 
 found = {}
 for d, _, files in os.walk('lib'):

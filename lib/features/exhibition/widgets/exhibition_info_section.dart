@@ -46,7 +46,7 @@ class ExhibitionInfoSection extends ConsumerWidget {
                   SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      '20–24 February 2027 · Addis Convention Center',
+                      '{{expo_dates}} · Addis Convention Center',
                       style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
                       overflow: TextOverflow.ellipsis,
                     ),
