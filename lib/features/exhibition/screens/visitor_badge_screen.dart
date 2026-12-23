@@ -11,6 +11,7 @@ import '../../../core/theme/theme.dart';
 import '../../../core/utils/phone_number.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/custom_back_button.dart';
+import '../../../core/widgets/sized_image.dart';
 
 /// The free expo visitor badge. A phone that already registered opens straight on its badge;
 /// otherwise the short registration form comes first. The badge's QR code is scanned at the door.
@@ -151,7 +152,7 @@ class _VisitorBadgeScreenState extends ConsumerState<VisitorBadgeScreen> {
                 aspectRatio: 1,
                 child: b.cancelled
                     ? const Center(child: Icon(LucideIcons.ban, size: 64, color: AppTheme.textMuted))
-                    : Image.network(
+                    : netImage(
                         b.qrUrl,
                         fit: BoxFit.contain,
                         errorBuilder: (_, __, ___) => const Center(

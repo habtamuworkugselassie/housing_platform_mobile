@@ -70,7 +70,7 @@ class _SponsorCarouselWidgetState extends ConsumerState<SponsorCarouselWidget> {
     for (var i = 0; i < slides.length && i < maxPreload; i++) {
       final url = mediaUrl(slides[i].splashImageUrl ?? slides[i].logoUrl);
       if (url != null && url.isNotEmpty) {
-        precacheImage(CachedNetworkImageProvider(url), context);
+        precacheImage(CachedNetworkImageProvider(url, maxWidth: 800, maxHeight: 450), context);
       }
     }
   }

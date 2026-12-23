@@ -2,6 +2,8 @@ import '../i18n/i18n.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter/foundation.dart';
+import '../diagnostics/app_debug.dart';
+import '../storage/secure_storage.dart';
 import 'api_config.dart';
 import 'api_exceptions.dart';
 
@@ -14,6 +16,13 @@ class ApiClient {
   static String get baseOrigin => ApiConfig.baseOrigin;
 
   late final Dio _dio;
+
+  /// Where a request keeps the moment it was sent.
+  static const _sentAt = 'sent_at';
+
+  /// The connection itself, for a test to answer in the server's place.
+  @visibleForTesting
+  Dio get dio => _dio;
   final FlutterSecureStorage _storage;
 
   /// Bumped when the session can no longer be refreshed (tokens were cleared).
@@ -26,7 +35,7 @@ class ApiClient {
   Future<bool>? _refreshInFlight;
 
   ApiClient({FlutterSecureStorage? storage})
-      : _storage = storage ?? const FlutterSecureStorage() {
+      : _storage = storage ?? appSecureStorage {
     
     // Log the base URL on initialization
     debugPrint('ApiClient initialized with Base URL: ${ApiConfig.baseUrl}');
@@ -47,8 +56,10 @@ class ApiClient {
   void _setupInterceptors() {
     _dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {
-        // Retrieve token and attach to requests
-        final token = await _storage.read(key: 'access_token');
+        // The saved sign-in goes with the request. A storage that cannot be read means signed
+        // out: the request is still sent (a handler that is never called waits for ever).
+        options.extra[_sentAt] = DateTime.now();
+        final token = await readSecure(_storage, 'access_token');
         if (token != null) {
           options.headers['Authorization'] = 'Bearer $token';
         }
@@ -67,11 +78,13 @@ class ApiClient {
               final cloneReq = await _retry(e.requestOptions);
               return handler.resolve(cloneReq);
             } on DioException catch (retryError) {
+              _note(retryError);
               return handler.next(_handleError(retryError));
             }
           } else {
             // Failed to refresh token, log out
-            await _storage.deleteAll();
+            _note(e);
+            await clearSecure(_storage);
             sessionExpired.value++;
             return handler.next(DioException(
               requestOptions: e.requestOptions,
@@ -79,6 +92,7 @@ class ApiClient {
             ));
           }
         }
+        _note(e);
         return handler.next(_handleError(e));
       },
     ));
@@ -102,6 +116,15 @@ class ApiClient {
     }
   }
 
+  /// Testing builds note what failed, for the app's debugging (`core/diagnostics/app_debug.dart`):
+  /// the error as the server gave it, before it is reworded for the screen. A request that
+  /// succeeds once the sign-in is renewed is not a failure. Nothing is noted in a production build.
+  void _note(DioException e) {
+    if (e.type == DioExceptionType.cancel) return;
+    final sent = e.requestOptions.extra[_sentAt];
+    AppDebug.instance?.record(AppFailure.request(e, startedAt: sent is DateTime ? sent : null));
+  }
+
   bool _isTokenExpiredError(DioException e) {
     // Customize logic based on your backend response if needed
     // Typically, receiving a 401 is treated as token expiration for guarded endpoints.
@@ -118,7 +141,7 @@ class ApiClient {
 
   Future<bool> _doRefreshToken() async {
     try {
-      final refreshToken = await _storage.read(key: 'refresh_token');
+      final refreshToken = await readSecure(_storage, 'refresh_token');
       if (refreshToken == null) return false;
 
       final response = await Dio(BaseOptions(baseUrl: ApiConfig.baseUrl)).post(

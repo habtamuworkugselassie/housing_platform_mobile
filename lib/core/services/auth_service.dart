@@ -2,12 +2,13 @@ import 'apple_auth_gateway.dart';
 import '../network/api_client.dart';
 import '../models/auth_model.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../storage/secure_storage.dart';
 
 class AuthService {
   final ApiClient _apiClient;
   final FlutterSecureStorage _storage;
 
-  AuthService(this._apiClient, [this._storage = const FlutterSecureStorage()]);
+  AuthService(this._apiClient, [this._storage = appSecureStorage]);
 
   Future<AuthResponse> login(LoginRequest request) async {
     final response = await _apiClient.post(
@@ -61,7 +62,7 @@ class AuthService {
     } catch (_) {
       // Ignored: Token might already be invalid, we just want to clear local storage anyway
     } finally {
-      await _storage.deleteAll();
+      await clearSecure(_storage);
     }
   }
 
@@ -118,7 +119,7 @@ class AuthService {
   }
 
   Future<bool> isAuthenticated() async {
-    final token = await _storage.read(key: 'access_token');
+    final token = await readSecure(_storage, 'access_token');
     return token != null && token.isNotEmpty;
   }
 

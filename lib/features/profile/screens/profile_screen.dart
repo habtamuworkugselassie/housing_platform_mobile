@@ -20,6 +20,7 @@ import '../../../core/network/media_helper.dart';
 import '../screens/edit_profile_screen.dart';
 import 'password_screen.dart';
 import 'payment_preferences_screen.dart';
+import '../../../core/widgets/sized_image.dart';
 
 /// Profile screen: view profile, edit, logout. Opened from the account button's menu.
 class ProfileScreen extends ConsumerWidget {
@@ -362,7 +363,7 @@ class _ProfileHeader extends ConsumerWidget {
                 CircleAvatar(
                   radius: 40,
                   backgroundColor: AppTheme.primaryColor,
-                  backgroundImage: imageUrl != null && imageUrl.isNotEmpty ? NetworkImage(imageUrl) : null,
+                  backgroundImage: imageUrl != null && imageUrl.isNotEmpty ? sizedNetworkImage(imageUrl) : null,
                   child: imageUrl == null || imageUrl.isEmpty ? Text(
                     initial,
                     style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.white),

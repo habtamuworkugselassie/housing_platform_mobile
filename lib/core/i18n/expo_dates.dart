@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../diagnostics/app_debug.dart';
 import '../providers/auth_provider.dart';
 
 /// The Expo's dates. They are a setting a super admin edits on the website (Admin > Settings >
@@ -82,7 +84,11 @@ final expoDatesStoreProvider = Provider<ExpoDatesStore>((ref) => ExpoDatesStore(
 /// from then on show it; offline, the last known dates stay.
 final expoDatesProvider = FutureProvider<void>((ref) async {
   try {
-    final texts = expoTextsOf((await ref.read(apiClientProvider).get('/public/display-settings')).data);
+    final settings = (await ref.read(apiClientProvider).get('/public/display-settings')).data;
+    // The same answer carries the switch of the app's debugging (testing builds only).
+    final debug = AppDebug.instance;
+    if (debug != null && settings is Map) unawaited(debug.heard(settings['appDebug'] == true));
+    final texts = expoTextsOf(settings);
     if (texts == null) return;
     setExpoTexts(texts);
     await ref.read(expoDatesStoreProvider).write(texts);

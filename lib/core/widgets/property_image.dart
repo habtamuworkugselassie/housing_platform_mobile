@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../theme/theme.dart';
+import 'sized_image.dart';
 
 /// Placeholder icon and tint for property type when image fails to load.
 IconData _placeholderIconForType(String? type) {
@@ -48,6 +49,8 @@ class PropertyImage extends StatelessWidget {
       width: width,
       height: height,
       fit: fit,
+      // Read at the size shown, never whole: see sized_image.dart.
+      memCacheWidth: decodeWidth(width),
       progressIndicatorBuilder: (context, url, downloadProgress) =>
           _PlaceholderBox(
         icon: _placeholderIconForType(propertyType),
@@ -144,6 +147,7 @@ class AgentAvatarImage extends StatelessWidget {
         width: size,
         height: size,
         fit: BoxFit.cover,
+        memCacheWidth: decodeWidth(size),
         placeholder: (context, url) => placeholder,
         errorWidget: (context, url, error) => placeholder,
       ),
