@@ -43,8 +43,9 @@ definitions:
         # track's tag after it on a testing track (1.3.0-alpha). The version code must be new for
         # every upload: Google Play refuses a code it has seen once, even from a release that was
         # discarded. So it is the pubspec number plus Codemagic's own build counter, which rises
-        # with every build of any workflow and never repeats. The sideload APKs keep the plain
-        # pubspec number; they are signed differently and never update a Play install.
+        # with every build of any workflow and never repeats. The sideload APKs are numbered the
+        # same way. They are signed with our own key and Play's are re-signed by Google, so one
+        # never installs over the other: the phone refuses until the other is uninstalled.
         BUILD_NAME=$(sed -n 's/^version: *\([^+[:space:]]*\).*/\1/p' pubspec.yaml)
         BASE_NUMBER=$(sed -n 's/^version: *[^+]*+\([0-9]*\).*/\1/p' pubspec.yaml)
         test -n "$BUILD_NAME" -a -n "$BASE_NUMBER" || { echo "pubspec.yaml version must be <name>+<number>"; exit 1; }
@@ -231,8 +232,12 @@ workflows:
       - name: Build APKs (one per CPU architecture)
         script: |
           BUILD_NAME=$(sed -n 's/^version: *\([^+[:space:]]*\).*/\1/p' pubspec.yaml)
-          BUILD_NUMBER=$(sed -n 's/^version: *[^+]*+\([0-9]*\).*/\1/p' pubspec.yaml)
-          test -n "$BUILD_NAME" -a -n "$BUILD_NUMBER" || { echo "pubspec.yaml version must be <name>+<number>"; exit 1; }
+          BASE_NUMBER=$(sed -n 's/^version: *[^+]*+\([0-9]*\).*/\1/p' pubspec.yaml)
+          test -n "$BUILD_NAME" -a -n "$BASE_NUMBER" || { echo "pubspec.yaml version must be <name>+<number>"; exit 1; }
+          test -n "${PROJECT_BUILD_NUMBER:-}" || { echo "PROJECT_BUILD_NUMBER is not set: this step runs on Codemagic"; exit 1; }
+          # A new number for every build, as for Play: with the same number each time, a phone
+          # that has the app is never told a newer APK is on the website (version.json).
+          BUILD_NUMBER=$((BASE_NUMBER + PROJECT_BUILD_NUMBER))
           echo "Building $BUILD_NAME ($BUILD_NUMBER)"
           flutter build apk --release --split-per-abi \
             --build-name="$BUILD_NAME" \
@@ -303,8 +308,12 @@ workflows:
       - name: Build APKs (one per CPU architecture)
         script: |
           BUILD_NAME=$(sed -n 's/^version: *\([^+[:space:]]*\).*/\1/p' pubspec.yaml)
-          BUILD_NUMBER=$(sed -n 's/^version: *[^+]*+\([0-9]*\).*/\1/p' pubspec.yaml)
-          test -n "$BUILD_NAME" -a -n "$BUILD_NUMBER" || { echo "pubspec.yaml version must be <name>+<number>"; exit 1; }
+          BASE_NUMBER=$(sed -n 's/^version: *[^+]*+\([0-9]*\).*/\1/p' pubspec.yaml)
+          test -n "$BUILD_NAME" -a -n "$BASE_NUMBER" || { echo "pubspec.yaml version must be <name>+<number>"; exit 1; }
+          test -n "${PROJECT_BUILD_NUMBER:-}" || { echo "PROJECT_BUILD_NUMBER is not set: this step runs on Codemagic"; exit 1; }
+          # A new number for every build, as for Play: with the same number each time, a phone
+          # that has the app is never told a newer APK is on the website (version.json).
+          BUILD_NUMBER=$((BASE_NUMBER + PROJECT_BUILD_NUMBER))
           echo "BUILD_NAME=$BUILD_NAME" >> "$CM_ENV"
           echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$CM_ENV"
           echo "Building $BUILD_NAME ($BUILD_NUMBER)"
