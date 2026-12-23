@@ -1,3 +1,4 @@
+import 'package:housing_platform_mobile/core/utils/server_time.dart';
 import '../network/api_client.dart';
 
 /// A question someone sent a company from one of its pages. It is private: the company it was
@@ -36,7 +37,7 @@ class Enquiry {
         phone: (j['phoneNumber'] as String?)?.trim().isEmpty ?? true ? null : j['phoneNumber'] as String,
         message: (j['message'] ?? '').toString(),
         status: (j['status'] ?? 'NEW').toString(),
-        createdAt: DateTime.tryParse(j['createdAt']?.toString() ?? ''),
+        createdAt: serverTime(j['createdAt']),
       );
 }
 
@@ -64,7 +65,7 @@ class ReceivedReview {
         rating: (j['rating'] as num?)?.toInt() ?? 0,
         comment: (j['comment'] ?? '').toString(),
         propertyTitle: (j['propertyTitle'] as String?)?.trim().isEmpty ?? true ? null : j['propertyTitle'] as String,
-        createdAt: DateTime.tryParse(j['createdAt']?.toString() ?? ''),
+        createdAt: serverTime(j['createdAt']),
       );
 }
 
