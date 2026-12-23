@@ -54,6 +54,7 @@ These exist because work was built twice or built the wrong way. They come befor
 | Terms, privacy, support, the app's version | `core/widgets/legal_links.dart` |
 | Signing in | `features/auth`, `core/services/google_auth_gateway.dart`, `apple_auth_gateway.dart` |
 | Releasing to the stores | `docs/STORE_SUBMISSION.md`, pictures and listing text in `store/` |
+| The phone's locked storage (sign-in, badge, saved reservation) | `lib/core/storage/secure_storage.dart`: `appSecureStorage`, `readSecure`, `clearSecure`. Never `FlutterSecureStorage()` elsewhere, never a bare `read` in a request's path: a storage that cannot be opened (restored by Android after a reinstall) once left every request waiting for ever. It is kept out of Android backups (`res/xml/backup_rules.xml`, `data_extraction_rules.xml`) |
 
 Add a row when you add something another task could rebuild.
 
