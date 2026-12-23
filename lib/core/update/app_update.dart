@@ -43,7 +43,7 @@ class AppUpdateChecker {
     if (!enabled) return null;
     try {
       final info = await PackageInfo.fromPlatform();
-      final installed = flutterBuildNumber(int.tryParse(info.buildNumber) ?? 0);
+      final installed = installedBuild(int.tryParse(info.buildNumber) ?? 0);
       final res = await Dio().getUri(
         manifestUri,
         options: Options(responseType: ResponseType.plain, receiveTimeout: const Duration(seconds: 6), sendTimeout: const Duration(seconds: 6)),
@@ -71,6 +71,15 @@ class AppUpdateChecker {
     await prefs.setInt(_snoozeKey, build);
     await prefs.setInt(_snoozeUntilKey, DateTime.now().add(const Duration(days: 1)).millisecondsSinceEpoch);
   }
+
+  /// The build number this app was built with, as Codemagic passed it (`APP_BUILD`). Zero on a
+  /// build made elsewhere.
+  static const builtAs = int.fromEnvironment('APP_BUILD');
+
+  /// This install's build number: the one it was built with when known, else worked out from
+  /// the version code, which only holds below 1000.
+  static int installedBuild(int versionCode, {int built = builtAs}) =>
+      built > 0 ? built : flutterBuildNumber(versionCode);
 
   /// `flutter build apk --split-per-abi` offsets versionCode by ABI (1000 + n for
   /// armeabi-v7a, 2000 + n for arm64-v8a, 3000 + n for x86_64, 4000 + n for x86); strip it
