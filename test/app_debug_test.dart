@@ -192,6 +192,33 @@ void main() {
     expect(sent, isNot(contains('mother')));
   });
 
+  test('the message is the server\'s own words, and "not found" where that is an ordinary answer is not noted', () async {
+    final options = RequestOptions(path: '/users/me/profile-image', baseUrl: 'https://example.test/api/v1', method: 'POST');
+    final refused = AppFailure.request(DioException(
+      requestOptions: options,
+      type: DioExceptionType.badResponse,
+      message: 'This exception was thrown because the response has a status code of 400 and ...',
+      response: Response(requestOptions: options, statusCode: 400, data: {'message': 'Profile image must be a JPG, PNG, GIF or WebP image.'}),
+    ));
+    expect(refused.message, 'Profile image must be a JPG, PNG, GIF or WebP image.');
+
+    final debug = collector(_Server(switchedOn: false));
+    await debug.load();
+    AppDebug.instance = debug;
+    const channel = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (_) async => null);
+    addTearDown(() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+    final client = ApiClient();
+    client.dio.httpClientAdapter = _Answering(404, {'message': 'No organization'});
+
+    // A person with no company asks for theirs: an answer, not a failure.
+    await expectLater(client.get('/organizations/mine', absentOk: true), throwsA(anything));
+    expect(debug.waiting, 0);
+    // Anywhere else a 404 is noted.
+    await expectLater(client.get('/properties/unknown'), throwsA(anything));
+    expect(debug.waiting, 1);
+  });
+
   test('the app notes a request the server refused, as the server gave it', () async {
     final server = _Server(switchedOn: false);
     final debug = collector(server);

@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../models/page_model.dart';
 import '../models/purchase_model.dart';
 import '../network/api_client.dart';
+import '../network/upload_part.dart';
 
 /// Purchase orders, financing and the buyer–provider agreements.
 class PurchaseService {
@@ -131,7 +132,7 @@ class PurchaseService {
       if (paidOn != null) 'paidOn': paidOn,
       'purpose': purpose,
       if (paidTo != null) 'paidTo': paidTo,
-      'slip': MultipartFile.fromBytes(receipt, filename: receiptName),
+      'slip': uploadPart(receipt, receiptName),
     });
     final response = await _apiClient.postForm('/purchase-orders/$orderId/balance/transfers', data: form);
     return PurchaseBalance.fromJson(response.data as Map<String, dynamic>);

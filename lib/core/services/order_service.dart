@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../models/order_model.dart';
 import '../network/api_client.dart';
+import '../network/upload_part.dart';
 
 Map<String, dynamic> _json(dynamic v) => v is Map<String, dynamic> ? v : Map<String, dynamic>.from(v as Map);
 
@@ -75,7 +76,7 @@ class OrderService {
   /// [paidTo]: whose account the money was sent to, 'SELLER' or 'PLATFORM'. The seller when not said.
   Future<ProductOrder> uploadSlip(String id, List<int> bytes, String fileName, {String? reference, String? paidTo}) async {
     final form = FormData.fromMap({
-      'file': MultipartFile.fromBytes(bytes, filename: fileName),
+      'file': uploadPart(bytes, fileName),
       if (reference != null && reference.isNotEmpty) 'reference': reference,
       if (paidTo != null) 'paidTo': paidTo,
     });

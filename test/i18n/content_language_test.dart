@@ -9,7 +9,7 @@ class _PlainReads extends ApiClient {
   final paths = <String>[];
 
   @override
-  Future<Response> get(String path, {Map<String, dynamic>? queryParameters}) async {
+  Future<Response> get(String path, {Map<String, dynamic>? queryParameters, bool absentOk = false}) async {
     paths.add(path);
     return Response(requestOptions: RequestOptions(path: path), data: const [], statusCode: 200);
   }

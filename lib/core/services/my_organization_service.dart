@@ -10,7 +10,7 @@ class MyOrganizationService {
   /// Null when the person manages no organization (the server answers 404).
   Future<MyOrganization?> mine() async {
     try {
-      return MyOrganization.fromJson(_asMap((await _api.get('/organizations/mine')).data));
+      return MyOrganization.fromJson(_asMap((await _api.get('/organizations/mine', absentOk: true)).data));
     } on NotFoundException {
       return null;
     }

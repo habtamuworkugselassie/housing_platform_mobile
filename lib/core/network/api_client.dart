@@ -20,6 +20,9 @@ class ApiClient {
   /// Where a request keeps the moment it was sent.
   static const _sentAt = 'sent_at';
 
+  /// Marks a request for which "not found" is an ordinary answer.
+  static const _absentOk = 'absent_ok';
+
   /// The connection itself, for a test to answer in the server's place.
   @visibleForTesting
   Dio get dio => _dio;
@@ -121,6 +124,7 @@ class ApiClient {
   /// succeeds once the sign-in is renewed is not a failure. Nothing is noted in a production build.
   void _note(DioException e) {
     if (e.type == DioExceptionType.cancel) return;
+    if (e.response?.statusCode == 404 && e.requestOptions.extra[_absentOk] == true) return;
     final sent = e.requestOptions.extra[_sentAt];
     AppDebug.instance?.record(AppFailure.request(e, startedAt: sent is DateTime ? sent : null));
   }
@@ -243,9 +247,11 @@ class ApiClient {
   }
 
   // HTTP Methods wrappers
-  Future<Response> get(String path, {Map<String, dynamic>? queryParameters}) async {
+  /// [absentOk]: "not found" is an ordinary answer to this question (a person with no company
+  /// asked for theirs), so it is not noted as a failure for the app's debugging.
+  Future<Response> get(String path, {Map<String, dynamic>? queryParameters, bool absentOk = false}) async {
     try {
-      return await _dio.get(path, queryParameters: queryParameters);
+      return await _dio.get(path, queryParameters: queryParameters, options: absentOk ? Options(extra: {_absentOk: true}) : null);
     } on DioException catch (e) {
       throw e.error ?? e;
     }
