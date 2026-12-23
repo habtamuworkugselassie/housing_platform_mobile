@@ -50,13 +50,17 @@ definitions:
         BASE_NUMBER=$(sed -n 's/^version: *[^+]*+\([0-9]*\).*/\1/p' pubspec.yaml)
         test -n "$BUILD_NAME" -a -n "$BASE_NUMBER" || { echo "pubspec.yaml version must be <name>+<number>"; exit 1; }
         test -n "${PROJECT_BUILD_NUMBER:-}" || { echo "PROJECT_BUILD_NUMBER is not set: this step runs on Codemagic"; exit 1; }
-        if [ "$VERSION_TAG" != "production" ]; then BUILD_NAME="$BUILD_NAME-$VERSION_TAG"; fi
         BUILD_NUMBER=$((BASE_NUMBER + PROJECT_BUILD_NUMBER))
+        # The name changes with every build too, so two builds are never told apart only by a
+        # number nobody sees: 1.3.0.57 on production, 1.3.0-alpha.57 on a testing track.
+        if [ "$VERSION_TAG" != "production" ]; then BUILD_NAME="$BUILD_NAME-$VERSION_TAG"; fi
+        BUILD_NAME="$BUILD_NAME.$BUILD_NUMBER"
         echo "Building $BUILD_NAME ($BUILD_NUMBER)"
         echo "Release name for Play: $BUILD_NUMBER ($BUILD_NAME)"
         flutter build appbundle --release \
           --build-name="$BUILD_NAME" \
           --build-number="$BUILD_NUMBER" \
+          --dart-define=APP_BUILD="$BUILD_NUMBER" \
           --dart-define=API_BASE_URL="$API_BASE_URL"
   play_artifacts: &play_artifacts
     - build/**/outputs/bundle/**/*.aab
@@ -136,9 +140,11 @@ workflows:
   # ───────────────────────── Android → Google Play ─────────────────────────
   # Three workflows, one per Play track, started by hand in Codemagic. They share every step
   # (`definitions` at the bottom of this file) and differ only in the track and the version name:
-  #   android-internal    internal testing    1.3.0-internal
-  #   android-alpha       closed testing      1.3.0-alpha
-  #   android-production  production          1.3.0
+  #   android-internal    internal testing    1.3.0-internal.<build>
+  #   android-alpha       closed testing      1.3.0-alpha.<build>
+  #   android-production  production          1.3.0.<build>
+  # <build> is the version code: the pubspec number plus Codemagic's project build counter, new
+  # for every build of every workflow, the website's APK included.
   # Each needs the Android signing group and a Google Play service-account JSON in
   # GCLOUD_SERVICE_ACCOUNT_CREDENTIALS (group "google_play").
   #
@@ -238,10 +244,13 @@ workflows:
           # A new number for every build, as for Play: with the same number each time, a phone
           # that has the app is never told a newer APK is on the website (version.json).
           BUILD_NUMBER=$((BASE_NUMBER + PROJECT_BUILD_NUMBER))
+          # The name carries the number, as on Play: 1.3.0.57.
+          BUILD_NAME="$BUILD_NAME.$BUILD_NUMBER"
           echo "Building $BUILD_NAME ($BUILD_NUMBER)"
           flutter build apk --release --split-per-abi \
             --build-name="$BUILD_NAME" \
             --build-number="$BUILD_NUMBER" \
+            --dart-define=APP_BUILD="$BUILD_NUMBER" \
             --dart-define=API_BASE_URL="$API_BASE_URL" \
             --dart-define=SIDELOAD_UPDATES=true
           # Names the site expects: 64-bit as the main download, 32-bit beside it.
@@ -314,12 +323,15 @@ workflows:
           # A new number for every build, as for Play: with the same number each time, a phone
           # that has the app is never told a newer APK is on the website (version.json).
           BUILD_NUMBER=$((BASE_NUMBER + PROJECT_BUILD_NUMBER))
+          # The name carries the number, as on Play: 1.3.0.57.
+          BUILD_NAME="$BUILD_NAME.$BUILD_NUMBER"
           echo "BUILD_NAME=$BUILD_NAME" >> "$CM_ENV"
           echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$CM_ENV"
           echo "Building $BUILD_NAME ($BUILD_NUMBER)"
           flutter build apk --release --split-per-abi \
             --build-name="$BUILD_NAME" \
             --build-number="$BUILD_NUMBER" \
+            --dart-define=APP_BUILD="$BUILD_NUMBER" \
             --dart-define=API_BASE_URL="$API_BASE_URL" \
             --dart-define=SIDELOAD_UPDATES=true
           cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk build/app/outputs/flutter-apk/ethio-build-connect.apk
