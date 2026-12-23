@@ -5,6 +5,7 @@ import '../network/api_client.dart';
 import '../services/auth_service.dart';
 import '../services/user_service.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../storage/secure_storage.dart';
 
 import '../services/sponsorship_service.dart';
 import '../services/organization_service.dart';
@@ -42,7 +43,7 @@ final googleAuthGatewayProvider = Provider<GoogleAuthGateway>((ref) => GoogleAut
 /// Sign in with Apple on the device (iPhone and iPad); override in tests.
 final appleAuthGatewayProvider = Provider<AppleAuthGateway>((ref) => AppleAuthGateway());
 
-final secureStorageProvider = Provider<FlutterSecureStorage>((ref) => const FlutterSecureStorage());
+final secureStorageProvider = Provider<FlutterSecureStorage>((ref) => appSecureStorage);
 
 final visitorBadgeStoreProvider = Provider<VisitorBadgeStore>((ref) => VisitorBadgeStore(ref.read(secureStorageProvider)));
 

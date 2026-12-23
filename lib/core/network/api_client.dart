@@ -2,6 +2,7 @@ import '../i18n/i18n.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter/foundation.dart';
+import '../storage/secure_storage.dart';
 import 'api_config.dart';
 import 'api_exceptions.dart';
 
@@ -14,6 +15,10 @@ class ApiClient {
   static String get baseOrigin => ApiConfig.baseOrigin;
 
   late final Dio _dio;
+
+  /// The connection itself, for a test to answer in the server's place.
+  @visibleForTesting
+  Dio get dio => _dio;
   final FlutterSecureStorage _storage;
 
   /// Bumped when the session can no longer be refreshed (tokens were cleared).
@@ -26,7 +31,7 @@ class ApiClient {
   Future<bool>? _refreshInFlight;
 
   ApiClient({FlutterSecureStorage? storage})
-      : _storage = storage ?? const FlutterSecureStorage() {
+      : _storage = storage ?? appSecureStorage {
     
     // Log the base URL on initialization
     debugPrint('ApiClient initialized with Base URL: ${ApiConfig.baseUrl}');
@@ -47,8 +52,9 @@ class ApiClient {
   void _setupInterceptors() {
     _dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {
-        // Retrieve token and attach to requests
-        final token = await _storage.read(key: 'access_token');
+        // The saved sign-in goes with the request. A storage that cannot be read means signed
+        // out: the request is still sent (a handler that is never called waits for ever).
+        final token = await readSecure(_storage, 'access_token');
         if (token != null) {
           options.headers['Authorization'] = 'Bearer $token';
         }
@@ -71,7 +77,7 @@ class ApiClient {
             }
           } else {
             // Failed to refresh token, log out
-            await _storage.deleteAll();
+            await clearSecure(_storage);
             sessionExpired.value++;
             return handler.next(DioException(
               requestOptions: e.requestOptions,
@@ -118,7 +124,7 @@ class ApiClient {
 
   Future<bool> _doRefreshToken() async {
     try {
-      final refreshToken = await _storage.read(key: 'refresh_token');
+      final refreshToken = await readSecure(_storage, 'refresh_token');
       if (refreshToken == null) return false;
 
       final response = await Dio(BaseOptions(baseUrl: ApiConfig.baseUrl)).post(
