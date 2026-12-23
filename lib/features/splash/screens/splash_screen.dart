@@ -8,6 +8,7 @@ import '../../../core/providers/sponsorship_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../marketplace/screens/root_screen.dart';
 import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/sized_image.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({Key? key}) : super(key: key);
@@ -206,7 +207,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(20),
                 child: hasMedia
-                    ? Image.network(
+                    ? netImage(
                         imageUrl,
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => _placeholderContent(org),
@@ -268,7 +269,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       color: AppTheme.brandPanel,
       child: Center(
         child: org.logoUrl != null && org.logoUrl!.trim().isNotEmpty
-            ? Image.network(
+            ? netImage(
                 mediaUrl(org.logoUrl)!,
                 fit: BoxFit.contain,
                 width: 120,

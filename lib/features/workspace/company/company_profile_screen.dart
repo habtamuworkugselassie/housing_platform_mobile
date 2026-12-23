@@ -20,6 +20,7 @@ import '../../exhibition/screens/reservation_status_screen.dart';
 import '../../marketplace/screens/listing_detail_screen.dart' show FactRows;
 import '../../orders/widgets/order_widgets.dart';
 import '../widgets/workspace_widgets.dart';
+import '../../../core/widgets/sized_image.dart';
 
 /// The website's words for an organization type in the profile form.
 String companyTypeLabel(String? type) => const {
@@ -367,7 +368,7 @@ class _CompanyProfileScreenState extends ConsumerState<CompanyProfileScreen> {
               color: AppTheme.violet50,
               child: m.isVideo || url == null
                   ? Icon(m.isVideo ? LucideIcons.video : LucideIcons.image, color: AppTheme.textMuted)
-                  : Image.network(url,
+                  : netImage(url,
                       fit: m.isLogo ? BoxFit.contain : BoxFit.cover,
                       errorBuilder: (_, __, ___) => const Icon(LucideIcons.image, color: AppTheme.textMuted)),
             ),

@@ -15,6 +15,7 @@ import '../../../core/widgets/record_sections.dart';
 import '../../orders/widgets/order_widgets.dart';
 import '../widgets/workspace_widgets.dart';
 import 'seller_listing_form_screen.dart';
+import '../../../core/widgets/sized_image.dart';
 
 /// The company's products and services: counts, the return policy, and each listing with
 /// publish, pause and archive. A listing opens in the form.
@@ -182,7 +183,7 @@ class _SellerListingsScreenState extends ConsumerState<SellerListingsScreen> {
                   color: AppTheme.violet50,
                   child: image == null
                       ? const Icon(LucideIcons.image, color: AppTheme.textMuted)
-                      : Image.network(image, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(LucideIcons.image, color: AppTheme.textMuted)),
+                      : netImage(image, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(LucideIcons.image, color: AppTheme.textMuted)),
                 ),
               ),
               const SizedBox(width: 12),

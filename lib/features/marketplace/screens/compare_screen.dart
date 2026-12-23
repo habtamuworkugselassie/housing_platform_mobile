@@ -17,6 +17,7 @@ import '../../../core/widgets/browse_widgets.dart';
 import '../../../core/widgets/custom_back_button.dart';
 import '../widgets/market_listing_card.dart';
 import 'listing_detail_screen.dart';
+import '../../../core/widgets/sized_image.dart';
 
 /// Two to four listings of one category side by side: price per unit, lead time, stock,
 /// delivery, the seller's rating and the category's specifications. The best value in a row,
@@ -229,7 +230,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
                 aspectRatio: 4 / 3,
                 child: image == null
                     ? const ListingImagePlaceholder()
-                    : Image.network(image, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ListingImagePlaceholder()),
+                    : netImage(image, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ListingImagePlaceholder()),
               ),
             ),
             Positioned(

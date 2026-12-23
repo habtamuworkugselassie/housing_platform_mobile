@@ -27,6 +27,7 @@ import '../widgets/compare_tray.dart';
 import '../widgets/market_listing_card.dart';
 import '../widgets/price_history_chart.dart';
 import 'organization_detail_screen.dart';
+import '../../../core/widgets/sized_image.dart';
 
 /// A product or service: pictures, price, specifications, delivery terms and the seller.
 /// The visitor's actions: order a fixed-price product, ask for a quote, or send an enquiry.
@@ -264,7 +265,7 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
                     itemCount: urls.length,
                     onPageChanged: (i) => setState(() => _image = i),
                     itemBuilder: (_, i) =>
-                        Image.network(urls[i], fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ListingImagePlaceholder()),
+                        netImage(urls[i], fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ListingImagePlaceholder()),
                   ),
                   if (urls.length > 1)
                     Positioned(

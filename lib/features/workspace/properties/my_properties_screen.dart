@@ -16,6 +16,7 @@ import '../../../core/widgets/custom_back_button.dart';
 import '../../orders/widgets/order_widgets.dart' show InlineError;
 import '../widgets/workspace_widgets.dart';
 import 'property_form_screen.dart';
+import '../../../core/widgets/sized_image.dart';
 
 /// Every property of the agent's company, whoever listed it. The counts at the top filter the
 /// list (all, available, reserved, sold) and the search narrows it by title, city or type, as
@@ -176,7 +177,7 @@ class _MyPropertiesScreenState extends ConsumerState<MyPropertiesScreen> {
                   color: AppTheme.violet50,
                   child: first == null
                       ? const Icon(LucideIcons.house, color: AppTheme.textMuted)
-                      : Image.network('${ApiConfig.baseOrigin}/api/v1/properties/${p.id}/images/${first.id}/file',
+                      : netImage('${ApiConfig.baseOrigin}/api/v1/properties/${p.id}/images/${first.id}/file',
                           fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(LucideIcons.image, color: AppTheme.textMuted)),
                 ),
               ),

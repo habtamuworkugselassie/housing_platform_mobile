@@ -366,6 +366,19 @@ void main() {
       expect(find.byType(BuildingDetailScreen), findsOneWidget);
     });
 
+    testWidgets('a company with dozens of properties builds only the cards near the screen', (tester) async {
+      // Merit Properties has 38, each with large photos: built all at once, the phone closed the app.
+      final properties = _Properties()..more = [for (var i = 0; i < 38; i++) property({'id': 'p$i', 'title': 'Shop $i'})];
+      await pump(tester, const OrganizationDetailScreen(organizationId: 'org-1'), properties, market: FakeMarketService());
+
+      expect(tester.widgetList(find.byType(PropertyCard)).length, lessThan(20));
+
+      // The rest come as the page is scrolled, down to the last one and the reviews after it.
+      await tester.scrollUntilVisible(find.text('Shop 37'), 600, scrollable: find.descendant(of: find.byKey(const Key('org-page')), matching: find.byType(Scrollable)).first);
+      expect(find.text('Shop 37'), findsOneWidget);
+      expect(tester.widgetList(find.byType(PropertyCard)).length, lessThan(20));
+    });
+
     testWidgets('a company with nothing listed shows no empty catalogue sections', (tester) async {
       final market = FakeMarketService()
         ..products = []

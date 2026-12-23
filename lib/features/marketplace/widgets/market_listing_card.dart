@@ -8,6 +8,7 @@ import '../../../core/network/media_helper.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/browse_widgets.dart';
 import 'compare_tray.dart';
+import '../../../core/widgets/sized_image.dart';
 
 /// A product or service in a list: picture, price, title, the facts a buyer compares, and the seller.
 class MarketListingCard extends StatelessWidget {
@@ -43,7 +44,7 @@ class MarketListingCard extends StatelessWidget {
                   height: 96,
                   child: image == null
                       ? const ListingImagePlaceholder()
-                      : Image.network(image, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ListingImagePlaceholder()),
+                      : netImage(image, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ListingImagePlaceholder()),
                 ),
               ),
               const SizedBox(width: 12),

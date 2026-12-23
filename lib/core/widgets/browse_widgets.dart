@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../network/media_helper.dart';
 import '../theme/theme.dart';
+import 'sized_image.dart';
 
 /// The pieces every browse screen shares: search field, filter chips, and the loading,
 /// empty and failed states.
@@ -203,7 +204,7 @@ class CompanyLogo extends StatelessWidget {
       borderRadius: BorderRadius.circular(size * 0.22),
       child: Container(
         color: Colors.white,
-        child: Image.network(url, width: size, height: size, fit: BoxFit.contain, errorBuilder: (_, __, ___) => placeholder),
+        child: netImage(url, width: size, height: size, fit: BoxFit.contain, errorBuilder: (_, __, ___) => placeholder),
       ),
     );
   }

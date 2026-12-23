@@ -10,6 +10,7 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/custom_back_button.dart';
 import '../../../core/widgets/browse_widgets.dart';
 import 'organization_detail_screen.dart';
+import '../../../core/widgets/sized_image.dart';
 
 class OrganizationListScreen extends ConsumerStatefulWidget {
   final String organizationType;
@@ -248,7 +249,7 @@ class _OrganizationTile extends StatelessWidget {
         leading: logoUrl != null && logoUrl.isNotEmpty
             ? ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: Image.network(
+                child: netImage(
                   logoUrl,
                   width: 56,
                   height: 56,
