@@ -19,6 +19,7 @@ import '../../../core/widgets/record_sections.dart';
 import '../../orders/widgets/order_widgets.dart';
 import '../widgets/workspace_widgets.dart';
 import 'property_tour_editor.dart';
+import '../../../core/widgets/sized_image.dart';
 
 /// Submits a new property, or edits one of the company's, with the fields the website's forms
 /// have. A new property may be placed in one of the company's buildings (its address is copied
@@ -453,7 +454,7 @@ class _PropertyFormScreenState extends ConsumerState<PropertyFormScreen> {
                       width: 96,
                       height: 96,
                       color: AppTheme.violet50,
-                      child: Image.network('${ApiConfig.baseOrigin}/api/v1/properties/${p.id}/images/${img.id}/file',
+                      child: netImage('${ApiConfig.baseOrigin}/api/v1/properties/${p.id}/images/${img.id}/file',
                           fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(LucideIcons.image, color: AppTheme.textMuted)),
                     ),
                   ),

@@ -6,6 +6,7 @@ import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme/theme.dart';
+import 'sized_image.dart';
 
 /// Opens [urls] full screen, on top of everything, at [start]: the page behind dark and blurred, a
 /// plain close button top right that is always visible (back closes it too), round arrows at the
@@ -89,7 +90,7 @@ class _PhotoViewerState extends State<PhotoViewer> {
                   minScale: 1,
                   maxScale: 4,
                   child: Center(
-                    child: Image.network(widget.urls[i],
+                    child: netImage(widget.urls[i], zoomable: true,
                         fit: BoxFit.contain,
                         errorBuilder: (_, __, ___) => const Icon(LucideIcons.imageOff, color: Colors.white54, size: 48)),
                   ),

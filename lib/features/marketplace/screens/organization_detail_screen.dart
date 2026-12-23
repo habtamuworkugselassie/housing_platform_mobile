@@ -27,6 +27,7 @@ import 'listing_detail_screen.dart';
 import 'tender_detail_screen.dart';
 import '../widgets/property_card.dart';
 import '../../property/screens/property_detail_screen.dart';
+import '../../../core/widgets/sized_image.dart';
 
 class OrganizationDetailScreen extends ConsumerStatefulWidget {
   final String organizationId;
@@ -175,9 +176,10 @@ class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScr
           onPressed: () => showEnquirySheet(context, subject: org.name, organizationId: org.id),
         ),
       ]),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      // A list, not a column in a scroll view: a company can have dozens of buildings and
+      // properties, and only the cards near the screen are built and hold their pictures.
+      body: ListView(
+          key: const Key('org-page'),
           children: [
             // Hero / media
             Container(
@@ -218,9 +220,9 @@ class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScr
                           ? Container(
                               color: Colors.white,
                               padding: const EdgeInsets.fromLTRB(48, 28, 48, 84),
-                              child: Image.network(currentMediaUrl, fit: BoxFit.contain, errorBuilder: (_, __, ___) => _placeholderMedia(org)),
+                              child: netImage(currentMediaUrl, fit: BoxFit.contain, errorBuilder: (_, __, ___) => _placeholderMedia(org)),
                             )
-                          : Image.network(
+                          : netImage(
                               currentMediaUrl,
                               fit: BoxFit.cover,
                               errorBuilder: (_, __, ___) => _placeholderMedia(org),
@@ -249,7 +251,7 @@ class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScr
                                 height: 48,
                                 padding: const EdgeInsets.all(4),
                                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
-                                child: Image.network(
+                                child: netImage(
                                   mediaUrl(org.logoUrl)!,
                                   fit: BoxFit.contain,
                                   errorBuilder: (_, __, ___) => const SizedBox.shrink(),
@@ -344,7 +346,7 @@ class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScr
                                   child: mediaList[i].isVideo
                                       ? const ColoredBox(color: Colors.black54, child: Icon(LucideIcons.play, color: Colors.white, size: 12))
                                       : mediaList[i].url != null
-                                      ? Image.network(mediaUrl(mediaList[i].url)!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink())
+                                      ? netImage(mediaUrl(mediaList[i].url)!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink())
                                       : const SizedBox.shrink(),
                                 ),
                               ),
@@ -454,11 +456,8 @@ class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScr
               ),
             ),
             const SizedBox(height: 24),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
+            // Each card is its own row of the list, so it is built only when it comes near.
+            for (final row in <Widget>[
                   if (_buildings.isNotEmpty) ...[
                     SectionTitle('Buildings (${_buildings.length})'),
                     for (final building in _buildings)
@@ -523,12 +522,10 @@ class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScr
                     load: () => ref.read(organizationServiceProvider).getReviews(org.id),
                     submit: (rating, comment) => ref.read(organizationServiceProvider).submitReview(org.id, rating, comment),
                   ),
-                ],
-              ),
-            ),
+                ])
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: row),
             const SizedBox(height: 32),
           ],
-        ),
       ),
     );
   }

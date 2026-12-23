@@ -29,6 +29,7 @@ import '../../marketplace/widgets/property_card.dart';
 import '../../purchase/screens/purchase_order_screen.dart';
 import '../../saved/save_button.dart';
 import 'building_detail_screen.dart';
+import '../../../core/widgets/sized_image.dart';
 
 /// Opens the 360° tour page in the phone's in-app browser.
 Future<bool> openTourInApp(Uri url) => launchUrl(url, mode: LaunchMode.inAppBrowserView);
@@ -538,7 +539,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
               width: double.infinity,
               child: Stack(fit: StackFit.expand, children: [
                 poster != null
-                    ? Image.network(poster,
+                    ? netImage(poster,
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) =>
                             PropertyImage(imageUrl: property.imageUrl, propertyType: property.type, height: 170, width: double.infinity))

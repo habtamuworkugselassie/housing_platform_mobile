@@ -18,6 +18,7 @@ import '../../../core/widgets/record_sections.dart';
 import '../../orders/screens/product_order_detail_screen.dart' show marketMoneyQty;
 import '../../orders/widgets/order_widgets.dart';
 import '../widgets/workspace_widgets.dart';
+import '../../../core/widgets/sized_image.dart';
 
 const _priceModels = {'PER_UNIT': 'Per unit', 'FIXED': 'Fixed price', 'RANGE': 'Price range', 'ON_REQUEST': 'On request'};
 
@@ -451,7 +452,7 @@ class _SellerListingFormScreenState extends ConsumerState<SellerListingFormScree
                       width: 96,
                       height: 96,
                       color: AppTheme.violet50,
-                      child: Image.network(mediaUrl(img.url) ?? img.url,
+                      child: netImage(mediaUrl(img.url) ?? img.url,
                           fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(LucideIcons.image, color: AppTheme.textMuted)),
                     ),
                   ),

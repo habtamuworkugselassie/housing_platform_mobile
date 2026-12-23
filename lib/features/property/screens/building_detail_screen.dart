@@ -19,6 +19,7 @@ import '../../marketplace/screens/listing_detail_screen.dart' show FactRows;
 import '../../marketplace/screens/organization_detail_screen.dart';
 import '../../marketplace/widgets/property_card.dart';
 import 'property_detail_screen.dart' show PropertyDetailScreen, openTourInApp;
+import '../../../core/widgets/sized_image.dart';
 
 /// A building: its facts, the banks' financing offers, where it is, and its units. A unit opens
 /// as a property; the enquiry and the purchase order are made there.
@@ -269,7 +270,7 @@ class BuildingCard extends StatelessWidget {
               )
             : ClipRRect(
                 borderRadius: BorderRadius.circular(10),
-                child: Image.network(building.photoUrls.first,
+                child: netImage(building.photoUrls.first,
                     width: 56,
                     height: 44,
                     fit: BoxFit.cover,
@@ -318,7 +319,7 @@ class _BuildingPhotosState extends State<_BuildingPhotos> {
               onTap: () => showPhotoViewer(context, widget.photos, start: i),
               child: Container(
                 color: AppTheme.violet50,
-                child: Image.network(widget.photos[i],
+                child: netImage(widget.photos[i],
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => const Center(child: Icon(LucideIcons.image, color: AppTheme.textMuted))),
               ),

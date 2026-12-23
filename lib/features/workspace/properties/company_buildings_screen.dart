@@ -19,6 +19,7 @@ import '../../orders/widgets/order_widgets.dart';
 import '../widgets/workspace_widgets.dart';
 import 'property_form_screen.dart';
 import 'property_tour_editor.dart';
+import '../../../core/widgets/sized_image.dart';
 
 /// The company's buildings: add one, edit it, delete it, or add a property in it.
 class CompanyBuildingsScreen extends ConsumerStatefulWidget {
@@ -474,7 +475,7 @@ class _BuildingFormScreenState extends ConsumerState<BuildingFormScreen> {
                       color: AppTheme.violet50,
                       child: isVideoMedia(img.url)
                           ? const Icon(LucideIcons.video, color: AppTheme.textMuted)
-                          : Image.network(mediaAddress(img.url!),
+                          : netImage(mediaAddress(img.url!),
                               fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(LucideIcons.image, color: AppTheme.textMuted)),
                     ),
                   ),

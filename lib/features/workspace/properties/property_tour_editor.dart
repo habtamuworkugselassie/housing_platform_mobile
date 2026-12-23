@@ -11,6 +11,7 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/action_buttons.dart';
 import '../../orders/widgets/order_widgets.dart';
 import '../widgets/workspace_widgets.dart';
+import '../../../core/widgets/sized_image.dart';
 
 /// The longest scene title the server keeps.
 const tourSceneTitleMax = 80;
@@ -318,7 +319,7 @@ class _PropertyTourEditorState extends ConsumerState<PropertyTourEditor> {
             color: AppTheme.violet50,
             child: url == null
                 ? const Icon(LucideIcons.rotate3d, color: AppTheme.textMuted)
-                : Image.network(url,
+                : netImage(url,
                     fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(LucideIcons.rotate3d, color: AppTheme.textMuted)),
           ),
         ),
