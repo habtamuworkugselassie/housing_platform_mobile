@@ -8,6 +8,7 @@ import '../../../core/providers/sponsorship_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../marketplace/screens/root_screen.dart';
 import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/logo_draw.dart';
 import '../../../core/widgets/sized_image.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -21,20 +22,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   bool _dismissing = false;
   Timer? _autoTimer;
   static const _autoDismissDuration = Duration(seconds: 5);
-  late PageController _pageController;
-  int _currentPage = 0;
-
   @override
   void initState() {
     super.initState();
-    _pageController = PageController();
     _autoTimer = Timer(_autoDismissDuration, _dismiss);
   }
 
   @override
   void dispose() {
     _autoTimer?.cancel();
-    _pageController.dispose();
     super.dispose();
   }
 
@@ -50,255 +46,111 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final asyncSlides = ref.watch(exclusiveSponsorSlidesProvider);
+    final sponsors = ref.watch(splashSponsorsProvider).valueOrNull ?? const <SponsoredOrganizationModel>[];
     final media = MediaQuery.of(context);
-    final maxBannerWidth = (media.size.width - 32).clamp(0.0, 520.0);
+    // The logo takes about a third of the screen; the sponsors have the rest.
+    final logoHeight = (media.size.height * 0.3).clamp(150.0, 260.0);
 
     return Scaffold(
-      backgroundColor: AppTheme.scaffoldBackgroundColor,
-      body: SafeArea(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            // Subtle gradient background
-            Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppTheme.brandDeep,
-                    AppTheme.brandDeep,
-                    AppTheme.brandPanel,
-                  ],
+      backgroundColor: AppTheme.brandDeep,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [AppTheme.brandDeep, AppTheme.brandDeep, AppTheme.brandPanel],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 32),
+              Center(child: BrandLogoDraw(height: logoHeight)),
+              const SizedBox(height: 20),
+              Expanded(child: sponsors.isEmpty ? const SizedBox.shrink() : _sponsors(sponsors)),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
+                child: GoldButton(
+                  label: 'Enter',
+                  expand: true,
+                  onPressed: _dismissing ? null : _dismiss,
                 ),
               ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: 40),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: maxBannerWidth),
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: 16, bottom: 24),
-                        child: Image.asset(
-                          'assets/branding/ethio-build-connect-wordmark.png',
-                          height: 64,
-                          fit: BoxFit.contain,
-                          semanticLabel: 'Ethio Build Connect',
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      asyncSlides.when(
-                        data: (slides) {
-                          if (slides.isEmpty) {
-                            return _buildNoSponsorsContent();
-                          }
-                          if (slides.length == 1) {
-                            return _buildSingleSponsor(slides.first);
-                          }
-                          return _buildCarousel(slides);
-                        },
-                        loading: () => _buildNoSponsorsContent(),
-                        error: (_, __) => _buildNoSponsorsContent(),
-                      ),
-                      if (asyncSlides.valueOrNull != null &&
-                          asyncSlides.valueOrNull!.length > 1)
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 12,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: List.generate(
-                              asyncSlides.valueOrNull!.length,
-                              (i) => Container(
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 4),
-                                width: _currentPage == i ? 20 : 8,
-                                height: 8,
-                                decoration: BoxDecoration(
-                                  color: _currentPage == i
-                                      ? AppTheme.goldBright
-                                      : Colors.white.withValues(alpha: 0.4),
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-                  child: GoldButton(
-                    label: 'Enter',
-                    expand: true,
-                    onPressed: _dismissing ? null : _dismiss,
-                  ),
-                ),
-              ],
-            ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The top sponsors' logos, each drawn in after the company's logo and after the one before it.
+  Widget _sponsors(List<SponsoredOrganizationModel> sponsors) {
+    final big = sponsors.length == 1;
+    final side = big ? 132.0 : 76.0;
+    return Center(
+      child: SingleChildScrollView(
+        key: const Key('splash-sponsors'),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 14,
+          runSpacing: 16,
+          children: [
+            for (var i = 0; i < sponsors.length; i++)
+              _sponsor(sponsors[i], side, BrandLogoDraw.duration + Duration(milliseconds: 140 * i)),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildNoSponsorsContent() {
-    return Center(
+  Widget _sponsor(SponsoredOrganizationModel org, double side, Duration after) {
+    final logo = mediaUrl(org.logoUrl);
+    return SizedBox(
+      width: side + 20,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.home_work_outlined,
-              size: 72, color: Colors.white.withValues(alpha: 0.3)),
-          const SizedBox(height: 24),
+          DrawnIn(
+            after: after,
+            child: Container(
+              width: side,
+              height: side,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              clipBehavior: Clip.antiAlias,
+              alignment: Alignment.center,
+              child: logo != null && logo.isNotEmpty
+                  ? netImage(
+                      logo,
+                      width: side,
+                      height: side,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => _initial(org.name, side),
+                    )
+                  : _initial(org.name, side),
+            ),
+          ),
+          const SizedBox(height: 6),
           Text(
-            'Welcome',
-            style: Theme.of(context)
-                .textTheme
-                .titleLarge
-                ?.copyWith(color: Colors.white70),
+            org.name,
+            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSingleSponsor(SponsoredOrganizationModel org) {
-    final imageUrl = mediaUrl(org.splashImageUrl ?? org.logoUrl);
-    final hasMedia = imageUrl != null && imageUrl.isNotEmpty;
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 200,
-              height: 200,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.5),
-                    blurRadius: 24,
-                    offset: const Offset(0, 8),
-                  ),
-                  BoxShadow(
-                    color: AppTheme.primaryColor.withValues(alpha: 0.15),
-                    blurRadius: 32,
-                    spreadRadius: 2,
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: hasMedia
-                    ? netImage(
-                        imageUrl,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => _placeholderContent(org),
-                      )
-                    : _placeholderContent(org),
-              ),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              org.name,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-              ),
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            if (org.sponsorshipType.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppTheme.goldBright,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  org.sponsorshipType.toUpperCase(),
-                  style: const TextStyle(
-                    color: AppTheme.brandDeep,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1,
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCarousel(List<SponsoredOrganizationModel> slides) {
-    return PageView.builder(
-      controller: _pageController,
-      onPageChanged: (index) => setState(() => _currentPage = index),
-      itemCount: slides.length,
-      itemBuilder: (context, index) {
-        return _buildSingleSponsor(slides[index]);
-      },
-    );
-  }
-
-  Widget _placeholderContent(SponsoredOrganizationModel org) {
-    return Container(
-      color: AppTheme.brandPanel,
-      child: Center(
-        child: org.logoUrl != null && org.logoUrl!.trim().isNotEmpty
-            ? netImage(
-                mediaUrl(org.logoUrl)!,
-                fit: BoxFit.contain,
-                width: 120,
-                height: 120,
-                errorBuilder: (_, __, ___) => _initialCircle(org.name),
-              )
-            : _initialCircle(org.name),
-      ),
-    );
-  }
-
-  Widget _initialCircle(String name) {
-    return Container(
-      width: 100,
-      height: 100,
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.12),
-        shape: BoxShape.circle,
-        border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        name.isNotEmpty ? name.substring(0, 1).toUpperCase() : '?',
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 40,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
+  Widget _initial(String name, double side) {
+    return Text(
+      name.isNotEmpty ? name.substring(0, 1).toUpperCase() : '?',
+      style: TextStyle(color: Colors.white, fontSize: side * 0.4, fontWeight: FontWeight.bold),
     );
   }
 }

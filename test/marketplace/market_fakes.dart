@@ -140,6 +140,9 @@ class FakeSponsorshipService extends SponsorshipService {
 
   @override
   Future<List<SponsoredOrganizationModel>> getExclusiveOrganizations() async => const [];
+
+  @override
+  Future<List<SponsoredOrganizationModel>> getSplashOrganizations() async => const [];
 }
 
 /// Compares from memory and records what was asked.
