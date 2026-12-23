@@ -16,7 +16,7 @@ declarations both stores now require, and the blockers to clear first.
 | App name | **Ethio Build Connect** |
 | Android application id | `com.ethiobuildconnect.app` |
 | iOS bundle id | `com.ethiobuildconnect.app` |
-| Version (pubspec) | `1.3.0+9`: marketing version `1.3.0`, build `9`. Codemagic reads both from `pubspec.yaml` (iOS takes the build number from TestFlight instead) |
+| Version (pubspec) | `1.3.0+9`: release name `1.3.0`, base number `9`. Every Android build gets its own: the code is the base plus Codemagic's project build counter and the name carries it, for example code `57`, name `1.3.0.57` (`1.3.0-alpha.57` on closed testing, `1.3.0-internal.57` on internal testing). iOS takes the build number from TestFlight |
 | Launcher icon | `assets/branding/app-icon.png` (via `flutter_launcher_icons`) |
 | Devices | Android phones and tablets; iPhone only for the first release (`TARGETED_DEVICE_FAMILY = 1`), so no iPad screenshots are needed |
 
