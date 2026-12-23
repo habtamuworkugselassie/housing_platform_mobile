@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/diagnostics/app_debug.dart';
 import 'core/i18n/expo_dates.dart';
 import 'core/i18n/i18n.dart';
 import 'core/theme/theme.dart';
@@ -11,6 +12,9 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final language = await loadSavedLanguage(LanguageStore());
   await loadSavedExpoDates(ExpoDatesStore());
+  // Testing builds only: collects what fails, for an admin to read while debugging is on.
+  await AppDebug.start();
+  collectUncaughtErrors();
   runApp(
     ProviderScope(
       overrides: [initialLanguageProvider.overrideWithValue(language)],

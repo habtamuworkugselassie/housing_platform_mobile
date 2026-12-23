@@ -55,6 +55,29 @@ void main() {
     }
   });
 
+  /// The text of one workflow, from its name to the next one.
+  String workflow(String name) {
+    final at = yaml.indexOf('\n  $name:');
+    expect(at, greaterThan(0), reason: name);
+    final next = RegExp(r'\n  [a-z0-9-]+:\n').firstMatch(yaml.substring(at + 1));
+    return yaml.substring(at, next == null ? yaml.length : at + 1 + next.start);
+  }
+
+  test('the app\'s debugging is never built into production', () {
+    // The owner, 2026-12-23: debugging is for testing builds only.
+    expect(workflow('android-production'), contains('APP_DEBUG: "false"'));
+    expect(workflow('ios-testflight'), isNot(contains('APP_DEBUG')));
+    for (final testing in ['android-internal', 'android-alpha', 'android-apk']) {
+      expect(workflow(testing), contains('APP_DEBUG: "true"'), reason: testing);
+    }
+    // Every Android build says which it is, and the Play step refuses a production build with it.
+    for (final step in androidBuildSteps()) {
+      expect(step, contains(r'--dart-define=APP_DEBUG="$APP_DEBUG"'), reason: step);
+      expect(step, contains('APP_DEBUG must be true or false'), reason: step);
+    }
+    expect(yaml, contains('A production build cannot have APP_DEBUG'));
+  });
+
   test('the app knows its own build number however large it grows', () {
     expect(AppUpdateChecker.installedBuild(2057, built: 57), 57);
     // Past 1000 the version code alone would be read wrong (3204 -> 204).

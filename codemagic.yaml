@@ -50,6 +50,11 @@ definitions:
         BASE_NUMBER=$(sed -n 's/^version: *[^+]*+\([0-9]*\).*/\1/p' pubspec.yaml)
         test -n "$BUILD_NAME" -a -n "$BASE_NUMBER" || { echo "pubspec.yaml version must be <name>+<number>"; exit 1; }
         test -n "${PROJECT_BUILD_NUMBER:-}" || { echo "PROJECT_BUILD_NUMBER is not set: this step runs on Codemagic"; exit 1; }
+        # The app's debugging (lib/core/diagnostics/app_debug.dart) is compiled in only where the
+        # workflow says so, and never for production: an admin switches it on in the portal and a
+        # testing build then reports what failed on the phone.
+        test "${APP_DEBUG:-}" = "true" -o "${APP_DEBUG:-}" = "false" || { echo "APP_DEBUG must be true or false"; exit 1; }
+        test "$VERSION_TAG" != "production" -o "$APP_DEBUG" = "false" || { echo "A production build cannot have APP_DEBUG"; exit 1; }
         BUILD_NUMBER=$((BASE_NUMBER + PROJECT_BUILD_NUMBER))
         # The name changes with every build too, so two builds are never told apart only by a
         # number nobody sees: 1.3.0.57 on production, 1.3.0-alpha.57 on a testing track.
@@ -61,6 +66,7 @@ definitions:
           --build-name="$BUILD_NAME" \
           --build-number="$BUILD_NUMBER" \
           --dart-define=APP_BUILD="$BUILD_NUMBER" \
+          --dart-define=APP_DEBUG="$APP_DEBUG" \
           --dart-define=API_BASE_URL="$API_BASE_URL"
   play_artifacts: &play_artifacts
     - build/**/outputs/bundle/**/*.aab
@@ -162,6 +168,7 @@ workflows:
       vars:
         API_BASE_URL: "https://ethiobuildconnect.et/api/v1"  # production API
         VERSION_TAG: "internal"
+        APP_DEBUG: "true"           # a testing build: it can report what fails (see below)
       flutter: 3.47.9   # the version the APKs are built and tested with; "stable" moved to a Flutter that needs Gradle 9
     scripts: *play_scripts
     artifacts: *play_artifacts
@@ -181,6 +188,7 @@ workflows:
       vars:
         API_BASE_URL: "https://ethiobuildconnect.et/api/v1"  # production API
         VERSION_TAG: "alpha"
+        APP_DEBUG: "true"           # a testing build: it can report what fails (see below)
       flutter: 3.47.9   # the version the APKs are built and tested with; "stable" moved to a Flutter that needs Gradle 9
     scripts: *play_scripts
     artifacts: *play_artifacts
@@ -200,6 +208,7 @@ workflows:
       vars:
         API_BASE_URL: "https://ethiobuildconnect.et/api/v1"  # production API
         VERSION_TAG: "production"   # no tag: the version name is the plain pubspec one
+        APP_DEBUG: "false"          # production never has the app's debugging
       flutter: 3.47.9   # the version the APKs are built and tested with; "stable" moved to a Flutter that needs Gradle 9
     scripts: *play_scripts
     artifacts: *play_artifacts
@@ -221,6 +230,7 @@ workflows:
         - ethiobuildconnect_keystore
       vars:
         API_BASE_URL: "https://ethiobuildconnect.et/api/v1"
+        APP_DEBUG: "true"   # a testing build, handed out by hand: it can report what fails
       flutter: 3.47.9   # the version the APKs are built and tested with; "stable" moved to a Flutter that needs Gradle 9
     scripts:
       - name: Flutter packages
@@ -241,6 +251,7 @@ workflows:
           BASE_NUMBER=$(sed -n 's/^version: *[^+]*+\([0-9]*\).*/\1/p' pubspec.yaml)
           test -n "$BUILD_NAME" -a -n "$BASE_NUMBER" || { echo "pubspec.yaml version must be <name>+<number>"; exit 1; }
           test -n "${PROJECT_BUILD_NUMBER:-}" || { echo "PROJECT_BUILD_NUMBER is not set: this step runs on Codemagic"; exit 1; }
+          test "${APP_DEBUG:-}" = "true" -o "${APP_DEBUG:-}" = "false" || { echo "APP_DEBUG must be true or false"; exit 1; }
           # A new number for every build, as for Play: with the same number each time, a phone
           # that has the app is never told a newer APK is on the website (version.json).
           BUILD_NUMBER=$((BASE_NUMBER + PROJECT_BUILD_NUMBER))
@@ -251,6 +262,7 @@ workflows:
             --build-name="$BUILD_NAME" \
             --build-number="$BUILD_NUMBER" \
             --dart-define=APP_BUILD="$BUILD_NUMBER" \
+            --dart-define=APP_DEBUG="$APP_DEBUG" \
             --dart-define=API_BASE_URL="$API_BASE_URL" \
             --dart-define=SIDELOAD_UPDATES=true
           # Names the site expects: 64-bit as the main download, 32-bit beside it.
@@ -299,6 +311,9 @@ workflows:
         - github_publish
       vars:
         API_BASE_URL: "https://ethiobuildconnect.et/api/v1"
+        # The website's APK is what testers install until the app is on Play, so it can report
+        # what fails while an admin has debugging on. Set to "false" to take that out.
+        APP_DEBUG: "true"
         SITE_REPO: "habtamuworkugselassie/housing-platform-frontend"
       flutter: 3.47.9   # the version the APKs are built and tested with; "stable" moved to a Flutter that needs Gradle 9
     scripts:
@@ -320,6 +335,7 @@ workflows:
           BASE_NUMBER=$(sed -n 's/^version: *[^+]*+\([0-9]*\).*/\1/p' pubspec.yaml)
           test -n "$BUILD_NAME" -a -n "$BASE_NUMBER" || { echo "pubspec.yaml version must be <name>+<number>"; exit 1; }
           test -n "${PROJECT_BUILD_NUMBER:-}" || { echo "PROJECT_BUILD_NUMBER is not set: this step runs on Codemagic"; exit 1; }
+          test "${APP_DEBUG:-}" = "true" -o "${APP_DEBUG:-}" = "false" || { echo "APP_DEBUG must be true or false"; exit 1; }
           # A new number for every build, as for Play: with the same number each time, a phone
           # that has the app is never told a newer APK is on the website (version.json).
           BUILD_NUMBER=$((BASE_NUMBER + PROJECT_BUILD_NUMBER))
@@ -332,6 +348,7 @@ workflows:
             --build-name="$BUILD_NAME" \
             --build-number="$BUILD_NUMBER" \
             --dart-define=APP_BUILD="$BUILD_NUMBER" \
+            --dart-define=APP_DEBUG="$APP_DEBUG" \
             --dart-define=API_BASE_URL="$API_BASE_URL" \
             --dart-define=SIDELOAD_UPDATES=true
           cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk build/app/outputs/flutter-apk/ethio-build-connect.apk
