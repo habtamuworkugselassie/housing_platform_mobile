@@ -27,7 +27,7 @@ class MemoryLanguage extends LanguageStore {
 class SavedTranslationsApi extends ApiClient {
   Map<String, String> saved = {};
   @override
-  Future<Response> get(String path, {Map<String, dynamic>? queryParameters}) async =>
+  Future<Response> get(String path, {Map<String, dynamic>? queryParameters, bool absentOk = false}) async =>
       Response(requestOptions: RequestOptions(path: path), data: saved, statusCode: 200);
 }
 

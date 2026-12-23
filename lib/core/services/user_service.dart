@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import '../models/user_profile_model.dart';
 import '../network/api_client.dart';
+import '../network/upload_part.dart';
 
 /// Service for current user profile (GET /me, PUT /me).
 class UserService {
@@ -26,12 +27,8 @@ class UserService {
 
   /// POST /api/v1/users/me/profile-image
   Future<UserProfile> uploadProfileImage(File file) async {
-    final fileName = file.path.split('/').last;
     final formData = FormData.fromMap({
-      'file': await MultipartFile.fromFile(
-        file.path,
-        filename: fileName,
-      ),
+      'file': await uploadPartFromPath(file.path),
     });
 
     final response = await _apiClient.postForm(

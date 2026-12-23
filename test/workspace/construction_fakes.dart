@@ -177,7 +177,7 @@ class RecordingApiClient extends ApiClient {
   Response _ok(String path) => Response(requestOptions: RequestOptions(path: path), data: answer, statusCode: 200);
 
   @override
-  Future<Response> get(String path, {Map<String, dynamic>? queryParameters}) async {
+  Future<Response> get(String path, {Map<String, dynamic>? queryParameters, bool absentOk = false}) async {
     requests.add('GET $path ${queryParameters ?? {}}');
     return _ok(path);
   }

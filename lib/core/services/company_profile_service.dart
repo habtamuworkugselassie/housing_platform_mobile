@@ -4,6 +4,7 @@ import '../models/company_profile_model.dart';
 import '../network/api_client.dart';
 import '../network/api_exceptions.dart';
 import 'seller_service.dart' show UploadFile;
+import '../network/upload_part.dart';
 
 Map<String, dynamic> _json(dynamic v) => v is Map<String, dynamic> ? v : Map<String, dynamic>.from(v as Map);
 List<T> _list<T>(dynamic data, T Function(Map<String, dynamic>) parse) =>
@@ -18,7 +19,7 @@ class CompanyProfileService {
   /// Null when the person manages no organization (the server answers 404).
   Future<CompanyProfile?> mine() async {
     try {
-      return CompanyProfile.fromJson(_json((await _api.get('/organizations/mine')).data));
+      return CompanyProfile.fromJson(_json((await _api.get('/organizations/mine', absentOk: true)).data));
     } on NotFoundException {
       return null;
     }
@@ -37,7 +38,7 @@ class CompanyProfileService {
   Future<CompanyProfile> upload(String id, List<UploadFile> files, {required String mediaKind}) async {
     final form = FormData();
     for (final f in files) {
-      form.files.add(MapEntry('files', MultipartFile.fromBytes(f.bytes, filename: f.name)));
+      form.files.add(MapEntry('files', uploadPart(f.bytes, f.name)));
     }
     form.fields.add(MapEntry('mediaKind', mediaKind));
     return CompanyProfile.fromJson(_json((await _api.postForm('/organizations/$id/media', data: form)).data));

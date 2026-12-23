@@ -65,7 +65,7 @@ class AppFailure {
       path: names.isEmpty ? uri.path : '${uri.path}?$names',
       status: e.response?.statusCode,
       durationMs: startedAt == null ? null : at.difference(startedAt).inMilliseconds,
-      message: _cut('${e.type.name}: ${e.error ?? e.message ?? ''}'.trim(), 500),
+      message: _cut(_said(e, body), 500),
       detail: body == null ? null : _cut(body is String ? body : jsonEncode(_plain(body)), 1500),
     );
   }
@@ -103,6 +103,16 @@ class AppFailure {
       message: json['message']?.toString(),
       detail: json['detail']?.toString(),
     );
+  }
+
+  /// What went wrong, in a line: the server's own words when it gave any, else what the
+  /// connection reported. (Dio's own text for a refused request is a paragraph that says nothing.)
+  static String _said(DioException e, Object? body) {
+    if (e.type == DioExceptionType.badResponse) {
+      final words = body is Map ? (body['message'] ?? body['error']) : null;
+      return words == null ? 'The server answered ${e.response?.statusCode}' : words.toString();
+    }
+    return '${e.type.name}: ${e.error ?? e.message ?? ''}'.trim();
   }
 
   static String _cut(String text, int max) => text.length <= max ? text : text.substring(0, max);
