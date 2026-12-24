@@ -8,7 +8,7 @@ void main() {
   const holders = {
     'lib/core/providers/property_provider.dart': ['propertyProvider', 'explorePropertyProvider'],
     'lib/core/providers/market_provider.dart': ['marketCategoriesProvider', 'marketSummaryProvider'],
-    'lib/core/providers/sponsorship_provider.dart': ['exclusiveSponsorSlidesProvider', 'premiumSponsorSlidesProvider'],
+    'lib/core/providers/sponsorship_provider.dart': ['splashSponsorsProvider', 'premiumSponsorSlidesProvider'],
     'lib/features/directory/screens/directory_screen.dart': ['directorySponsorsProvider'],
   };
 

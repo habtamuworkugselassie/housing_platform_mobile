@@ -7,6 +7,7 @@ import '../models/property_workspace_model.dart';
 import '../network/api_client.dart';
 import '../network/api_exceptions.dart';
 import 'seller_service.dart' show UploadFile;
+import '../network/upload_part.dart';
 
 Map<String, dynamic> _json(dynamic v) => v is Map<String, dynamic> ? v : Map<String, dynamic>.from(v as Map);
 List<T> _list<T>(dynamic data, T Function(Map<String, dynamic>) parse) =>
@@ -24,14 +25,14 @@ class PropertyWorkspaceService {
   /// account with no agent profile) `GET /organizations/my-company`. Null when there is none.
   Future<String?> companyId() async {
     try {
-      final agent = _json((await _api.get('/real-estate-agents/me')).data);
+      final agent = _json((await _api.get('/real-estate-agents/me', absentOk: true)).data);
       final id = agent['organizationId'] ?? (agent['organization'] is Map ? agent['organization']['id'] : null);
       if (id != null) return id.toString();
     } on NotFoundException {
       // No agent profile: fall through to the company account.
     }
     try {
-      final org = (await _api.get('/organizations/my-company')).data;
+      final org = (await _api.get('/organizations/my-company', absentOk: true)).data;
       return org is Map && org['id'] != null ? org['id'].toString() : null;
     } on NotFoundException {
       return null;
@@ -51,7 +52,7 @@ class PropertyWorkspaceService {
   Future<PropertyModel> addImages(String id, List<UploadFile> files) async {
     final form = FormData();
     for (final f in files) {
-      form.files.add(MapEntry('files', MultipartFile.fromBytes(f.bytes, filename: f.name)));
+      form.files.add(MapEntry('files', uploadPart(f.bytes, f.name)));
     }
     return _property(await _api.postForm('/properties/$id/images', data: form));
   }
@@ -70,7 +71,7 @@ class PropertyWorkspaceService {
   Future<PropertyTour> addTourScene(String id, UploadFile file, String title, {String kind = 'properties'}) async {
     final form = FormData.fromMap({
       'title': title.trim(),
-      'file': MultipartFile.fromBytes(file.bytes, filename: file.name),
+      'file': uploadPart(file.bytes, file.name),
     });
     return _tour(await _api.postForm('/$kind/$id/tour/scenes', data: form));
   }
@@ -106,7 +107,7 @@ class PropertyWorkspaceService {
   Future<BuildingModel> addBuildingImages(String id, List<UploadFile> files) async {
     final form = FormData();
     for (final f in files) {
-      form.files.add(MapEntry('files', MultipartFile.fromBytes(f.bytes, filename: f.name)));
+      form.files.add(MapEntry('files', uploadPart(f.bytes, f.name)));
     }
     return BuildingModel.fromJson(_json((await _api.postForm('/buildings/$id/images', data: form)).data));
   }

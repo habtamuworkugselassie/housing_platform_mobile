@@ -3469,8 +3469,8 @@
   "text": "Ethio Build Connect",
   "files": [
    "lib/core/widgets/legal_links.dart",
+   "lib/core/widgets/logo_draw.dart",
    "lib/features/marketplace/screens/home_screen.dart",
-   "lib/features/splash/screens/splash_screen.dart",
    "lib/main.dart"
   ]
  },
@@ -9657,6 +9657,12 @@
   ]
  },
  {
+  "text": "The server answered {1}",
+  "files": [
+   "lib/core/diagnostics/app_debug.dart"
+  ]
+ },
+ {
   "text": "The tour link must start with https://",
   "files": [
    "lib/features/workspace/properties/property_tour_editor.dart"
@@ -10482,12 +10488,6 @@
   ]
  },
  {
-  "text": "Welcome",
-  "files": [
-   "lib/features/splash/screens/splash_screen.dart"
-  ]
- },
- {
   "text": "Welcome back",
   "files": [
    "lib/features/auth/screens/auth_screen.dart",
@@ -11128,6 +11128,36 @@
   ]
  },
  {
+  "text": "application/msword",
+  "files": [
+   "lib/core/network/upload_part.dart"
+  ]
+ },
+ {
+  "text": "application/pdf",
+  "files": [
+   "lib/core/network/upload_part.dart"
+  ]
+ },
+ {
+  "text": "application/vnd.ms-excel",
+  "files": [
+   "lib/core/network/upload_part.dart"
+  ]
+ },
+ {
+  "text": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "files": [
+   "lib/core/network/upload_part.dart"
+  ]
+ },
+ {
+  "text": "application/vnd.openxmlformats-officedocument.wordprocessorml.document",
+  "files": [
+   "lib/core/network/upload_part.dart"
+  ]
+ },
+ {
   "text": "e.g. Abebe Kebede",
   "files": [
    "lib/features/exhibition/screens/go_live_screen.dart"
@@ -11179,6 +11209,48 @@
   "text": "from {1} {2}",
   "files": [
    "lib/core/models/market_model.dart"
+  ]
+ },
+ {
+  "text": "image/bmp",
+  "files": [
+   "lib/core/network/upload_part.dart"
+  ]
+ },
+ {
+  "text": "image/gif",
+  "files": [
+   "lib/core/network/upload_part.dart"
+  ]
+ },
+ {
+  "text": "image/heic",
+  "files": [
+   "lib/core/network/upload_part.dart"
+  ]
+ },
+ {
+  "text": "image/heif",
+  "files": [
+   "lib/core/network/upload_part.dart"
+  ]
+ },
+ {
+  "text": "image/jpeg",
+  "files": [
+   "lib/core/network/upload_part.dart"
+  ]
+ },
+ {
+  "text": "image/png",
+  "files": [
+   "lib/core/network/upload_part.dart"
+  ]
+ },
+ {
+  "text": "image/webp",
+  "files": [
+   "lib/core/network/upload_part.dart"
   ]
  },
  {
@@ -11253,6 +11325,36 @@
   "text": "via {1}",
   "files": [
    "lib/features/purchase/widgets/purchase_form_steps.dart"
+  ]
+ },
+ {
+  "text": "video/3gpp",
+  "files": [
+   "lib/core/network/upload_part.dart"
+  ]
+ },
+ {
+  "text": "video/mp4",
+  "files": [
+   "lib/core/network/upload_part.dart"
+  ]
+ },
+ {
+  "text": "video/quicktime",
+  "files": [
+   "lib/core/network/upload_part.dart"
+  ]
+ },
+ {
+  "text": "video/webm",
+  "files": [
+   "lib/core/network/upload_part.dart"
+  ]
+ },
+ {
+  "text": "video/x-m4v",
+  "files": [
+   "lib/core/network/upload_part.dart"
   ]
  },
  {

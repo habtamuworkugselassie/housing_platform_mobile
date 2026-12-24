@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/sponsored_organization_model.dart';
 import 'auth_provider.dart';
 
-/// Exclusive-only sponsor slides for splash screen.
-final exclusiveSponsorSlidesProvider = FutureProvider<List<SponsoredOrganizationModel>>((ref) async {
+/// The sponsors whose logo is drawn on the opening screen; the server chooses them.
+final splashSponsorsProvider = FutureProvider<List<SponsoredOrganizationModel>>((ref) async {
   // Read again when the language changes: the server sends this content in that language.
   ref.watch(languageProvider);
   final service = ref.watch(sponsorshipServiceProvider);
-  return service.getExclusiveOrganizations();
+  return service.getSplashOrganizations();
 });
 
 /// Hero carousel: EXCLUSIVE and PLATINUM (legacy API may still return PREMIUM).
