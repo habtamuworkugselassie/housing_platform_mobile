@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:housing_platform_mobile/core/diagnostics/app_debug.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:housing_platform_mobile/core/models/auth_model.dart';
@@ -12,11 +15,22 @@ import 'package:housing_platform_mobile/features/auth/widgets/google_sign_in_but
 class _Gateway extends GoogleAuthGateway {
   final bool available;
   final String? token;
-  _Gateway({this.available = true, this.token = 'id-token'});
+  final Object? refused;
+  _Gateway({this.available = true, this.token = 'id-token', this.refused});
   @override
   bool get isAvailable => available;
   @override
-  Future<String?> obtainIdToken() async => token;
+  Future<String?> obtainIdToken() async {
+    if (refused != null) throw refused!;
+    return token;
+  }
+}
+
+class _Quiet extends AppDebugServer {
+  @override
+  Future<bool?> isOn() async => true;
+  @override
+  Future<bool?> send(Map<String, dynamic> batch) async => null;
 }
 
 class _Apple extends AppleAuthGateway {
@@ -106,6 +120,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(signedIn, isEmpty);
     expect(find.text('This account is disabled.'), findsOneWidget);
+  });
+
+  testWidgets('what the phone itself refused is noted for the app\'s debugging', (tester) async {
+    // Google refuses a build signed with a key it does not know before any request is made.
+    SharedPreferences.setMockInitialValues({});
+    final debug = AppDebug(server: _Quiet(), phone: () async => {});
+    await debug.load();
+    await debug.heard(true);
+    AppDebug.instance = debug;
+    addTearDown(() => AppDebug.instance = null);
+
+    await _pump(tester, _Gateway(refused: PlatformException(code: 'sign_in_failed', message: 'ApiException: 10')), _Auth());
+    await tester.tap(find.byKey(const Key('google-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Google sign-in did not complete. Please try again.'), findsOneWidget);
+    expect(debug.waiting, 1);
   });
 
   testWidgets('renders nothing where Google sign-in is not available', (tester) async {
