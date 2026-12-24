@@ -1,3 +1,4 @@
+import '../../../core/diagnostics/app_debug.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,7 +47,11 @@ class _GoogleSignInButtonState extends ConsumerState<GoogleSignInButton> {
         notifier.clearError();
       }
       if (auth != null && mounted) widget.onSignedIn(auth);
-    } catch (e) {
+    } catch (e, stack) {
+      // What the phone itself refused (a signing key Google does not know is "sign_in_failed, 10")
+      // never reaches the server, so it is noted for the app's debugging: the person only sees
+      // "did not complete".
+      if (e is! ApiException) AppDebug.instance?.record(AppFailure.app(e, stack));
       if (!mounted) return;
       setState(() => _error = e is ApiException && e.message.isNotEmpty ? e.message : failed);
     } finally {
