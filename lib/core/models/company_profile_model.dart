@@ -153,14 +153,26 @@ class TinStatus {
 
 /// A company's record at the Ministry of Trade, read by its TIN (`GET /etrade/businesses/{tin}`).
 /// It helps fill in and check; it is not proof of who owns the company or that its taxes are paid.
+String? _addressLine(Map<String, dynamic> a) {
+  final zone = _str(a['zone']);
+  final parts = [_str(a['region']), if (zone != _str(a['region'])) zone, _str(a['woreda']), _str(a['kebele']), _str(a['houseNumber'])].whereType<String>();
+  return parts.isEmpty ? null : parts.join(', ');
+}
+
 class EtradeRecord {
   final String? businessName;
   final String? businessNameAmharic;
   final String? legalForm;
   final String? registrationNumber;
   final bool hasActiveLicense;
-  final List<({String? tradeName, String? licenseNumber, String? status})> licences;
-  const EtradeRecord({this.businessName, this.businessNameAmharic, this.legalForm, this.registrationNumber, this.hasActiveLicense = false, this.licences = const []});
+
+  /// Region, woreda, kebele and house number as eTrade holds them, on one line.
+  final String? address;
+
+  /// `status` is eTrade's own sentence for the licence ("Is active, needs to be renewed") when it
+  /// gave one; `validUntil` is the day with the Ethiopian date beside it, as eTrade's page shows.
+  final List<({String? tradeName, String? licenseNumber, String? status, String? validUntil})> licences;
+  const EtradeRecord({this.businessName, this.businessNameAmharic, this.legalForm, this.registrationNumber, this.hasActiveLicense = false, this.address, this.licences = const []});
 
   factory EtradeRecord.fromJson(Map<String, dynamic> j) => EtradeRecord(
         businessName: _str(j['businessName']),
@@ -168,7 +180,16 @@ class EtradeRecord {
         legalForm: _str(_map(j['legalCondition'])['name']),
         registrationNumber: _str(j['registrationNumber']),
         hasActiveLicense: j['hasActiveLicense'] == true,
-        licences: _list(j['businesses'], (b) => (tradeName: _str(b['tradeName']), licenseNumber: _str(b['licenseNumber']), status: _str(b['licenseStatus']))),
+        address: _addressLine(_map(j['address'])),
+        licences: _list(
+          j['businesses'],
+          (b) => (
+            tradeName: _str(b['tradeName']),
+            licenseNumber: _str(b['licenseNumber']),
+            status: _str(b['statusDescription']) ?? _str(b['licenseStatus']),
+            validUntil: [_str(b['renewedTo']), _str(b['renewedToEthiopian'])].whereType<String>().join(' · '),
+          ),
+        ),
       );
 }
 

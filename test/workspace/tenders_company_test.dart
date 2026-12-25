@@ -446,6 +446,18 @@ void main() {
       expect(company.calls, contains('etrade:0011111111'));
       expect(find.descendant(of: find.byKey(const Key('tin-etrade')), matching: find.text('Abay Cement PLC')), findsOneWidget);
       expect(find.text('Licence active'), findsOneWidget);
+
+      // What eTrade itself says of a licence, its address, and the Ethiopian date beside ours.
+      final record = EtradeRecord.fromJson(const {
+        'address': {'region': 'Addis Ababa', 'zone': 'Addis Ababa', 'woreda': 'Bole', 'kebele': '04', 'houseNumber': '281'},
+        'businesses': [
+          {'licenseNumber': 'L/1', 'licenseStatus': 'ACTIVE', 'statusDescription': 'Is active, needs to be renewed', 'renewedTo': '2026-07-07', 'renewedToEthiopian': '30/10/2018'},
+          {'licenseNumber': 'L/2', 'licenseStatus': 'UNKNOWN'},
+        ],
+      });
+      expect(record.address, 'Addis Ababa, Bole, 04, 281');
+      expect([record.licences[0].status, record.licences[0].validUntil], ['Is active, needs to be renewed', '2026-07-07 · 30/10/2018']);
+      expect(record.licences[1].status, 'UNKNOWN');
     });
 
     testWidgets('a verified company asks for its TIN to change, and can withdraw the request', (tester) async {
