@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:housing_platform_mobile/core/models/company_profile_model.dart';
 import 'package:housing_platform_mobile/core/network/api_exceptions.dart';
 import 'package:housing_platform_mobile/features/bids/screens/my_bids_screen.dart';
 import 'package:housing_platform_mobile/features/exhibition/screens/reservation_status_screen.dart';
@@ -384,6 +385,106 @@ void main() {
       expect(reservations.lookups, ['EBC-7KQ2:owner@abay.et']);
     });
 
+    testWidgets('the company changes every detail it has, its registration numbers included', (tester) async {
+      final company = FakeCompanyProfileService()..org = companyProfile(more: const {'registrationNumber': 'REG-1', 'vatNumber': 'VAT-1', 'country': 'Ethiopia'});
+      await pumpWorkspaceScreen(tester, const CompanyProfileScreen(), company: company);
+      // The page shows what is saved, not only a few of the fields.
+      expect(find.text('REG-1'), findsOneWidget);
+      expect(find.text('Ethiopia'), findsOneWidget);
+      await tap(tester, 'company-edit');
+      expect(tester.widget<TextField>(find.byKey(const Key('company-vatNumber'))).controller!.text, 'VAT-1');
+      await enter(tester, 'company-registrationNumber', 'REG-2');
+      await enter(tester, 'company-licenseNumber', 'LIC-9');
+      await enter(tester, 'company-twitterUrl', 'https://x.com/abay');
+      await tap(tester, 'company-save');
+      final body = company.bodies.single;
+      expect([body['registrationNumber'], body['licenseNumber'], body['vatNumber'], body['country'], body['twitterUrl']],
+          ['REG-2', 'LIC-9', 'VAT-1', 'Ethiopia', 'https://x.com/abay']);
+    });
+
+    testWidgets('lists the registration documents with their review, and uploads a picture of one', (tester) async {
+      final company = FakeCompanyProfileService()
+        ..org = companyProfile(more: const {
+          'license': '/api/v1/uploads/organizations/org-1/documents/l.pdf',
+          'licenseNumber': 'LIC-1',
+          'licenseReviewStatus': 'NEEDS_REVISION',
+          'licenseReviewComment': 'The stamp is missing',
+        });
+      await pumpWorkspaceScreen(
+        tester,
+        CompanyProfileScreen(pickDocument: () async => XFile.fromData(Uint8List.fromList([1, 2, 3]))),
+        company: company,
+      );
+      final licence = find.byKey(const Key('document-LICENSE'));
+      expect(find.descendant(of: licence, matching: find.text('LIC-1')), findsOneWidget);
+      expect(find.descendant(of: licence, matching: find.text('Needs revision')), findsOneWidget);
+      expect(find.descendant(of: licence, matching: find.text('The stamp is missing')), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const Key('document-VAT_REGISTRATION')), matching: find.text('Not uploaded')), findsOneWidget);
+      expect(find.byKey(const Key('document-view-VAT_REGISTRATION')), findsNothing);
+
+      await tap(tester, 'document-upload-VAT_REGISTRATION');
+      expect(company.calls, contains('document:VAT_REGISTRATION:document.jpg'));
+      expect(find.descendant(of: find.byKey(const Key('document-VAT_REGISTRATION')), matching: find.text('Pending')), findsOneWidget);
+      expect(find.text('Uploaded and sent for review.'), findsOneWidget);
+    });
+
+    testWidgets('a company that is not verified yet writes its TIN and checks it on eTrade', (tester) async {
+      final company = FakeCompanyProfileService()
+        ..etrade = const EtradeRecord(businessName: 'Abay Cement PLC', registrationNumber: 'AA/1', hasActiveLicense: true);
+      await pumpWorkspaceScreen(tester, const CompanyProfileScreen(), company: company);
+      expect(find.text('Not written yet'), findsOneWidget);
+      expect(find.byKey(const Key('tin-request')), findsNothing);
+      await tap(tester, 'tin-set');
+      await tap(tester, 'tin-sheet-submit');
+      expect(find.text('Please fill this in.'), findsOneWidget);
+      await enter(tester, 'tin-sheet-tin', '0011111111');
+      await tap(tester, 'tin-sheet-submit');
+      expect(company.calls, contains('tin:0011111111'));
+      expect(find.descendant(of: find.byKey(const Key('company-tin')), matching: find.text('0011111111')), findsOneWidget);
+
+      await tap(tester, 'tin-check');
+      expect(company.calls, contains('etrade:0011111111'));
+      expect(find.descendant(of: find.byKey(const Key('tin-etrade')), matching: find.text('Abay Cement PLC')), findsOneWidget);
+      expect(find.text('Licence active'), findsOneWidget);
+    });
+
+    testWidgets('a verified company asks for its TIN to change, and can withdraw the request', (tester) async {
+      final company = FakeCompanyProfileService()..tin = const TinStatus(tin: '0011111111', locked: true);
+      await pumpWorkspaceScreen(tester, const CompanyProfileScreen(), company: company);
+      expect(find.byKey(const Key('tin-set')), findsNothing);
+      await tap(tester, 'tin-request');
+      await enter(tester, 'tin-sheet-tin', '0022222222');
+      await tap(tester, 'tin-sheet-submit');
+      // A reason is asked for before anything is sent.
+      expect(company.calls.where((c) => c.startsWith('tin-request')), isEmpty);
+      await enter(tester, 'tin-sheet-reason', 'We merged');
+      await tap(tester, 'tin-sheet-submit');
+      expect(company.calls, contains('tin-request:0022222222:We merged'));
+      // The TIN in use stays; the request shows with what eTrade said, and no second one is offered.
+      expect(find.descendant(of: find.byKey(const Key('company-tin')), matching: find.text('0011111111')), findsOneWidget);
+      expect(find.byKey(const Key('tin-pending')), findsOneWidget);
+      expect(find.text('eTrade could not be asked'), findsOneWidget);
+      expect(find.byKey(const Key('tin-request')), findsNothing);
+
+      await tap(tester, 'tin-cancel');
+      expect(company.calls, contains('tin-cancel:c1'));
+      expect(find.byKey(const Key('tin-pending')), findsNothing);
+      expect(find.descendant(of: find.byKey(const Key('tin-change-c1')), matching: find.text('Cancelled')), findsOneWidget);
+    });
+
+    testWidgets('documents from eTrade: added for review, and a plain word when eTrade is down', (tester) async {
+      final company = FakeCompanyProfileService()
+        ..tin = const TinStatus(tin: '0011111111', locked: true)
+        ..etradeDocuments = const ['BUSINESS_REGISTRATION'];
+      await pumpWorkspaceScreen(tester, const CompanyProfileScreen(), company: company);
+      await tap(tester, 'tin-documents');
+      expect(find.textContaining('The TIN and VAT certificates are not on eTrade'), findsOneWidget);
+
+      company.failure = const ApiException('eTrade could not be reached');
+      await tap(tester, 'tin-documents');
+      expect(find.text('eTrade could not be reached'), findsOneWidget);
+    });
+
     testWidgets('edits the profile in a sheet; a failure stays there with what was typed', (tester) async {
       final company = FakeCompanyProfileService()..failure = const ApiException('Email should be valid');
       await pumpWorkspaceScreen(tester, const CompanyProfileScreen(), company: company);
@@ -405,7 +506,8 @@ void main() {
       expect(body['phoneNumbers'], [
         {'countryCode': '+251', 'number': '0922 333 444'}
       ]);
-      expect(body.containsKey('twitterUrl'), isFalse);
+      // An empty registration number is never sent: the server keeps them unique.
+      expect(body.containsKey('registrationNumber'), isFalse);
       expect(find.text('Profile saved.'), findsOneWidget);
     });
 
