@@ -20,6 +20,7 @@ import '../../exhibition/screens/reservation_status_screen.dart';
 import '../../marketplace/screens/listing_detail_screen.dart' show FactRows;
 import '../../orders/widgets/order_widgets.dart';
 import '../widgets/workspace_widgets.dart';
+import 'company_registration_sections.dart';
 import '../../../core/widgets/sized_image.dart';
 
 /// The website's words for an organization type in the profile form.
@@ -42,7 +43,10 @@ String companyTypeLabel(String? type) => const {
 class CompanyProfileScreen extends ConsumerStatefulWidget {
   /// Picks pictures (several when [multiple]); replaced in tests.
   final Future<List<XFile>> Function(bool multiple)? pickImages;
-  const CompanyProfileScreen({super.key, this.pickImages});
+
+  /// Picks the picture of a registration document; replaced in tests.
+  final Future<XFile?> Function()? pickDocument;
+  const CompanyProfileScreen({super.key, this.pickImages, this.pickDocument});
 
   @override
   ConsumerState<CompanyProfileScreen> createState() => _CompanyProfileScreenState();
@@ -84,6 +88,16 @@ class _CompanyProfileScreenState extends ConsumerState<CompanyProfileScreen> {
       });
     } catch (e) {
       if (mounted) setState(() => _loadError = failureText(e, 'We could not load your company profile. Please try again.'));
+    }
+  }
+
+  /// The company again, quietly: its TIN changed, or eTrade added a document.
+  Future<void> _refresh() async {
+    try {
+      final org = await ref.read(companyProfileServiceProvider).mine();
+      if (mounted && org != null) setState(() => _org = org);
+    } catch (_) {
+      // The page keeps what it shows; the section already said what happened.
     }
   }
 
@@ -269,13 +283,30 @@ class _CompanyProfileScreenState extends ConsumerState<CompanyProfileScreen> {
           if (org.type != null) 'Business type': companyTypeLabel(org.type),
           if (org.phone != null) 'Phone': org.phone!,
           if (org.email != null) 'Public email': org.email!,
-          if (org.city != null) 'City': org.city!,
           if (org.website != null) 'Website': org.website!,
+          if (org.address != null) 'Address': org.address!,
+          if (org.city != null) 'City': org.city!,
+          if (org.country != null) 'Country': org.country!,
+          if (org.registrationNumber != null) 'Registration number': org.registrationNumber!,
+          if (org.businessRegistrationNumber != null) 'Business registration number': org.businessRegistrationNumber!,
+          if (org.licenseNumber != null) 'Business licence number': org.licenseNumber!,
+          if (org.vatNumber != null) 'VAT number': org.vatNumber!,
+          if (org.facebookUrl != null) 'Facebook': org.facebookUrl!,
+          if (org.instagramUrl != null) 'Instagram': org.instagramUrl!,
+          if (org.linkedinUrl != null) 'LinkedIn': org.linkedinUrl!,
+          if (org.twitterUrl != null) 'X (Twitter)': org.twitterUrl!,
+          if (org.youtubeUrl != null) 'YouTube': org.youtubeUrl!,
         }),
         if (org.description != null) ...[
           const SizedBox(height: 10),
           Text(org.description!, key: const Key('company-description'), style: const TextStyle(color: AppTheme.textPrimary, height: 1.4)),
         ],
+        CompanyTinSection(organizationId: org.id, onChanged: _refresh),
+        CompanyDocumentsSection(
+          org: org,
+          pickDocument: widget.pickDocument,
+          onUpdated: (updated) => _show(updated, 'Uploaded and sent for review.'),
+        ),
         const SectionTitle('Photos'),
         const Text('Projects, products and your team.', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
         const SizedBox(height: 10),
@@ -423,6 +454,12 @@ class _CompanyProfileFormState extends ConsumerState<CompanyProfileForm> {
     'instagramUrl': TextEditingController(text: widget.initial.instagramUrl ?? ''),
     'linkedinUrl': TextEditingController(text: widget.initial.linkedinUrl ?? ''),
     'youtubeUrl': TextEditingController(text: widget.initial.youtubeUrl ?? ''),
+    'twitterUrl': TextEditingController(text: widget.initial.twitterUrl ?? ''),
+    'country': TextEditingController(text: widget.initial.country ?? ''),
+    'registrationNumber': TextEditingController(text: widget.initial.registrationNumber ?? ''),
+    'businessRegistrationNumber': TextEditingController(text: widget.initial.businessRegistrationNumber ?? ''),
+    'licenseNumber': TextEditingController(text: widget.initial.licenseNumber ?? ''),
+    'vatNumber': TextEditingController(text: widget.initial.vatNumber ?? ''),
   };
   bool _busy = false;
   String? _error;
@@ -463,6 +500,12 @@ class _CompanyProfileFormState extends ConsumerState<CompanyProfileForm> {
               instagramUrl: _v('instagramUrl'),
               linkedinUrl: _v('linkedinUrl'),
               youtubeUrl: _v('youtubeUrl'),
+              twitterUrl: _v('twitterUrl'),
+              country: _v('country'),
+              registrationNumber: _v('registrationNumber'),
+              businessRegistrationNumber: _v('businessRegistrationNumber'),
+              licenseNumber: _v('licenseNumber'),
+              vatNumber: _v('vatNumber'),
               phone: _v('phone'),
             ),
           );
@@ -515,9 +558,30 @@ class _CompanyProfileFormState extends ConsumerState<CompanyProfileForm> {
             _field('website', 'Website', keyboard: TextInputType.url, hint: 'https://'),
             _field('address', 'Address'),
             _field('city', 'City'),
+            _field('country', 'Country'),
+            // What our team vouches for: a change here goes back to them for review.
+            const Padding(
+              padding: EdgeInsets.only(bottom: 4),
+              child: Text('Registration details', style: TextStyle(fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+            ),
+            const Padding(
+              padding: EdgeInsets.only(bottom: 12),
+              child: Text('When you change the company name, its kind or one of these numbers, our team is asked to review and approve it again.',
+                  style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+            ),
+            _field('registrationNumber', 'Registration number'),
+            _field('businessRegistrationNumber', 'Business registration number'),
+            _field('licenseNumber', 'Business licence number'),
+            _field('vatNumber', 'VAT number'),
+            const Padding(
+              padding: EdgeInsets.only(bottom: 12),
+              child: Text('The TIN and the documents are changed in their own sections of this page.',
+                  style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+            ),
             _field('facebookUrl', 'Facebook', keyboard: TextInputType.url, hint: 'https://facebook.com/…'),
             _field('instagramUrl', 'Instagram', keyboard: TextInputType.url, hint: 'https://instagram.com/…'),
             _field('linkedinUrl', 'LinkedIn', keyboard: TextInputType.url, hint: 'https://linkedin.com/company/…'),
+            _field('twitterUrl', 'X (Twitter)', keyboard: TextInputType.url, hint: 'https://x.com/…'),
             _field('youtubeUrl', 'YouTube', keyboard: TextInputType.url, hint: 'https://youtube.com/@…'),
             if (_error != null) ...[InlineError(_error!), const SizedBox(height: 12)],
             PrimaryAction(key: const Key('company-save'), label: 'Save profile', loading: _busy, onPressed: _save),

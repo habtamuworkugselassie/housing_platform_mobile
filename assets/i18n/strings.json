@@ -76,6 +76,12 @@
   ]
  },
  {
+  "text": "A clear picture of each document. A new document is checked by our team before it counts.",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
+  ]
+ },
+ {
   "text": "A completed sale cannot be cancelled. If something went wrong, tell us and the platform team will review it with both sides.",
   "files": [
    "lib/features/workspace/screens/seller_order_detail_screen.dart"
@@ -397,6 +403,7 @@
   "files": [
    "lib/features/marketplace/screens/organization_detail_screen.dart",
    "lib/features/orders/screens/product_order_detail_screen.dart",
+   "lib/features/workspace/company/company_profile_screen.dart",
    "lib/features/workspace/construction/projects_screen.dart",
    "lib/features/workspace/screens/seller_order_detail_screen.dart"
   ]
@@ -646,6 +653,7 @@
  {
   "text": "Approved",
   "files": [
+   "lib/core/models/company_profile_model.dart",
    "lib/core/models/purchase_model.dart",
    "lib/features/workspace/banking/banking_dashboard_screen.dart",
    "lib/features/workspace/banking/banking_widgets.dart",
@@ -740,6 +748,12 @@
   "text": "Ask the developer a question about this tender",
   "files": [
    "lib/features/bids/widgets/bid_widgets.dart"
+  ]
+ },
+ {
+  "text": "Ask to change the TIN",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
   ]
  },
  {
@@ -1292,6 +1306,18 @@
   ]
  },
  {
+  "text": "Business licence number",
+  "files": [
+   "lib/features/workspace/company/company_profile_screen.dart"
+  ]
+ },
+ {
+  "text": "Business registration number",
+  "files": [
+   "lib/features/workspace/company/company_profile_screen.dart"
+  ]
+ },
+ {
   "text": "Business type",
   "files": [
    "lib/features/workspace/company/company_profile_screen.dart"
@@ -1596,6 +1622,12 @@
   ]
  },
  {
+  "text": "Change the TIN",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
+  ]
+ },
+ {
   "text": "Change the package, booths or details and press Update; the agreement is re-sent with the new details.",
   "files": [
    "lib/features/exhibition/screens/reserve_package_screen.dart"
@@ -1624,6 +1656,12 @@
   "files": [
    "lib/features/exhibition/screens/reservation_entry_screen.dart",
    "lib/features/exhibition/screens/reservation_status_screen.dart"
+  ]
+ },
+ {
+  "text": "Check on eTrade",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
   ]
  },
  {
@@ -2433,6 +2471,7 @@
  {
   "text": "Country",
   "files": [
+   "lib/features/workspace/company/company_profile_screen.dart",
    "lib/features/workspace/construction/projects_screen.dart"
   ]
  },
@@ -3656,7 +3695,8 @@
  {
   "text": "Facebook",
   "files": [
-   "lib/core/widgets/social_icons.dart"
+   "lib/core/widgets/social_icons.dart",
+   "lib/features/workspace/company/company_profile_screen.dart"
   ]
  },
  {
@@ -4040,6 +4080,12 @@
   ]
  },
  {
+  "text": "Get documents from eTrade",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
+  ]
+ },
+ {
   "text": "Get my badge",
   "files": [
    "lib/features/exhibition/screens/visitor_badge_screen.dart"
@@ -4268,7 +4314,8 @@
  {
   "text": "Instagram",
   "files": [
-   "lib/core/widgets/social_icons.dart"
+   "lib/core/widgets/social_icons.dart",
+   "lib/features/workspace/company/company_profile_screen.dart"
   ]
  },
  {
@@ -4566,6 +4613,12 @@
   ]
  },
  {
+  "text": "Licence active",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
+  ]
+ },
+ {
   "text": "Lines total: {1}",
   "files": [
    "lib/features/bids/screens/bid_form_screen.dart"
@@ -4574,7 +4627,8 @@
  {
   "text": "LinkedIn",
   "files": [
-   "lib/core/widgets/social_icons.dart"
+   "lib/core/widgets/social_icons.dart",
+   "lib/features/workspace/company/company_profile_screen.dart"
   ]
  },
  {
@@ -5145,6 +5199,12 @@
   ]
  },
  {
+  "text": "Needs revision",
+  "files": [
+   "lib/core/models/company_profile_model.dart"
+  ]
+ },
+ {
   "text": "Needs your attention",
   "files": [
    "lib/features/workspace/screens/workspace_screen.dart"
@@ -5154,6 +5214,12 @@
   "text": "New",
   "files": [
    "lib/features/workspace/screens/enquiries_screen.dart"
+  ]
+ },
+ {
+  "text": "New TIN (ten digits)",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
   ]
  },
  {
@@ -5238,6 +5304,12 @@
   "text": "No account found for this number. Please register.",
   "files": [
    "lib/features/auth/screens/otp_login_screen.dart"
+  ]
+ },
+ {
+  "text": "No active licence",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
   ]
  },
  {
@@ -5725,6 +5797,18 @@
   ]
  },
  {
+  "text": "Not uploaded",
+  "files": [
+   "lib/core/models/company_profile_model.dart"
+  ]
+ },
+ {
+  "text": "Not written yet",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
+  ]
+ },
+ {
   "text": "Note",
   "files": [
    "lib/features/workspace/properties/seller_balance_section.dart"
@@ -5822,6 +5906,19 @@
   "text": "Offers waiting for approval",
   "files": [
    "lib/features/workspace/banking/banking_dashboard_screen.dart"
+  ]
+ },
+ {
+  "text": "On eTrade",
+  "files": [
+   "lib/core/models/company_profile_model.dart",
+   "lib/features/workspace/company/company_registration_sections.dart"
+  ]
+ },
+ {
+  "text": "On eTrade under another name",
+  "files": [
+   "lib/core/models/company_profile_model.dart"
   ]
  },
  {
@@ -6547,6 +6644,7 @@
  {
   "text": "Pending",
   "files": [
+   "lib/core/models/company_profile_model.dart",
    "lib/core/models/reservation_model.dart"
   ]
  },
@@ -6773,6 +6871,12 @@
   "text": "Please enter your company.",
   "files": [
    "lib/features/exhibition/screens/reserve_package_screen.dart"
+  ]
+ },
+ {
+  "text": "Please fill this in.",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
   ]
  },
  {
@@ -7654,9 +7758,22 @@
   ]
  },
  {
+  "text": "Registration details",
+  "files": [
+   "lib/features/workspace/company/company_profile_screen.dart"
+  ]
+ },
+ {
+  "text": "Registration documents",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
+  ]
+ },
+ {
   "text": "Registration number",
   "files": [
-   "lib/features/marketplace/screens/organization_detail_screen.dart"
+   "lib/features/marketplace/screens/organization_detail_screen.dart",
+   "lib/features/workspace/company/company_profile_screen.dart"
   ]
  },
  {
@@ -7701,6 +7818,7 @@
  {
   "text": "Rejected",
   "files": [
+   "lib/core/models/company_profile_model.dart",
    "lib/core/models/order_model.dart",
    "lib/core/models/purchase_model.dart",
    "lib/features/workspace/banking/banking_widgets.dart"
@@ -7816,6 +7934,12 @@
   "text": "Repeat new password",
   "files": [
    "lib/features/profile/screens/password_screen.dart"
+  ]
+ },
+ {
+  "text": "Replace",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
   ]
  },
  {
@@ -8164,6 +8288,7 @@
    "lib/features/saved/save_button.dart",
    "lib/features/workspace/banking/credit_products_screen.dart",
    "lib/features/workspace/banking/financing_offers_screen.dart",
+   "lib/features/workspace/company/company_registration_sections.dart",
    "lib/features/workspace/construction/inventory_screen.dart",
    "lib/features/workspace/construction/project_detail_screen.dart",
    "lib/features/workspace/screens/seller_listings_screen.dart",
@@ -9179,6 +9304,12 @@
   ]
  },
  {
+  "text": "TIN (ten digits)",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
+  ]
+ },
+ {
   "text": "TRANSFER TO",
   "files": [
    "lib/features/purchase/widgets/balance_section.dart"
@@ -9203,6 +9334,12 @@
   ]
  },
  {
+  "text": "Tax identification number (TIN)",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
+  ]
+ },
+ {
   "text": "Team",
   "files": [
    "lib/features/bids/screens/bid_form_screen.dart",
@@ -9219,6 +9356,12 @@
   "text": "Tell the seller why you are cancelling.",
   "files": [
    "lib/features/orders/widgets/order_aftercare.dart"
+  ]
+ },
+ {
+  "text": "Ten digits. eTrade helps fill in and check the details of the company; it does not prove who owns the company or that its taxes are paid.",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
   ]
  },
  {
@@ -9314,6 +9457,12 @@
   "text": "The QR code could not be loaded. Your code below works at the door too.",
   "files": [
    "lib/features/exhibition/screens/visitor_badge_screen.dart"
+  ]
+ },
+ {
+  "text": "The TIN and the documents are changed in their own sections of this page.",
+  "files": [
+   "lib/features/workspace/company/company_profile_screen.dart"
   ]
  },
  {
@@ -9447,6 +9596,12 @@
   "text": "The category decides which specifications buyers can filter and compare.",
   "files": [
    "lib/features/workspace/screens/seller_listing_form_screen.dart"
+  ]
+ },
+ {
+  "text": "The company already has these documents; nothing was replaced. The TIN and VAT certificates are not on eTrade: upload them yourself.",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
   ]
  },
  {
@@ -10051,6 +10206,12 @@
   ]
  },
  {
+  "text": "Upload",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
+  ]
+ },
+ {
   "text": "Upload a new logo",
   "files": [
    "lib/features/workspace/company/company_profile_screen.dart"
@@ -10077,6 +10238,7 @@
  {
   "text": "Uploading…",
   "files": [
+   "lib/features/workspace/company/company_registration_sections.dart",
    "lib/features/workspace/properties/company_buildings_screen.dart",
    "lib/features/workspace/properties/property_form_screen.dart",
    "lib/features/workspace/screens/seller_listing_form_screen.dart",
@@ -10148,6 +10310,12 @@
    "lib/features/marketplace/screens/listing_detail_screen.dart",
    "lib/features/orders/screens/my_quotes_screen.dart",
    "lib/features/orders/screens/product_order_create_screen.dart"
+  ]
+ },
+ {
+  "text": "VAT number",
+  "files": [
+   "lib/features/workspace/company/company_profile_screen.dart"
   ]
  },
  {
@@ -10237,6 +10405,12 @@
   "text": "View and pay balance",
   "files": [
    "lib/features/workspace/company/company_profile_screen.dart"
+  ]
+ },
+ {
+  "text": "View document",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
   ]
  },
  {
@@ -10574,6 +10748,12 @@
   ]
  },
  {
+  "text": "When you change the company name, its kind or one of these numbers, our team is asked to review and approve it again.",
+  "files": [
+   "lib/features/workspace/company/company_profile_screen.dart"
+  ]
+ },
+ {
   "text": "Where are you sending the money?",
   "files": [
    "lib/features/orders/screens/product_order_detail_screen.dart",
@@ -10623,6 +10803,12 @@
   ]
  },
  {
+  "text": "Why it changes *",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
+  ]
+ },
+ {
   "text": "Will be stored as {1}",
   "files": [
    "lib/features/purchase/widgets/purchase_account_step.dart",
@@ -10654,6 +10840,12 @@
   "files": [
    "lib/features/workspace/properties/received_purchase_order_detail_screen.dart",
    "lib/features/workspace/screens/seller_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Withdraw the request",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
   ]
  },
  {
@@ -10691,6 +10883,12 @@
   "text": "Write a short company description",
   "files": [
    "lib/features/workspace/screens/workspace_screen.dart"
+  ]
+ },
+ {
+  "text": "Write the TIN",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
   ]
  },
  {
@@ -10762,6 +10960,12 @@
   "text": "You are invited automatically to tenders in the categories you list in. Add more categories or switch invitations off.",
   "files": [
    "lib/features/workspace/tenders/tender_alerts_screen.dart"
+  ]
+ },
+ {
+  "text": "You asked to change the TIN to {{tin}} on {{date}}. Our team is checking it; the TIN in use stays until then.",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
   ]
  },
  {
@@ -10882,7 +11086,8 @@
  {
   "text": "YouTube",
   "files": [
-   "lib/core/widgets/social_icons.dart"
+   "lib/core/widgets/social_icons.dart",
+   "lib/features/workspace/company/company_profile_screen.dart"
   ]
  },
  {
@@ -10944,6 +11149,12 @@
   "text": "Your company is under review; complete the profile so it goes live faster",
   "files": [
    "lib/features/workspace/screens/workspace_screen.dart"
+  ]
+ },
+ {
+  "text": "Your company is verified, so the TIN in use stays until our team has checked the new one. We look the new TIN up on eTrade and keep the answer with your request.",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
   ]
  },
  {
@@ -11074,6 +11285,12 @@
   ]
  },
  {
+  "text": "Your registration and licence records from eTrade were added to the documents of the company for our team to check. The TIN and VAT certificates are not on eTrade: upload them yourself.",
+  "files": [
+   "lib/features/workspace/company/company_registration_sections.dart"
+  ]
+ },
+ {
   "text": "Your reservation",
   "files": [
    "lib/features/exhibition/screens/reservation_status_screen.dart"
@@ -11191,6 +11408,18 @@
   "text": "e.g. near the main stage, corner booth",
   "files": [
    "lib/features/exhibition/screens/reserve_package_screen.dart"
+  ]
+ },
+ {
+  "text": "eTrade could not be asked",
+  "files": [
+   "lib/core/models/company_profile_model.dart"
+  ]
+ },
+ {
+  "text": "eTrade has no record of this TIN",
+  "files": [
+   "lib/core/models/company_profile_model.dart"
   ]
  },
  {
