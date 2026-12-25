@@ -56,6 +56,143 @@ class CompanyMedia {
   String get reviewLabel => const {'PENDING': 'Awaiting review', 'APPROVED': 'Live', 'REJECTED': 'Not approved'}[reviewStatus] ?? reviewStatus;
 }
 
+/// One of a company's registration documents with where the team's review of it stands.
+class CompanyDocument {
+  final String type; // BUSINESS_REGISTRATION | LICENSE | VAT_REGISTRATION | TIN_REGISTRATION
+  final String label;
+  final String? url;
+  final String? number;
+  final String? reviewStatus; // PENDING | APPROVED | REJECTED | NEEDS_REVISION
+  final String? reviewComment;
+  const CompanyDocument({required this.type, required this.label, this.url, this.number, this.reviewStatus, this.reviewComment});
+
+  /// The upload type, its words, and the names the server's answer gives its file, number and review.
+  static const kinds = [
+    ('BUSINESS_REGISTRATION', 'Business registration', 'businessRegistration', 'businessRegistrationNumber', 'businessRegistrationReview'),
+    ('LICENSE', 'Business licence', 'license', 'licenseNumber', 'licenseReview'),
+    ('VAT_REGISTRATION', 'VAT registration', 'vatRegistration', 'vatNumber', 'vatRegistrationReview'),
+    ('TIN_REGISTRATION', 'TIN certificate', 'tinRegistration', 'tinNumber', 'tinRegistrationReview'),
+  ];
+
+  factory CompanyDocument.fromOrganization(Map<String, dynamic> j, (String, String, String, String, String) k) => CompanyDocument(
+        type: k.$1,
+        label: k.$2,
+        url: _str(j[k.$3]),
+        number: _str(j[k.$4]),
+        reviewStatus: _str(j['${k.$5}Status'])?.toUpperCase(),
+        reviewComment: _str(j['${k.$5}Comment']),
+      );
+
+  /// "Not uploaded" with no file; a file with no review yet waits for one.
+  String get reviewLabel => url == null
+      ? 'Not uploaded'
+      : const {'APPROVED': 'Approved', 'REJECTED': 'Rejected', 'NEEDS_REVISION': 'Needs revision'}[reviewStatus] ?? 'Pending';
+}
+
+/// A request to change a verified company's TIN, and what eTrade said about the new one.
+class TinChange {
+  final String id;
+  final String? currentTin;
+  final String requestedTin;
+  final String status; // PENDING | APPROVED | REJECTED | CANCELLED
+  final String etradeOutcome; // FOUND | NOT_FOUND | UNAVAILABLE
+  final String? etradeBusinessName;
+  final bool? etradeNameMatches;
+  final String? reviewNote;
+  final DateTime? createdAt;
+  const TinChange({
+    required this.id,
+    this.currentTin,
+    required this.requestedTin,
+    this.status = 'PENDING',
+    this.etradeOutcome = 'UNAVAILABLE',
+    this.etradeBusinessName,
+    this.etradeNameMatches,
+    this.reviewNote,
+    this.createdAt,
+  });
+
+  factory TinChange.fromJson(Map<String, dynamic> j) => TinChange(
+        id: j['id']?.toString() ?? '',
+        currentTin: _str(j['currentTin']),
+        requestedTin: j['requestedTin']?.toString() ?? '',
+        status: _str(j['status'])?.toUpperCase() ?? 'PENDING',
+        etradeOutcome: _str(j['etradeOutcome'])?.toUpperCase() ?? 'UNAVAILABLE',
+        etradeBusinessName: _str(j['etradeBusinessName']),
+        etradeNameMatches: j['etradeNameMatches'] is bool ? j['etradeNameMatches'] as bool : null,
+        reviewNote: _str(j['reviewNote']),
+        createdAt: _date(j['createdAt']),
+      );
+
+  String get statusLabel => const {'PENDING': 'Pending', 'APPROVED': 'Approved', 'REJECTED': 'Rejected', 'CANCELLED': 'Cancelled'}[status] ?? status;
+
+  /// The website's words for what eTrade said.
+  String get etradeLabel => switch (etradeOutcome) {
+        'NOT_FOUND' => 'eTrade has no record of this TIN',
+        'FOUND' => etradeNameMatches == false ? 'On eTrade under another name' : 'On eTrade',
+        _ => 'eTrade could not be asked',
+      };
+}
+
+/// Where a company's TIN stands (`GET /organizations/{id}/tin`). The server says whether it is
+/// [locked]: a TIN others rely on changes with a request, not by typing over it.
+class TinStatus {
+  final String? tin;
+  final bool locked;
+  final TinChange? pending;
+  final List<TinChange> history;
+  const TinStatus({this.tin, this.locked = false, this.pending, this.history = const []});
+
+  factory TinStatus.fromJson(Map<String, dynamic> j) => TinStatus(
+        tin: _str(j['tin']),
+        locked: j['locked'] == true,
+        pending: j['pending'] is Map ? TinChange.fromJson(_map(j['pending'])) : null,
+        history: _list(j['history'], TinChange.fromJson),
+      );
+}
+
+/// A company's record at the Ministry of Trade, read by its TIN (`GET /etrade/businesses/{tin}`).
+/// It helps fill in and check; it is not proof of who owns the company or that its taxes are paid.
+String? _addressLine(Map<String, dynamic> a) {
+  final zone = _str(a['zone']);
+  final parts = [_str(a['region']), if (zone != _str(a['region'])) zone, _str(a['woreda']), _str(a['kebele']), _str(a['houseNumber'])].whereType<String>();
+  return parts.isEmpty ? null : parts.join(', ');
+}
+
+class EtradeRecord {
+  final String? businessName;
+  final String? businessNameAmharic;
+  final String? legalForm;
+  final String? registrationNumber;
+  final bool hasActiveLicense;
+
+  /// Region, woreda, kebele and house number as eTrade holds them, on one line.
+  final String? address;
+
+  /// `status` is eTrade's own sentence for the licence ("Is active, needs to be renewed") when it
+  /// gave one; `validUntil` is the day with the Ethiopian date beside it, as eTrade's page shows.
+  final List<({String? tradeName, String? licenseNumber, String? status, String? validUntil})> licences;
+  const EtradeRecord({this.businessName, this.businessNameAmharic, this.legalForm, this.registrationNumber, this.hasActiveLicense = false, this.address, this.licences = const []});
+
+  factory EtradeRecord.fromJson(Map<String, dynamic> j) => EtradeRecord(
+        businessName: _str(j['businessName']),
+        businessNameAmharic: _str(j['businessNameAmharic']),
+        legalForm: _str(_map(j['legalCondition'])['name']),
+        registrationNumber: _str(j['registrationNumber']),
+        hasActiveLicense: j['hasActiveLicense'] == true,
+        address: _addressLine(_map(j['address'])),
+        licences: _list(
+          j['businesses'],
+          (b) => (
+            tradeName: _str(b['tradeName']),
+            licenseNumber: _str(b['licenseNumber']),
+            status: _str(b['statusDescription']) ?? _str(b['licenseStatus']),
+            validUntil: [_str(b['renewedTo']), _str(b['renewedToEthiopian'])].whereType<String>().join(' · '),
+          ),
+        ),
+      );
+}
+
 class CompanyPhone {
   final String countryCode;
   final String number;
@@ -78,6 +215,18 @@ class CompanyProfile {
   final String? instagramUrl;
   final String? linkedinUrl;
   final String? youtubeUrl;
+  final String? twitterUrl;
+  final String? country;
+  final double? latitude;
+  final double? longitude;
+  final String? registrationNumber;
+  final String? businessRegistrationNumber;
+  final String? licenseNumber;
+  final String? vatNumber;
+  final String? tinNumber;
+
+  /// The four registration documents, as the server names them in its answer.
+  final List<CompanyDocument> documents;
   final List<CompanyPhone> phoneNumbers;
   final String? logoUrl;
   final String? sponsorshipType;
@@ -97,6 +246,16 @@ class CompanyProfile {
     this.instagramUrl,
     this.linkedinUrl,
     this.youtubeUrl,
+    this.twitterUrl,
+    this.country,
+    this.latitude,
+    this.longitude,
+    this.registrationNumber,
+    this.businessRegistrationNumber,
+    this.licenseNumber,
+    this.vatNumber,
+    this.tinNumber,
+    this.documents = const [],
     this.phoneNumbers = const [],
     this.logoUrl,
     this.sponsorshipType,
@@ -117,6 +276,16 @@ class CompanyProfile {
         instagramUrl: _str(j['instagramUrl']),
         linkedinUrl: _str(j['linkedinUrl']),
         youtubeUrl: _str(j['youtubeUrl']),
+        twitterUrl: _str(j['twitterUrl']),
+        country: _str(j['country']),
+        latitude: _num(j['latitude']),
+        longitude: _num(j['longitude']),
+        registrationNumber: _str(j['registrationNumber']),
+        businessRegistrationNumber: _str(j['businessRegistrationNumber']),
+        licenseNumber: _str(j['licenseNumber']),
+        vatNumber: _str(j['vatNumber']),
+        tinNumber: _str(j['tinNumber']),
+        documents: [for (final k in CompanyDocument.kinds) CompanyDocument.fromOrganization(j, k)],
         phoneNumbers: _list(j['phoneNumbers'], CompanyPhone.fromJson),
         logoUrl: _str(j['logoUrl']),
         sponsorshipType: _str(j['sponsorshipType']),
@@ -146,6 +315,12 @@ class CompanyProfileUpdate {
   final String instagramUrl;
   final String linkedinUrl;
   final String youtubeUrl;
+  final String twitterUrl;
+  final String country;
+  final String registrationNumber;
+  final String businessRegistrationNumber;
+  final String licenseNumber;
+  final String vatNumber;
   final String phone;
 
   const CompanyProfileUpdate({
@@ -160,6 +335,12 @@ class CompanyProfileUpdate {
     this.instagramUrl = '',
     this.linkedinUrl = '',
     this.youtubeUrl = '',
+    this.twitterUrl = '',
+    this.country = '',
+    this.registrationNumber = '',
+    this.businessRegistrationNumber = '',
+    this.licenseNumber = '',
+    this.vatNumber = '',
     this.phone = '',
   });
 
@@ -175,6 +356,13 @@ class CompanyProfileUpdate {
         'instagramUrl': instagramUrl.trim(),
         'linkedinUrl': linkedinUrl.trim(),
         'youtubeUrl': youtubeUrl.trim(),
+        'twitterUrl': twitterUrl.trim(),
+        'country': country.trim(),
+        // Never an empty one: the server keeps registration numbers unique.
+        if (registrationNumber.trim().isNotEmpty) 'registrationNumber': registrationNumber.trim(),
+        'businessRegistrationNumber': businessRegistrationNumber.trim(),
+        'licenseNumber': licenseNumber.trim(),
+        'vatNumber': vatNumber.trim(),
         'phoneNumbers': phone.trim().isEmpty ? <Map<String, dynamic>>[] : [CompanyPhone(number: phone.trim()).toJson()],
       };
 }

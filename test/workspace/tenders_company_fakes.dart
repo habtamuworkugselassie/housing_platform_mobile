@@ -285,7 +285,8 @@ class FakeBidSettingsService extends BidSettingsService {
   Future<List<MarketCategory>> tenderableCategories() async => tenderCategoryTree.first.children;
 }
 
-CompanyProfile companyProfile({List<Map<String, dynamic>> media = const [], String status = 'PENDING'}) => CompanyProfile.fromJson({
+CompanyProfile companyProfile({List<Map<String, dynamic>> media = const [], String status = 'PENDING', Map<String, dynamic> more = const {}}) => CompanyProfile.fromJson({
+      ...more,
       'id': 'org-1',
       'name': 'Abay Cement PLC',
       'type': 'SUPPLIER',
@@ -355,6 +356,59 @@ class FakeCompanyProfileService extends CompanyProfileService {
     return org = companyProfile(media: [
       {'id': 'm-up', 'url': '/u/x.png', 'mediaKind': mediaKind, 'reviewStatus': 'PENDING'}
     ]);
+  }
+
+  TinStatus tin = const TinStatus();
+  EtradeRecord? etrade;
+  List<String> etradeDocuments = const [];
+
+  @override
+  Future<CompanyProfile> uploadDocument(String id, String documentType, UploadFile file) async {
+    _guard();
+    calls.add('document:$documentType:${file.name}');
+    return org = companyProfile(more: {'vatRegistration': '/api/v1/uploads/organizations/org-1/documents/v.jpg', 'vatRegistrationReviewStatus': 'PENDING'});
+  }
+
+  @override
+  Future<TinStatus> tinStatus(String id) async => tin;
+
+  @override
+  Future<TinStatus> setTin(String id, String tin) async {
+    _guard();
+    calls.add('tin:$tin');
+    return this.tin = TinStatus(tin: tin);
+  }
+
+  @override
+  Future<TinChange> requestTinChange(String id, String tin, String reason) async {
+    _guard();
+    calls.add('tin-request:$tin:$reason');
+    final change = TinChange(id: 'c1', currentTin: this.tin.tin, requestedTin: tin, createdAt: DateTime(2026, 12, 20));
+    this.tin = TinStatus(tin: this.tin.tin, locked: true, pending: change, history: [change]);
+    return change;
+  }
+
+  @override
+  Future<TinChange> cancelTinChange(String id, String changeId) async {
+    _guard();
+    calls.add('tin-cancel:$changeId');
+    final change = TinChange(id: changeId, currentTin: tin.tin, requestedTin: tin.pending!.requestedTin, status: 'CANCELLED');
+    tin = TinStatus(tin: tin.tin, locked: true, history: [change]);
+    return change;
+  }
+
+  @override
+  Future<List<String>> documentsFromEtrade(String id) async {
+    _guard();
+    calls.add('etrade-documents');
+    return etradeDocuments;
+  }
+
+  @override
+  Future<EtradeRecord?> etradeRecord(String tin) async {
+    _guard();
+    calls.add('etrade:$tin');
+    return etrade;
   }
 
   @override

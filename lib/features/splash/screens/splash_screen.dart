@@ -48,8 +48,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   Widget build(BuildContext context) {
     final sponsors = ref.watch(splashSponsorsProvider).valueOrNull ?? const <SponsoredOrganizationModel>[];
     final media = MediaQuery.of(context);
-    // The logo takes about a third of the screen; the sponsors have the rest.
-    final logoHeight = (media.size.height * 0.3).clamp(150.0, 260.0);
+    // The logo takes about a quarter of the screen; the sponsors have the rest.
+    final logoHeight = (media.size.height * 0.24).clamp(130.0, 200.0);
 
     return Scaffold(
       backgroundColor: AppTheme.brandDeep,
