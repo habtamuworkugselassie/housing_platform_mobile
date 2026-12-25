@@ -346,8 +346,9 @@ class _CompanyTinSectionState extends ConsumerState<CompanyTinSection> {
           if (r.legalForm != null) Text(r.legalForm!, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
           if (r.registrationNumber != null)
             Text('${tr('Registration number')}: ${r.registrationNumber}', style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+          if (r.address != null) Text('${tr('Address')}: ${r.address}', key: const Key('tin-etrade-address'), style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
           for (final l in r.licences)
-            Text([l.tradeName, l.licenseNumber, l.status].whereType<String>().join(' · '), style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+            Text([l.tradeName, l.licenseNumber, l.status, l.validUntil].whereType<String>().where((v) => v.isNotEmpty).join(' · '), style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
         ]),
       );
 }
