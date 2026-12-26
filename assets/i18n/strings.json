@@ -1640,6 +1640,12 @@
   ]
  },
  {
+  "text": "Chat with Selam, your Ethio Build Connect agent",
+  "files": [
+   "lib/features/agent/agent_chat_screen.dart"
+  ]
+ },
+ {
   "text": "Check another reservation",
   "files": [
    "lib/features/exhibition/screens/reservation_status_screen.dart"
@@ -4175,6 +4181,12 @@
   ]
  },
  {
+  "text": "Hello, I’m Selam, your Ethio Build Connect agent. Ask me about properties and buildings, companies in the directory, products and services, tenders, or the Expo, and I’ll point you to the right place. I’m an AI assistant: I can’t see your account or orders, and I never guess a price or availability.",
+  "files": [
+   "lib/features/agent/agent_chat_screen.dart"
+  ]
+ },
+ {
   "text": "Highest",
   "files": [
    "lib/features/marketplace/widgets/price_history_chart.dart"
@@ -4274,9 +4286,21 @@
   ]
  },
  {
+  "text": "I want to buy — how do I search?",
+  "files": [
+   "lib/features/agent/agent_chat_screen.dart"
+  ]
+ },
+ {
   "text": "I want to participate as *",
   "files": [
    "lib/features/exhibition/widgets/exhibition_interest_form.dart"
+  ]
+ },
+ {
+  "text": "I want to rent — what should I do first?",
+  "files": [
+   "lib/features/agent/agent_chat_screen.dart"
   ]
  },
  {
@@ -4493,6 +4517,12 @@
   "text": "Its pictures, documents, 360° tour and reviews are deleted with it. This cannot be undone.",
   "files": [
    "lib/features/workspace/properties/my_properties_screen.dart"
+  ]
+ },
+ {
+  "text": "I’m looking for a place in a neighborhood (e.g. Bole)",
+  "files": [
+   "lib/features/agent/agent_chat_screen.dart"
   ]
  },
  {
@@ -8586,6 +8616,12 @@
   ]
  },
  {
+  "text": "Selam",
+  "files": [
+   "lib/features/agent/agent_chat_screen.dart"
+  ]
+ },
+ {
   "text": "Select a package",
   "files": [
    "lib/features/exhibition/widgets/exhibition_interest_form.dart"
@@ -8612,6 +8648,7 @@
  {
   "text": "Send",
   "files": [
+   "lib/features/agent/agent_chat_screen.dart",
    "lib/features/workspace/properties/agent_messages_screen.dart"
   ]
  },
@@ -9824,6 +9861,12 @@
   ]
  },
  {
+  "text": "Thinking…",
+  "files": [
+   "lib/features/agent/agent_chat_screen.dart"
+  ]
+ },
+ {
   "text": "This badge was cancelled. Contact the organizers.",
   "files": [
    "lib/features/exhibition/screens/visitor_badge_screen.dart"
@@ -10046,6 +10089,12 @@
    "lib/features/purchase/screens/purchase_order_screen.dart",
    "lib/features/workspace/properties/property_tour_editor.dart",
    "lib/features/workspace/properties/seller_balance_section.dart"
+  ]
+ },
+ {
+  "text": "Try asking:",
+  "files": [
+   "lib/features/agent/agent_chat_screen.dart"
   ]
  },
  {
@@ -10687,6 +10736,12 @@
   ]
  },
  {
+  "text": "What does a verified company or property mean?",
+  "files": [
+   "lib/features/agent/agent_chat_screen.dart"
+  ]
+ },
+ {
   "text": "What is wrong with it?",
   "files": [
    "lib/core/widgets/report_sheet.dart"
@@ -10745,6 +10800,12 @@
   "text": "What you build, supply or offer, and what visitors will find at your booth.",
   "files": [
    "lib/features/workspace/company/company_profile_screen.dart"
+  ]
+ },
+ {
+  "text": "When is the Expo, and how do I register?",
+  "files": [
+   "lib/features/agent/agent_chat_screen.dart"
   ]
  },
  {
@@ -11091,6 +11152,12 @@
   ]
  },
  {
+  "text": "Your Ethio Build Connect agent",
+  "files": [
+   "lib/features/agent/agent_chat_screen.dart"
+  ]
+ },
+ {
   "text": "Your account",
   "files": [
    "lib/features/auth/screens/auth_screen.dart"
@@ -11137,6 +11204,12 @@
   "text": "Your catalogue, quote requests, orders and tender invitations in one place.",
   "files": [
    "lib/features/workspace/screens/workspace_screen.dart"
+  ]
+ },
+ {
+  "text": "Your city or neighborhood, rent or buy, or any question…",
+  "files": [
+   "lib/features/agent/agent_chat_screen.dart"
   ]
  },
  {
@@ -11342,6 +11415,12 @@
   "text": "Your visitor badge",
   "files": [
    "lib/features/exhibition/screens/visitor_badge_screen.dart"
+  ]
+ },
+ {
+  "text": "agent-message-{1}",
+  "files": [
+   "lib/features/agent/agent_chat_screen.dart"
   ]
  },
  {

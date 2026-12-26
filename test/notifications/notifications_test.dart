@@ -39,6 +39,10 @@ void main() {
     expect(screenForNotification('/workspace/marketplace/my-orders/m1'), isA<ProductOrderDetailScreen>());
     expect(screenForNotification('/workspace/marketplace/orders/m2'), isA<SellerOrderDetailScreen>());
     expect(screenForNotification('/workspace/marketplace/my-quotes/q1'), isA<MyQuotesScreen>());
+    // An older notification keeps the address it was written with.
+    expect(screenForNotification('/my/orders/m1'), isA<ProductOrderDetailScreen>());
+    expect(screenForNotification('/seller/orders/m2'), isA<SellerOrderDetailScreen>());
+    expect(screenForNotification('/my/purchases/o1'), isA<PurchaseOrderDetailScreen>());
     expect(screenForNotification('/workspace/somewhere/else'), isNull);
     expect(screenForNotification(null), isNull);
   });
