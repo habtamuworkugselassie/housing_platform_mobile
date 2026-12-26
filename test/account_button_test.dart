@@ -7,7 +7,7 @@ import 'package:housing_platform_mobile/core/services/auth_service.dart';
 import 'package:housing_platform_mobile/core/services/user_service.dart';
 import 'package:housing_platform_mobile/core/widgets/account_button.dart';
 
-import 'workspace/seller_fakes.dart' show FakeMyOrganizationService;
+import 'workspace/seller_fakes.dart' show FakeMyOrganizationService, FakeSellerService, sellerOverrides;
 
 class _Auth implements AuthService {
   final bool signedIn;
@@ -70,5 +70,19 @@ void main() {
     await tester.scrollUntilVisible(find.text('My purchase orders'), 80, scrollable: find.byType(Scrollable).last);
     expect(find.text('My purchase orders'), findsOneWidget);
   });
-}
 
+  testWidgets('a company account is not offered property purchase orders, which are for buyers', (tester) async {
+    tester.view.physicalSize = const Size(1030, 2287.5);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: sellerOverrides(FakeSellerService(), roles: const ['REALTOR']),
+      child: const MaterialApp(home: Scaffold(body: Align(alignment: Alignment.topRight, child: AccountButton()))),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('account-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('My orders'), findsOneWidget);
+    expect(find.text('My purchase orders'), findsNothing);
+  });
+}

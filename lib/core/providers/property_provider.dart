@@ -10,6 +10,11 @@ final propertyServiceProvider = Provider<PropertyService>((ref) {
 
 /// What a visitor narrowed the property list by. Null means "any".
 ///
+/// The kinds of property a person can browse by, in the order the chips are shown: one list for
+/// the Home screen and the Marketplace, so a kind is never on one and missing on the other (Shop
+/// was). The server's names for them are in `backendType` below.
+const propertyTypeChoices = ['All', 'House', 'Apartment', 'Villa', 'Condo', 'Townhouse', 'Land', 'Shop'];
+
 /// The server filters by city and type only; the offer, the price and the room counts are
 /// checked here, on the properties it returns.
 class PropertyFilters {
@@ -56,6 +61,8 @@ class PropertyFilters {
         return 'CONDOMINIUM';
       case 'Land':
         return 'LAND';
+      case 'Townhouse':
+        return 'TOWNHOUSE';
       case 'Shop':
         return 'SHOP';
       default:

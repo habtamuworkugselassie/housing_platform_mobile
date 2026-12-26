@@ -27,11 +27,13 @@ Widget? screenForNotification(String? actionUrl) {
     return parts.last;
   }
 
-  final purchase = after(['workspace', 'purchases']);
+  // Each kind is tried at its address today and at the one it had before the workspace: a
+  // notification keeps the address it was written with.
+  final purchase = after(['workspace', 'purchases']) ?? after(['my', 'purchases']);
   if (purchase != null) return PurchaseOrderDetailScreen(orderId: purchase);
-  final myOrder = after(['workspace', 'marketplace', 'my-orders']);
+  final myOrder = after(['workspace', 'marketplace', 'my-orders']) ?? after(['my', 'orders']);
   if (myOrder != null) return ProductOrderDetailScreen(orderId: myOrder);
-  final sellerOrder = after(['workspace', 'marketplace', 'orders']);
+  final sellerOrder = after(['workspace', 'marketplace', 'orders']) ?? after(['seller', 'orders']);
   if (sellerOrder != null) return SellerOrderDetailScreen(orderId: sellerOrder);
   if (after(['workspace', 'marketplace', 'my-quotes']) != null) return const MyQuotesScreen();
   if (path == '/workspace/marketplace/quotes') return const SellerQuotesScreen();
