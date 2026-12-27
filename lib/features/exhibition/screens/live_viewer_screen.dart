@@ -108,6 +108,7 @@ class _LiveViewerScreenState extends ConsumerState<LiveViewerScreen> {
         leading: const CustomBackButton(),
         title: Text(b.title, overflow: TextOverflow.ellipsis),
         backgroundColor: Colors.black,
+        foregroundColor: Colors.white, // the title (and any default-coloured icon) must be legible on black
         elevation: 0,
         actions: [
           // A reported broadcast is closed for this viewer at once and leaves their live wall.
