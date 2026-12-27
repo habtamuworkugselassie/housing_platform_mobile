@@ -9,7 +9,7 @@ import '../../../core/providers/reservation_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/browse_widgets.dart';
 import '../../marketplace/screens/organization_detail_screen.dart';
-import '../widgets/booth_picker.dart';
+import '../widgets/hall_map.dart';
 
 /// The Expo hall's floor plan for a visitor: the booths, their blocks and the fixtures, read-only
 /// (nothing is pickable here). Mirrors the website's public floor plan. A booth a confirmed
@@ -51,6 +51,23 @@ class _FloorPlanScreenState extends ConsumerState<FloorPlanScreen> {
 
   List<Booth> get _booths => _data?.booths ?? const [];
   bool get _hasExhibitors => _booths.any((b) => b.exhibitorName != null);
+
+  /// One row per company (a company can hold several booths), for the "who is here" list.
+  List<_Exhibitor> get _exhibitors {
+    final by = <String, _Exhibitor>{};
+    for (final b in _booths) {
+      final name = b.exhibitorName;
+      if (name == null) continue;
+      final key = b.exhibitorSlug ?? name;
+      by.putIfAbsent(key, () => _Exhibitor(name, b.exhibitorId, b.exhibitorLogoUrl, [])).codes.add(b.code);
+    }
+    final out = by.values.toList();
+    for (final e in out) {
+      e.codes.sort();
+    }
+    out.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    return out;
+  }
 
   Booth? get _focused {
     if (_focusedCode == null) return null;
@@ -122,12 +139,44 @@ class _FloorPlanScreenState extends ConsumerState<FloorPlanScreen> {
                             ],
                             const SizedBox(height: 12),
                           ],
-                          BoothPicker(
-                            booths: data.booths,
-                            readOnly: true,
-                            focusedCode: _focusedCode,
-                            onReveal: (b) => setState(() => _focusedCode = b.code),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: Container(
+                              height: 360,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFAF9FD),
+                                border: Border.all(color: Colors.grey.shade200),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: HallMap(
+                                booths: data.booths,
+                                focusedCode: _focusedCode,
+                                onReveal: (b) => setState(() => _focusedCode = b.code),
+                              ),
+                            ),
                           ),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text(
+                              tr('Pinch to zoom, drag to move'),
+                              style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                            ),
+                          ),
+                          if (_hasExhibitors) ...[
+                            const SizedBox(height: 16),
+                            Text(
+                              '${tr('Exhibitors')} (${_exhibitors.length})',
+                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.grey.shade500),
+                            ),
+                            const SizedBox(height: 6),
+                            ..._exhibitors.map(
+                              (e) => _ExhibitorRow(
+                                exhibitor: e,
+                                active: _focusedCode != null && e.codes.contains(_focusedCode),
+                                onTap: () => setState(() => _focusedCode = e.codes.first),
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -182,6 +231,54 @@ class _ExhibitorCard extends StatelessWidget {
             onPressed: onClose,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// One company in the "who is here" list.
+class _Exhibitor {
+  final String name;
+  final String? id;
+  final String? logoUrl;
+  final List<String> codes;
+  _Exhibitor(this.name, this.id, this.logoUrl, this.codes);
+}
+
+/// A row in the exhibitor list: tapping it brings the company's booth into view.
+class _ExhibitorRow extends StatelessWidget {
+  final _Exhibitor exhibitor;
+  final bool active;
+  final VoidCallback onTap;
+  const _ExhibitorRow({required this.exhibitor, required this.active, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: active ? AppTheme.violet50 : null,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            CompanyLogo(name: exhibitor.name, logoUrl: exhibitor.logoUrl, size: 34),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(exhibitor.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Text(exhibitor.codes.join(', '), style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
+                ],
+              ),
+            ),
+            Icon(LucideIcons.mapPin, size: 15, color: Colors.grey.shade400),
+          ],
+        ),
       ),
     );
   }

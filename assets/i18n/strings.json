@@ -6883,6 +6883,12 @@
   ]
  },
  {
+  "text": "Pinch to zoom, drag to move",
+  "files": [
+   "lib/features/exhibition/screens/floor_plan_screen.dart"
+  ]
+ },
+ {
   "text": "Place a purchase order",
   "files": [
    "lib/features/purchase/screens/purchase_order_screen.dart"

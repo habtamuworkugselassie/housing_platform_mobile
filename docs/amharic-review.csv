@@ -1991,3 +1991,5 @@ Search exhibitors by name,ኤግዚቢተሮችን በስም ይፈልጉ,new: f
 Exhibiting here,እዚህ ኤግዚቢት እያደረገ,new: floor plan exhibitor card,card eyebrow,exhibition/screens/floor_plan_screen,,
 No exhibitor by that name on the plan.,በያ ስም በእቅዱ ላይ ኤግዚቢተር የለም።,new: floor plan exhibitor search,no match,exhibition/screens/floor_plan_screen,,
 View company page,የኩባንያውን ገጽ ይመልከቱ,new: floor plan exhibitor card,link to company,exhibition/screens/floor_plan_screen,,
+Exhibitors,ኤግዚቢተሮች,new: app floor plan exhibitor list,list heading,exhibition/screens/floor_plan_screen,,
+Pinch to zoom, drag to move,ለማጉላት ያጥቁ፣ ለማንቀሳቀስ ይጎቱ,new: app floor plan hint,map hint,exhibition/screens/floor_plan_screen,,

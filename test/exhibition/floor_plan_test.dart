@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:housing_platform_mobile/core/models/reservation_model.dart';
-import 'package:housing_platform_mobile/features/exhibition/widgets/booth_picker.dart';
+import 'package:housing_platform_mobile/features/exhibition/widgets/hall_map.dart';
 
 void main() {
   final booths = [
@@ -21,23 +21,29 @@ void main() {
 
   Widget host({required void Function(Booth) onReveal, String? focusedCode}) => MaterialApp(
         home: Scaffold(
-          body: SingleChildScrollView(
-            child: BoothPicker(booths: booths, readOnly: true, onReveal: onReveal, focusedCode: focusedCode),
+          body: SizedBox(
+            width: 420,
+            height: 360,
+            child: HallMap(booths: booths, onReveal: onReveal, focusedCode: focusedCode),
           ),
         ),
       );
 
-  testWidgets('a read-only booth a confirmed exhibitor holds is tappable and reports the reveal', (tester) async {
+  testWidgets('draws each booth and reveals the company when its booth is tapped', (tester) async {
     Booth? revealed;
     await tester.pumpWidget(host(onReveal: (b) => revealed = b));
+    await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('booth-B101')));
+    expect(find.text('B101'), findsOneWidget);
+    expect(find.text('A1'), findsOneWidget);
+
+    await tester.tap(find.text('B101'));
     expect(revealed?.code, 'B101');
     expect(revealed?.exhibitorName, 'Dream Team Trading PLC');
 
-    // An available booth has no exhibitor, so tapping it reveals nothing.
+    // An available booth holds no exhibitor, so tapping it reveals nothing.
     revealed = null;
-    await tester.tap(find.byKey(const Key('booth-A1')), warnIfMissed: false);
+    await tester.tap(find.text('A1'), warnIfMissed: false);
     expect(revealed, isNull);
   });
 }
