@@ -444,3 +444,7 @@ workflows:
         credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
         track: internal
         submit_as_draft: true
+        # Upload the release but do not send the changes for Google's review automatically; a person
+        # submits them from the Play Console. Keeps the automatic push-to-main build from queueing a
+        # review on every merge.
+        changes_not_sent_for_review: true
