@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:housing_platform_mobile/core/diagnostics/app_debug.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:housing_platform_mobile/core/models/auth_model.dart';
 import 'package:housing_platform_mobile/core/network/api_exceptions.dart';
 import 'package:housing_platform_mobile/core/providers/auth_provider.dart';
@@ -125,6 +126,9 @@ void main() {
   testWidgets('what the phone itself refused is noted for the app\'s debugging', (tester) async {
     // Google refuses a build signed with a key it does not know before any request is made.
     SharedPreferences.setMockInitialValues({});
+    // What this copy was installed as: the two things Google matches against an Android client.
+    PackageInfo.setMockInitialValues(
+        appName: 'Ethio Build Connect', packageName: 'com.ethiobuildconnect.app', version: '1.3.0', buildNumber: '52', buildSignature: 'B36EE079', installerStore: null);
     final debug = AppDebug(server: _Quiet(), phone: () async => {});
     await debug.load();
     await debug.heard(true);

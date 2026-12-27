@@ -48,6 +48,16 @@ class MemorySaved extends SavedPropertiesStore {
 }
 
 void main() {
+  // Home and the Marketplace offer the same kinds of property: Shop was on one and not the other.
+  test('every kind of property the server has can be browsed by, on Home and in the Marketplace', () {
+    expect(propertyTypeChoices, containsAll(['House', 'Apartment', 'Villa', 'Condo', 'Townhouse', 'Land', 'Shop']));
+    const server = {'House': 'HOUSE', 'Apartment': 'APARTMENT', 'Villa': 'VILLA', 'Condo': 'CONDOMINIUM', 'Townhouse': 'TOWNHOUSE', 'Land': 'LAND', 'Shop': 'SHOP'};
+    for (final choice in propertyTypeChoices.where((c) => c != 'All')) {
+      expect(const PropertyFilters().withType(choice).backendType, server[choice], reason: choice);
+    }
+    expect(const PropertyFilters().withType(null).backendType, isNull);
+  });
+
   group('filters', () {
     test('what the server does not filter is checked on the phone', () {
       const f = PropertyFilters(offer: 'FOR_RENTAL', minPrice: 5000, maxPrice: 20000, bedrooms: 2);

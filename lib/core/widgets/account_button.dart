@@ -95,6 +95,7 @@ Future<void> showAccountMenu(BuildContext context) {
         // Bidding is for companies that can bid on tenders, as in the workspace: a buyer does not
         // see it (it would only say the account is not linked to an organization).
         final bidder = access?.bidder ?? false;
+        final buyer = access?.buyer ?? false;
         void open(Widget screen) {
           Navigator.pop(sheet);
           Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
@@ -117,8 +118,11 @@ Future<void> showAccountMenu(BuildContext context) {
                 _item(const Key('menu-orders'), LucideIcons.package, 'My orders', () => open(const MyOrdersScreen())),
                 _item(const Key('menu-quotes'), LucideIcons.fileText, 'My quotes', () => open(const MyQuotesScreen())),
                 if (bidder) _item(const Key('menu-bids'), LucideIcons.gavel, 'My bids', () => open(const MyBidsScreen())),
-                _item(const Key('menu-purchase-orders'), LucideIcons.fileSignature, 'My purchase orders',
-                    () => open(const MyPurchaseOrdersScreen())),
+                // Buying a property is for buyer accounts, as on the website: the server refuses the
+                // list to a company account, which only saw "Access denied" here.
+                if (buyer)
+                  _item(const Key('menu-purchase-orders'), LucideIcons.fileSignature, 'My purchase orders',
+                      () => open(const MyPurchaseOrdersScreen())),
                 const SizedBox(height: 8),
               ],
             ),

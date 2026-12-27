@@ -81,7 +81,7 @@ class _PropertiesBrowseState extends ConsumerState<PropertiesBrowse> {
                 padding: const EdgeInsets.only(bottom: 12),
                 child: PillChoices<String>(
                   key: const Key('property-types'),
-                  values: const ['All', 'House', 'Apartment', 'Villa', 'Condo', 'Land', 'Shop'],
+                  values: propertyTypeChoices,
                   selected: filters.type ?? 'All',
                   label: (t) => t,
                   onSelected: (t) => notifier.applyFilters(filters.withType(t == 'All' ? null : t)),

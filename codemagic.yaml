@@ -158,6 +158,9 @@ workflows:
   # API ("Only releases with status draft may be created on draft app"), so each upload lands as
   # a draft and is rolled out with one click in the Play Console. Set submit_as_draft to false on
   # the testing tracks once the app is live; leave production as a draft so a person releases it.
+  # While a Play Console change is waiting for review, Google also refuses uploads that would be
+  # sent for review on their own ("Changes cannot be sent for review automatically"), so every
+  # upload is saved without sending; a person sends it from Publishing overview.
   android-internal:
     name: Android – Play internal testing
     max_build_duration: 60
@@ -177,6 +180,7 @@ workflows:
         credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
         track: internal
         submit_as_draft: true
+        changes_not_sent_for_review: true
 
   android-alpha:
     name: Android – Play alpha (closed testing)
@@ -197,6 +201,7 @@ workflows:
         credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
         track: alpha
         submit_as_draft: true
+        changes_not_sent_for_review: true
 
   android-production:
     name: Android – Play production
@@ -217,6 +222,7 @@ workflows:
         credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
         track: production
         submit_as_draft: true
+        changes_not_sent_for_review: true
 
   # ───────────────────────── Android → signed APKs (no store) ─────────────────────────
   # Builds the sideload APKs published on ethiobuildconnect.et/download.html. Needs only the

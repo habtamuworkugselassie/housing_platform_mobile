@@ -7,6 +7,7 @@ import 'marketplace_tab_screen.dart';
 import '../../directory/screens/directory_screen.dart';
 import '../../exhibition/screens/live_broadcasts_screen.dart';
 import '../../../core/widgets/account_button.dart';
+import '../../agent/agent_chat_screen.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/update/app_update.dart';
@@ -60,6 +61,14 @@ class _RootScreenState extends ConsumerState<RootScreen> {
         children: [
           IndexedStack(index: safeIndex, children: activeScreens),
           if (showLogin) const Positioned.fill(child: AuthScreen(embedded: true)),
+          // Bottom right of every tab, above the bottom bar: the chat with Selam, the same for
+          // everyone. On Live it sits above that tab's own "Go live" button.
+          if (!showLogin)
+            Positioned(
+              right: 16,
+              bottom: safeIndex == RootTab.live ? 84 : 16,
+              child: const AgentLauncher(),
+            ),
           // Top right of every tab: saved properties, then "Sign in" or the account menu. Over the
           // sign-in page only the language button stays.
           Positioned(

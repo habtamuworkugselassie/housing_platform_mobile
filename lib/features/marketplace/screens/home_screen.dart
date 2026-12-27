@@ -28,14 +28,8 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  final List<String> categories = [
-    'All',
-    'House',
-    'Apartment',
-    'Villa',
-    'Condo',
-    'Land',
-  ];
+  // The same kinds as the Marketplace's properties list.
+  final List<String> categories = propertyTypeChoices;
 
   String selectedCategory = 'All';
   final ScrollController _scrollController = ScrollController();
