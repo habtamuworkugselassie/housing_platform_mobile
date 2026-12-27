@@ -399,6 +399,12 @@
   ]
  },
  {
+  "text": "Addis Convention Center",
+  "files": [
+   "lib/features/exhibition/screens/floor_plan_screen.dart"
+  ]
+ },
+ {
   "text": "Address",
   "files": [
    "lib/features/marketplace/screens/organization_detail_screen.dart",
@@ -2316,6 +2322,12 @@
   ]
  },
  {
+  "text": "Could not load the floor plan.",
+  "files": [
+   "lib/features/exhibition/screens/floor_plan_screen.dart"
+  ]
+ },
+ {
   "text": "Could not load the packages. Check your connection and try again.",
   "files": [
    "lib/features/exhibition/screens/reserve_package_screen.dart"
@@ -3997,6 +4009,12 @@
   "text": "Floor",
   "files": [
    "lib/features/property/screens/property_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Floor plan",
+  "files": [
+   "lib/features/exhibition/screens/floor_plan_screen.dart"
   ]
  },
  {
@@ -10523,6 +10541,12 @@
   "text": "View document",
   "files": [
    "lib/features/workspace/company/company_registration_sections.dart"
+  ]
+ },
+ {
+  "text": "View floor plan",
+  "files": [
+   "lib/features/exhibition/widgets/exhibition_info_section.dart"
   ]
  },
  {

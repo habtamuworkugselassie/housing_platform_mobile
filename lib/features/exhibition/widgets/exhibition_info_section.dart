@@ -3,6 +3,7 @@ import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../screens/enquiry_screen.dart';
+import '../screens/floor_plan_screen.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/brand.dart';
 
@@ -63,6 +64,17 @@ class ExhibitionInfoSection extends ConsumerWidget {
             GoldButton(
               label: 'Register your interest',
               onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const EnquiryScreen())),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FloorPlanScreen())),
+              icon: const Icon(LucideIcons.map, size: 16, color: Colors.white),
+              label: const Text('View floor plan', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(color: Colors.white.withValues(alpha: 0.4)),
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+              ),
             ),
             const SizedBox(height: 20),
             Container(height: 1, color: Colors.white.withValues(alpha: 0.12)),

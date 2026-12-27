@@ -1983,3 +1983,7 @@ Financing offer,የፋይናንስ አማራጭ,new: app mortgage estimator,offe
 Down payment,ቅድመ ክፍያ,new: app mortgage estimator,slider label,property/widgets/mortgage_estimator,,
 years,ዓመታት,new: app mortgage estimator,tenure unit,property/widgets/mortgage_estimator,,
 This is an estimate. The bank sets the final rate and terms.,ይህ ግምት ነው። የመጨረሻውን ወለድና ውሎች ባንኩ ይወስናል።,new: app mortgage estimator,disclaimer,property/widgets/mortgage_estimator,,
+Floor plan,የመሬት ፕላን,new: app visitor floor plan,screen + app bar title,exhibition/screens/floor_plan_screen,,
+View floor plan,የመሬት ፕላን ይመልከቱ,new: app visitor floor plan,button on the expo info section,exhibition/widgets/exhibition_info_section,,
+Could not load the floor plan.,የመሬት ፕላኑን መጫን አልተቻለም።,new: app visitor floor plan,error state,exhibition/screens/floor_plan_screen,,
+booths free,ነጻ ቦታዎች,new: app visitor floor plan,count line,exhibition/screens/floor_plan_screen,,
