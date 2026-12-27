@@ -399,6 +399,12 @@
   ]
  },
  {
+  "text": "Addis Convention Center",
+  "files": [
+   "lib/features/exhibition/screens/floor_plan_screen.dart"
+  ]
+ },
+ {
   "text": "Address",
   "files": [
    "lib/features/marketplace/screens/organization_detail_screen.dart",
@@ -712,6 +718,12 @@
   "text": "Are you sure you want to sign out?",
   "files": [
    "lib/features/profile/screens/profile_screen.dart"
+  ]
+ },
+ {
+  "text": "Area",
+  "files": [
+   "lib/features/marketplace/widgets/filter_bottom_sheet.dart"
   ]
  },
  {
@@ -1640,6 +1652,12 @@
   ]
  },
  {
+  "text": "Chat on WhatsApp",
+  "files": [
+   "lib/core/widgets/record_sections.dart"
+  ]
+ },
+ {
   "text": "Chat with Selam, your Ethio Build Connect agent",
   "files": [
    "lib/features/agent/agent_chat_screen.dart"
@@ -2114,6 +2132,12 @@
   ]
  },
  {
+  "text": "Contact seller",
+  "files": [
+   "lib/features/property/screens/property_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Contact support",
   "files": [
    "lib/features/profile/screens/profile_screen.dart"
@@ -2295,6 +2319,12 @@
   "text": "Could not load the comparison. Check your connection and try again.",
   "files": [
    "lib/features/marketplace/screens/compare_screen.dart"
+  ]
+ },
+ {
+  "text": "Could not load the floor plan.",
+  "files": [
+   "lib/features/exhibition/screens/floor_plan_screen.dart"
   ]
  },
  {
@@ -3033,6 +3063,12 @@
   ]
  },
  {
+  "text": "Down payment",
+  "files": [
+   "lib/features/property/widgets/mortgage_estimator.dart"
+  ]
+ },
+ {
   "text": "Download agreement (Amharic)",
   "files": [
    "lib/features/exhibition/screens/reservation_status_screen.dart"
@@ -3238,8 +3274,7 @@
  {
   "text": "Enquire",
   "files": [
-   "lib/features/marketplace/screens/listing_detail_screen.dart",
-   "lib/features/property/screens/property_detail_screen.dart"
+   "lib/features/marketplace/screens/listing_detail_screen.dart"
   ]
  },
  {
@@ -3493,8 +3528,15 @@
   ]
  },
  {
+  "text": "Estimate your monthly payment",
+  "files": [
+   "lib/features/property/widgets/mortgage_estimator.dart"
+  ]
+ },
+ {
   "text": "Estimated monthly payment",
   "files": [
+   "lib/features/property/widgets/mortgage_estimator.dart",
    "lib/features/workspace/properties/received_purchase_order_detail_screen.dart"
   ]
  },
@@ -3869,6 +3911,12 @@
   ]
  },
  {
+  "text": "Financing offer",
+  "files": [
+   "lib/features/property/widgets/mortgage_estimator.dart"
+  ]
+ },
+ {
   "text": "Financing offer added.",
   "files": [
    "lib/features/workspace/banking/financing_offers_screen.dart"
@@ -3961,6 +4009,12 @@
   "text": "Floor",
   "files": [
    "lib/features/property/screens/property_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Floor plan",
+  "files": [
+   "lib/features/exhibition/screens/floor_plan_screen.dart"
   ]
  },
  {
@@ -5052,6 +5106,12 @@
   ]
  },
  {
+  "text": "Message on Telegram",
+  "files": [
+   "lib/core/widgets/record_sections.dart"
+  ]
+ },
+ {
   "text": "Message to the seller (optional)",
   "files": [
    "lib/features/purchase/widgets/purchase_form_steps.dart"
@@ -5113,6 +5173,12 @@
   "text": "More properties from {1}",
   "files": [
    "lib/features/property/screens/property_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Mortgage",
+  "files": [
+   "lib/features/property/widgets/mortgage_estimator.dart"
   ]
  },
  {
@@ -5461,6 +5527,12 @@
   "text": "No exhibitor account yet.\nYour sign-in is not linked to a company profile. Company accounts open once a package reservation is paid.",
   "files": [
    "lib/features/workspace/company/company_profile_screen.dart"
+  ]
+ },
+ {
+  "text": "No exhibitor by that name on the plan.",
+  "files": [
+   "lib/features/exhibition/screens/floor_plan_screen.dart"
   ]
  },
  {
@@ -6811,6 +6883,12 @@
   ]
  },
  {
+  "text": "Pinch to zoom, drag to move",
+  "files": [
+   "lib/features/exhibition/screens/floor_plan_screen.dart"
+  ]
+ },
+ {
   "text": "Place a purchase order",
   "files": [
    "lib/features/purchase/screens/purchase_order_screen.dart"
@@ -7951,6 +8029,7 @@
  {
   "text": "Repayment period",
   "files": [
+   "lib/features/property/widgets/mortgage_estimator.dart",
    "lib/features/purchase/screens/purchase_order_detail_screen.dart"
   ]
  },
@@ -8308,7 +8387,9 @@
   "files": [
    "lib/features/exhibition/screens/exhibitors_screen.dart",
    "lib/features/marketplace/screens/listing_detail_screen.dart",
-   "lib/features/marketplace/widgets/market_listing_card.dart"
+   "lib/features/marketplace/widgets/market_listing_card.dart",
+   "lib/features/marketplace/widgets/property_card.dart",
+   "lib/features/property/screens/property_detail_screen.dart"
   ]
  },
  {
@@ -8553,6 +8634,12 @@
   "text": "Search country or code…",
   "files": [
    "lib/features/auth/widgets/country_code_phone_input.dart"
+  ]
+ },
+ {
+  "text": "Search exhibitors by name",
+  "files": [
+   "lib/features/exhibition/screens/floor_plan_screen.dart"
   ]
  },
  {
@@ -9384,6 +9471,12 @@
   ]
  },
  {
+  "text": "Telegram",
+  "files": [
+   "lib/features/workspace/company/company_profile_screen.dart"
+  ]
+ },
+ {
   "text": "Tell clients what the engagement covers and what they get back.",
   "files": [
    "lib/features/workspace/screens/seller_listing_form_screen.dart"
@@ -9882,6 +9975,12 @@
   "text": "This email was already registered, so here is the badge it already had.",
   "files": [
    "lib/features/exhibition/screens/visitor_badge_screen.dart"
+  ]
+ },
+ {
+  "text": "This is an estimate. The bank sets the final rate and terms.",
+  "files": [
+   "lib/features/property/widgets/mortgage_estimator.dart"
   ]
  },
  {
@@ -10460,6 +10559,12 @@
   "text": "View document",
   "files": [
    "lib/features/workspace/company/company_registration_sections.dart"
+  ]
+ },
+ {
+  "text": "View floor plan",
+  "files": [
+   "lib/features/exhibition/widgets/exhibition_info_section.dart"
   ]
  },
  {

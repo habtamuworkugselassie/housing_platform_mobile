@@ -43,6 +43,62 @@ Future<void> callNumber(String number) async {
   }
 }
 
+/// https://wa.me/<digits> from a phone (WhatsApp wants only the digits), or null if too short.
+String? whatsAppLink(String? phone) {
+  final digits = (phone ?? '').replaceAll(RegExp(r'[^0-9]'), '');
+  return digits.length >= 8 ? 'https://wa.me/$digits' : null;
+}
+
+/// A t.me link from a stored Telegram URL or a bare @handle, or null when there is none.
+String? telegramLink(String? telegram) {
+  final t = (telegram ?? '').trim();
+  if (t.isEmpty) return null;
+  if (RegExp(r'^https?://', caseSensitive: false).hasMatch(t)) return t;
+  return 'https://t.me/${t.replaceAll(RegExp(r'^@'), '')}';
+}
+
+Future<void> _openExternal(String url) async {
+  final uri = Uri.parse(url);
+  try {
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (_) {
+    // Nothing on this device can open the link.
+  }
+}
+
+/// Tap-to-chat buttons: WhatsApp (built from the seller's phone) and Telegram (the stored link).
+/// Nothing shows when the seller has neither. Styled in the app's theme, never a brand colour.
+class ContactChatButtons extends StatelessWidget {
+  final String? phone;
+  final String? telegramUrl;
+  const ContactChatButtons({super.key, this.phone, this.telegramUrl});
+
+  @override
+  Widget build(BuildContext context) {
+    final wa = whatsAppLink(phone);
+    final tg = telegramLink(telegramUrl);
+    if (wa == null && tg == null) return const SizedBox.shrink();
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        if (wa != null)
+          OutlinedButton.icon(
+            onPressed: () => _openExternal(wa),
+            icon: const Icon(LucideIcons.messageCircle, size: 18),
+            label: const Text('Chat on WhatsApp'),
+          ),
+        if (tg != null)
+          OutlinedButton.icon(
+            onPressed: () => _openExternal(tg),
+            icon: const Icon(LucideIcons.send, size: 18),
+            label: const Text('Message on Telegram'),
+          ),
+      ],
+    );
+  }
+}
+
 /// A map with the place marked, and a button that opens directions in the phone's maps app.
 class LocationMap extends StatelessWidget {
   final double latitude;

@@ -226,7 +226,7 @@ void main() {
       Navigator.of(tester.element(find.byType(PurchaseOrderScreen))).pop();
       await settle(tester);
       expect(find.text('Not available'), findsOneWidget);
-      expect(tester.widget<PrimaryAction>(find.byKey(const Key('place-purchase-order'))).onPressed, isNull);
+      expect(tester.widget<SecondaryAction>(find.byKey(const Key('place-purchase-order'))).onPressed, isNull);
     });
 
     testWidgets('a signed-in person writes a review; a failure stays in the form', (tester) async {

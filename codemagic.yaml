@@ -278,17 +278,25 @@ workflows:
       - build/app/outputs/flutter-apk/ethio-build-connect.apk
       - build/app/outputs/flutter-apk/ethio-build-connect-32bit.apk
 
-  # ───────────────── Android → APKs → published on the website (automatic) ─────────────────
-  # Runs on every push to main. Builds the signed per-ABI APKs and commits them into the
-  # frontend repo's public/downloads/, whose own deploy then puts them live on
-  # ethiobuildconnect.et/download.html. Needs, besides the keystore, an environment variable
-  # group "github_publish" with SITE_DEPLOY_KEY: the private half of a deploy key added to
-  # habtamuworkugselassie/housing-platform-frontend with write access (Settings > Deploy keys).
-  # The website's branch rules let that key, and nobody else, push to main without a pull
-  # request. Until it is set, GITHUB_TOKEN (a person's token) is used as before.
+  # ─────────── Android → website APKs + Google Play internal testing (automatic) ───────────
+  # Runs on every push to main, as ONE build that ships both channels from one commit (the owner,
+  # 2026-12-27):
+  #   • the signed per-ABI APKs → committed into the frontend repo's public/downloads/, whose own
+  #     deploy puts them live on ethiobuildconnect.et/download.html;
+  #   • the signed AAB → Google Play internal testing track.
+  # Both artifacts share the one version code (pubspec number + Codemagic's project build counter),
+  # so a single build numbers them identically; only their names differ (website 1.3.0.57, Play
+  # 1.3.0-internal.57). Because it is one build, it needs BOTH credential sets:
+  #   • keystore group "ethiobuildconnect_keystore" (signs both),
+  #   • group "github_publish" with SITE_DEPLOY_KEY (push to the website repo's main),
+  #   • group "google_play" with GCLOUD_SERVICE_ACCOUNT_CREDENTIALS (upload to Play).
+  # Coupling means a missing/rejected Play credential fails the whole build, website publish
+  # included; `android-internal` below stays as the hand-started fallback for the internal track.
+  # Until the app's first release is reviewed, Google accepts only draft releases from the API, so
+  # submit_as_draft is true and a person rolls it out with one click in the Play Console.
   android-apk-publish:
-    name: Android – APK → website (on push to main)
-    max_build_duration: 60
+    name: Android – APK → website + Play internal (on push to main)
+    max_build_duration: 90
     instance_type: linux_x2
     triggering:
       events:
@@ -299,7 +307,7 @@ workflows:
           source: true
       cancel_previous_builds: true
     # Only when something that ends up in the app changed. Docs, CI config and the iOS folder
-    # do not produce a new APK, so they do not start a build or a site deploy.
+    # do not produce a new build, so they do not start a build, a site deploy or a Play upload.
     when:
       changeset:
         includes:
@@ -315,11 +323,13 @@ workflows:
         - ethiobuildconnect_keystore
       groups:
         - github_publish
+        - google_play
       vars:
         API_BASE_URL: "https://ethiobuildconnect.et/api/v1"
-        # The website's APK is what testers install until the app is on Play, so it can report
+        # Both the website APK and the Play internal build are testing builds, so they can report
         # what fails while an admin has debugging on. Set to "false" to take that out.
         APP_DEBUG: "true"
+        VERSION_TAG: "internal"     # the AAB's Play track; the website APK below keeps the plain name
         SITE_REPO: "habtamuworkugselassie/housing-platform-frontend"
       flutter: 3.47.9   # the version the APKs are built and tested with; "stable" moved to a Flutter that needs Gradle 9
     scripts:
@@ -335,21 +345,45 @@ workflows:
           keyAlias=$CM_KEY_ALIAS
           storeFile=$CM_KEYSTORE_PATH
           EOT
-      - name: Build APKs (one per CPU architecture)
+      - name: Build AAB (Google Play internal testing)
+        script: |
+          # Self-contained, like every other build step, so each keeps its own version code and a
+          # name that carries it (test/build_versions_test.dart). The AAB here and the website APK
+          # below compute the one version code the same way (pubspec number + the single build
+          # counter), so this commit is numbered identically on Play and on the website; only the
+          # names differ — the AAB carries the track tag (1.3.0-internal.57), the APK stays plain.
+          BUILD_NAME=$(sed -n 's/^version: *\([^+[:space:]]*\).*/\1/p' pubspec.yaml)
+          BASE_NUMBER=$(sed -n 's/^version: *[^+]*+\([0-9]*\).*/\1/p' pubspec.yaml)
+          test -n "$BUILD_NAME" -a -n "$BASE_NUMBER" || { echo "pubspec.yaml version must be <name>+<number>"; exit 1; }
+          test -n "${PROJECT_BUILD_NUMBER:-}" || { echo "PROJECT_BUILD_NUMBER is not set: this step runs on Codemagic"; exit 1; }
+          test "${APP_DEBUG:-}" = "true" -o "${APP_DEBUG:-}" = "false" || { echo "APP_DEBUG must be true or false"; exit 1; }
+          test "$VERSION_TAG" != "production" -o "$APP_DEBUG" = "false" || { echo "A production build cannot have APP_DEBUG"; exit 1; }
+          BUILD_NUMBER=$((BASE_NUMBER + PROJECT_BUILD_NUMBER))
+          if [ "$VERSION_TAG" != "production" ]; then BUILD_NAME="$BUILD_NAME-$VERSION_TAG"; fi
+          BUILD_NAME="$BUILD_NAME.$BUILD_NUMBER"
+          echo "Building $BUILD_NAME ($BUILD_NUMBER) for Google Play $VERSION_TAG"
+          flutter build appbundle --release \
+            --build-name="$BUILD_NAME" \
+            --build-number="$BUILD_NUMBER" \
+            --dart-define=APP_BUILD="$BUILD_NUMBER" \
+            --dart-define=APP_DEBUG="$APP_DEBUG" \
+            --dart-define=API_BASE_URL="$API_BASE_URL"
+      - name: Build APKs (one per CPU architecture, for the website)
         script: |
           BUILD_NAME=$(sed -n 's/^version: *\([^+[:space:]]*\).*/\1/p' pubspec.yaml)
           BASE_NUMBER=$(sed -n 's/^version: *[^+]*+\([0-9]*\).*/\1/p' pubspec.yaml)
           test -n "$BUILD_NAME" -a -n "$BASE_NUMBER" || { echo "pubspec.yaml version must be <name>+<number>"; exit 1; }
           test -n "${PROJECT_BUILD_NUMBER:-}" || { echo "PROJECT_BUILD_NUMBER is not set: this step runs on Codemagic"; exit 1; }
           test "${APP_DEBUG:-}" = "true" -o "${APP_DEBUG:-}" = "false" || { echo "APP_DEBUG must be true or false"; exit 1; }
-          # A new number for every build, as for Play: with the same number each time, a phone
-          # that has the app is never told a newer APK is on the website (version.json).
+          # The same version code as the AAB above (same formula, same build): Google Play refuses a
+          # code it has seen, and with the same number each time a phone is never told a newer APK is
+          # on the website. The name stays plain (1.3.0.57), carried into the publish step for the
+          # download page and version.json.
           BUILD_NUMBER=$((BASE_NUMBER + PROJECT_BUILD_NUMBER))
-          # The name carries the number, as on Play: 1.3.0.57.
           BUILD_NAME="$BUILD_NAME.$BUILD_NUMBER"
           echo "BUILD_NAME=$BUILD_NAME" >> "$CM_ENV"
           echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$CM_ENV"
-          echo "Building $BUILD_NAME ($BUILD_NUMBER)"
+          echo "Building $BUILD_NAME ($BUILD_NUMBER) for the website"
           flutter build apk --release --split-per-abi \
             --build-name="$BUILD_NAME" \
             --build-number="$BUILD_NUMBER" \
@@ -407,5 +441,16 @@ workflows:
           git push origin HEAD:main
           echo "Published ${BUILD_NAME} (${BUILD_NUMBER}); the site deploy picks it up from main."
     artifacts:
+      - build/**/outputs/bundle/**/*.aab
+      - build/**/outputs/**/mapping.txt
       - build/app/outputs/flutter-apk/ethio-build-connect.apk
       - build/app/outputs/flutter-apk/ethio-build-connect-32bit.apk
+    publishing:
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: internal
+        submit_as_draft: true
+        # Upload the release but do not send the changes for Google's review automatically; a person
+        # submits them from the Play Console. Keeps the automatic push-to-main build from queueing a
+        # review on every merge.
+        changes_not_sent_for_review: true

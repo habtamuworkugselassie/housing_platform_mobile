@@ -1,3 +1,5 @@
+import '../utils/format_address.dart';
+
 /// Media item for organization detail (from GET /organizations/:id).
 class OrganizationMediaItem {
   final String? id;
@@ -50,6 +52,7 @@ class OrganizationModel {
   final String? linkedinUrl;
   final String? twitterUrl;
   final String? youtubeUrl;
+  final String? telegramUrl;
   final String? description;
   final String? logoUrl;
   final bool verified;
@@ -75,6 +78,7 @@ class OrganizationModel {
     this.linkedinUrl,
     this.twitterUrl,
     this.youtubeUrl,
+    this.telegramUrl,
     this.description,
     this.logoUrl,
     this.verified = false,
@@ -123,6 +127,7 @@ class OrganizationModel {
       linkedinUrl: json['linkedinUrl']?.toString(),
       twitterUrl: json['twitterUrl']?.toString(),
       youtubeUrl: json['youtubeUrl']?.toString(),
+      telegramUrl: json['telegramUrl']?.toString(),
       description: json['description']?.toString(),
       logoUrl: json['logoUrl']?.toString(),
       verified: json['verified'] == true,
@@ -135,10 +140,7 @@ class OrganizationModel {
     );
   }
 
-  String get displayLocation {
-    final parts = [address, city, country].where((e) => e != null && e.toString().trim().isNotEmpty).toList();
-    return parts.join(', ');
-  }
+  String get displayLocation => formatAddress([address, city, country]);
 
   bool get hasSocialUrls {
     bool n(String? s) => s != null && s.trim().isNotEmpty;

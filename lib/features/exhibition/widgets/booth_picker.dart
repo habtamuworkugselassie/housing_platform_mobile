@@ -16,21 +16,34 @@ class BoothPicker extends StatelessWidget {
 
   /// Booths the sponsor's own reservation holds: pickable although the plan shows them held.
   final List<String> own;
-  final ValueChanged<List<String>> onChanged;
+  final ValueChanged<List<String>>? onChanged;
 
   /// Told why a tap changed nothing, so the form can say it.
   final ValueChanged<String>? onRefused;
 
+  /// A visitor's read-only hall map: the same plan, but nothing is pickable and no package filters
+  /// it, so every booth shows its own type and status. Matches the website's public floor plan.
+  final bool readOnly;
+
+  /// On the read-only plan, tapping a booth a confirmed exhibitor holds opens that company.
+  final ValueChanged<Booth>? onReveal;
+
+  /// The booth whose exhibitor is open, so the plan rings it.
+  final String? focusedCode;
+
   const BoothPicker({
     super.key,
     required this.booths,
-    required this.selected,
-    required this.maxSelect,
-    required this.allowedTypes,
-    required this.budget,
+    this.selected = const [],
+    this.maxSelect = 0,
+    this.allowedTypes = const [],
+    this.budget = 0,
     this.own = const [],
-    required this.onChanged,
+    this.onChanged,
     this.onRefused,
+    this.readOnly = false,
+    this.onReveal,
+    this.focusedCode,
   });
 
   static const _held = Color(0xFFFCD34D);
@@ -44,13 +57,15 @@ class BoothPicker extends StatelessWidget {
   bool _isSelected(Booth b) => selected.contains(b.code);
   bool _isOwn(Booth b) => own.contains(b.code);
 
-  /// A booth of a type the package does not carry, or dearer than the whole package.
-  bool _eligible(Booth b) => allowedTypes.contains(b.boothType) && !(budget > 0 && b.priceEtb > budget);
+  /// A booth of a type the package does not carry, or dearer than the whole package. On a visitor's
+  /// read-only plan there is no package, so every booth is eligible.
+  bool _eligible(Booth b) => readOnly || (allowedTypes.contains(b.boothType) && !(budget > 0 && b.priceEtb > budget));
 
-  bool _canPick(Booth b) => _isSelected(b) || (_eligible(b) && (b.available || _isOwn(b)));
+  bool _canPick(Booth b) => !readOnly && (_isSelected(b) || (_eligible(b) && (b.available || _isOwn(b))));
 
   void _toggle(Booth b) {
-    if (_isSelected(b)) return onChanged(selected.where((c) => c != b.code).toList());
+    if (readOnly) return;
+    if (_isSelected(b)) return onChanged?.call(selected.where((c) => c != b.code).toList());
     if (!_eligible(b)) return onRefused?.call('${b.code} is not included in this package.');
     if (!b.available && !_isOwn(b)) return onRefused?.call('${b.code} is ${(boothStatusLabels[b.status] ?? 'taken').toLowerCase()}.');
     var next = [...selected, b.code];
@@ -62,7 +77,7 @@ class BoothPicker extends StatelessWidget {
     if (budget > 0 && boothsWorth(booths, next) > budget) {
       return onRefused?.call('${b.code} would take the booths past the package price.');
     }
-    onChanged(next);
+    onChanged?.call(next);
   }
 
   static String _blockTitle(String block) => block == 'P' ? 'Along the walls' : 'Block $block';
@@ -96,10 +111,10 @@ class BoothPicker extends StatelessWidget {
           spacing: 12,
           runSpacing: 6,
           children: [
-            _legend('Your pick', AppTheme.primaryColorDark, AppTheme.primaryColorDark),
+            if (!readOnly) _legend('Your pick', AppTheme.primaryColorDark, AppTheme.primaryColorDark),
             _legend('Held', _held, _held),
             _legend('Sold', _sold, _sold),
-            _legend('Not in this package', const Color(0xFFF3F4F6), AppTheme.borderColor),
+            if (!readOnly) _legend('Not in this package', const Color(0xFFF3F4F6), AppTheme.borderColor),
             for (final type in _typeColours.keys) _legend(_typeLabel(type), _typeColours[type]!.$1, _typeColours[type]!.$2),
           ],
         ),
@@ -149,16 +164,20 @@ class BoothPicker extends StatelessWidget {
     } else {
       fill = typeFill;
     }
-    final state = picked ? 'picked' : (_isOwn(b) ? 'yours' : (boothStatusLabels[b.status] ?? b.status).toLowerCase());
+    final canReveal = readOnly && b.exhibitorName != null && onReveal != null;
+    final focused = focusedCode != null && focusedCode == b.code;
+    final state = picked
+        ? 'picked'
+        : (b.exhibitorName ?? (_isOwn(b) ? 'yours' : (boothStatusLabels[b.status] ?? b.status).toLowerCase()));
     return Semantics(
-      button: true,
+      button: !readOnly || canReveal,
       selected: picked,
-      enabled: _canPick(b),
+      enabled: readOnly ? canReveal : _canPick(b),
       label: '${b.code}, ${boothTypeLabels[b.boothType] ?? b.boothType}, $state',
       excludeSemantics: true,
       child: GestureDetector(
         key: Key('booth-${b.code}'),
-        onTap: () => _toggle(b),
+        onTap: readOnly ? (canReveal ? () => onReveal!(b) : null) : () => _toggle(b),
         child: Container(
           width: 54,
           height: 40,
@@ -167,8 +186,10 @@ class BoothPicker extends StatelessWidget {
             color: fill,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: picked ? AppTheme.brandPanel : (_eligible(b) || !b.available ? typeBorder : AppTheme.borderColor),
-              width: picked || b.boothType != 'STANDARD' ? 2 : 1,
+              color: focused
+                  ? AppTheme.primaryColorDark
+                  : (picked ? AppTheme.brandPanel : (_eligible(b) || !b.available ? typeBorder : AppTheme.borderColor)),
+              width: focused ? 3 : (picked || b.boothType != 'STANDARD' ? 2 : 1),
             ),
           ),
           child: Text(b.code, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: text)),

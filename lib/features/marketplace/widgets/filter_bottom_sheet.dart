@@ -31,6 +31,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   late final _city = TextEditingController(text: widget.current.city ?? '');
   late final _min = TextEditingController(text: widget.current.minPrice?.toStringAsFixed(0) ?? '');
   late final _max = TextEditingController(text: widget.current.maxPrice?.toStringAsFixed(0) ?? '');
+  late final _minArea = TextEditingController(text: widget.current.minArea?.toStringAsFixed(0) ?? '');
+  late final _maxArea = TextEditingController(text: widget.current.maxArea?.toStringAsFixed(0) ?? '');
   late String? _offer = widget.current.offer;
   late int? _bedrooms = widget.current.bedrooms;
   late int? _bathrooms = widget.current.bathrooms;
@@ -41,6 +43,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     _city.dispose();
     _min.dispose();
     _max.dispose();
+    _minArea.dispose();
+    _maxArea.dispose();
     super.dispose();
   }
 
@@ -49,6 +53,12 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     final max = double.tryParse(_max.text.replaceAll(',', '').trim());
     if (min != null && max != null && min > max) {
       setState(() => _error = 'The lowest price is above the highest price.');
+      return;
+    }
+    final minArea = double.tryParse(_minArea.text.replaceAll(',', '').trim());
+    final maxArea = double.tryParse(_maxArea.text.replaceAll(',', '').trim());
+    if (minArea != null && maxArea != null && minArea > maxArea) {
+      setState(() => _error = 'The smallest area is above the largest area.');
       return;
     }
     Navigator.pop(
@@ -60,6 +70,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
         maxPrice: max,
         bedrooms: _bedrooms,
         bathrooms: _bathrooms,
+        minArea: minArea,
+        maxArea: maxArea,
       ),
     );
   }
@@ -68,6 +80,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
         _city.clear();
         _min.clear();
         _max.clear();
+        _minArea.clear();
+        _maxArea.clear();
         _offer = null;
         _bedrooms = null;
         _bathrooms = null;
@@ -131,6 +145,28 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                     controller: _max,
                     keyboardType: TextInputType.number,
                     decoration: _field('To', suffix: 'ETB'),
+                  ),
+                ),
+              ],
+            ),
+            _label('Area'),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    key: const Key('filter-min-area'),
+                    controller: _minArea,
+                    keyboardType: TextInputType.number,
+                    decoration: _field('From', suffix: 'm²'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    key: const Key('filter-max-area'),
+                    controller: _maxArea,
+                    keyboardType: TextInputType.number,
+                    decoration: _field('To', suffix: 'm²'),
                   ),
                 ),
               ],

@@ -1,4 +1,6 @@
 import '../network/api_config.dart';
+import '../utils/format_address.dart';
+import '../utils/server_time.dart';
 
 class PropertyMediaModel {
   final String id;
@@ -69,9 +71,13 @@ class PropertyModel {
   final String? realEstateCompanyId;
   final String? realEstateCompanyName;
   final String? realEstateCompanyPhone;
+  /// The seller's Telegram link (full t.me URL), for a tap-to-chat button.
+  final String? realEstateCompanyTelegramUrl;
   final bool realEstateCompanyVerified;
   /// Verification level from backend: NONE, HALF, FULL. HALF = e.g. docs submitted but numbers missing.
   final String? realEstateCompanyVerificationLevel;
+  /// True when the owning company is sample/demo data; shown with a "Sample" chip.
+  final bool realEstateCompanySample;
   final List<PropertyMediaModel> images;
   final String? constructionStatus;
   final int? constructionPercentage;
@@ -87,6 +93,9 @@ class PropertyModel {
   // Custom composite properties
   final AgentModel agent;
   final bool isFeatured;
+
+  /// When the listing was last changed (server UTC, read onto the phone clock). Null if not sent.
+  final DateTime? updatedAt;
 
   PropertyModel({
     required this.id,
@@ -112,7 +121,9 @@ class PropertyModel {
     this.realEstateCompanyId,
     this.realEstateCompanyName,
     this.realEstateCompanyPhone,
+    this.realEstateCompanyTelegramUrl,
     this.realEstateCompanyVerified = false,
+    this.realEstateCompanySample = false,
     this.realEstateCompanyVerificationLevel,
     required this.images,
     this.constructionStatus,
@@ -125,6 +136,7 @@ class PropertyModel {
     this.hasVirtualTour = false,
     required this.agent,
     this.isFeatured = false,
+    this.updatedAt,
   });
 
   factory PropertyModel.fromJson(Map<String, dynamic> json) {
@@ -170,7 +182,9 @@ class PropertyModel {
       realEstateCompanyId: json['realEstateCompanyId']?.toString(),
       realEstateCompanyName: companyName,
       realEstateCompanyPhone: companyPhone,
+      realEstateCompanyTelegramUrl: json['realEstateCompanyTelegramUrl'] as String?,
       realEstateCompanyVerified: json['realEstateCompanyVerified'] as bool? ?? false,
+      realEstateCompanySample: json['realEstateCompanySample'] as bool? ?? false,
       realEstateCompanyVerificationLevel: json['realEstateCompanyVerificationLevel'] as String?,
       images: imagesList,
       constructionStatus: json['constructionStatus'] as String?,
@@ -183,6 +197,7 @@ class PropertyModel {
       hasVirtualTour: json['hasVirtualTour'] == true,
       agent: agent,
       isFeatured: json['isSponsored'] as bool? ?? false, // using isSponsored for featured highlight
+      updatedAt: serverTime(json['updatedAt']),
     );
   }
 
@@ -241,7 +256,7 @@ class PropertyModel {
   }
 
   // Display location
-  String get location => [city, state, country].where((e) => e.trim().isNotEmpty).join(', ');
+  String get location => formatAddress([city, state, country]);
 
   // Get primary image (uses same backend origin as API so release builds hit Droplet).
   String get imageUrl {

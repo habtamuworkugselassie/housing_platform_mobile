@@ -16,8 +16,17 @@ class PropertyService {
     String? status,
     String? city,
     String? type,
+    String? category,
+    double? minPrice,
+    double? maxPrice,
+    int? bedrooms,
+    int? bathrooms,
+    double? minArea,
+    double? maxArea,
   }) async {
-    // The server filters by status, city and type; price and rooms are filtered by the caller.
+    // The server narrows by all of these in the database, so the page and the total cover the
+    // whole catalogue. category is FOR_SALE/FOR_RENTAL; bedrooms, bathrooms and minArea are
+    // minimums; price and area also take an upper bound.
     final Map<String, dynamic> queryParams = {
       'page': page,
       'size': size,
@@ -25,6 +34,13 @@ class PropertyService {
     if (status != null && status.isNotEmpty) queryParams['status'] = status;
     if (city != null && city.isNotEmpty) queryParams['city'] = city;
     if (type != null && type.isNotEmpty) queryParams['type'] = type;
+    if (category != null && category.isNotEmpty) queryParams['category'] = category;
+    if (minPrice != null) queryParams['minPrice'] = minPrice;
+    if (maxPrice != null) queryParams['maxPrice'] = maxPrice;
+    if (bedrooms != null) queryParams['bedrooms'] = bedrooms;
+    if (bathrooms != null) queryParams['bathrooms'] = bathrooms;
+    if (minArea != null) queryParams['minArea'] = minArea;
+    if (maxArea != null) queryParams['maxArea'] = maxArea;
 
     final response = await _apiClient.getContent(
       '/properties',
