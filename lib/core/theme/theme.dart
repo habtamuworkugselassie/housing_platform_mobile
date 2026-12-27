@@ -162,6 +162,8 @@ class AppTheme {
 
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
         shape: StadiumBorder(),
+        backgroundColor: primaryColor, // gold on violet, so unstyled FABs stay on-brand
+        foregroundColor: goldBright,
         extendedTextStyle: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
       ),
 
