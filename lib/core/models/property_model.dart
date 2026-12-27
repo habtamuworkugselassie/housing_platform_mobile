@@ -1,4 +1,5 @@
 import '../network/api_config.dart';
+import '../utils/format_address.dart';
 
 class PropertyMediaModel {
   final String id;
@@ -249,7 +250,7 @@ class PropertyModel {
   }
 
   // Display location
-  String get location => [city, state, country].where((e) => e.trim().isNotEmpty).join(', ');
+  String get location => formatAddress([city, state, country]);
 
   // Get primary image (uses same backend origin as API so release builds hit Droplet).
   String get imageUrl {

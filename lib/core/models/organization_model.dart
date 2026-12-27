@@ -1,3 +1,5 @@
+import '../utils/format_address.dart';
+
 /// Media item for organization detail (from GET /organizations/:id).
 class OrganizationMediaItem {
   final String? id;
@@ -138,10 +140,7 @@ class OrganizationModel {
     );
   }
 
-  String get displayLocation {
-    final parts = [address, city, country].where((e) => e != null && e.toString().trim().isNotEmpty).toList();
-    return parts.join(', ');
-  }
+  String get displayLocation => formatAddress([address, city, country]);
 
   bool get hasSocialUrls {
     bool n(String? s) => s != null && s.trim().isNotEmpty;

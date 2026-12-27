@@ -2,6 +2,7 @@
 library;
 
 import '../network/api_config.dart';
+import '../utils/format_address.dart';
 import 'property_model.dart' show PropertyMediaModel;
 
 double? _num(dynamic v) => v is num ? v.toDouble() : null;
@@ -119,7 +120,7 @@ class BuildingModel {
           if (!isVideoMedia(m.url)) mediaAddress(m.url!)
       ];
 
-  String get location => [address, city, country].whereType<String>().join(', ');
+  String get location => formatAddress([address, city, country]);
 }
 
 /// A bank's loan offered on a property or a building.
