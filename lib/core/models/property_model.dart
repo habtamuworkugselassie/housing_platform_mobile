@@ -1,5 +1,6 @@
 import '../network/api_config.dart';
 import '../utils/format_address.dart';
+import '../utils/server_time.dart';
 
 class PropertyMediaModel {
   final String id;
@@ -93,6 +94,9 @@ class PropertyModel {
   final AgentModel agent;
   final bool isFeatured;
 
+  /// When the listing was last changed (server UTC, read onto the phone clock). Null if not sent.
+  final DateTime? updatedAt;
+
   PropertyModel({
     required this.id,
     required this.title,
@@ -132,6 +136,7 @@ class PropertyModel {
     this.hasVirtualTour = false,
     required this.agent,
     this.isFeatured = false,
+    this.updatedAt,
   });
 
   factory PropertyModel.fromJson(Map<String, dynamic> json) {
@@ -192,6 +197,7 @@ class PropertyModel {
       hasVirtualTour: json['hasVirtualTour'] == true,
       agent: agent,
       isFeatured: json['isSponsored'] as bool? ?? false, // using isSponsored for featured highlight
+      updatedAt: serverTime(json['updatedAt']),
     );
   }
 

@@ -259,6 +259,12 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                     ),
                   ]),
                 ],
+                if (property.updatedAt != null) ...[
+                  const SizedBox(height: 4),
+                  Text('${tr('Updated')} ${_shortDate(property.updatedAt!)}',
+                      key: const Key('property-updated'),
+                      style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                ],
                 const SizedBox(height: 10),
                 Wrap(spacing: 6, runSpacing: 6, children: [
                   TagChip(enumLabel(property.type), background: AppTheme.primaryColor, foreground: Colors.white),
@@ -768,4 +774,12 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
       ),
     ]);
   }
+}
+
+/// A listing date as "6 Dec 2026", matching how the app shows dates elsewhere. The month codes are
+/// English, as on the other screens (tenders, reservations, workspace).
+String _shortDate(DateTime d) {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  final local = d.toLocal();
+  return '${local.day} ${months[local.month - 1]} ${local.year}';
 }
