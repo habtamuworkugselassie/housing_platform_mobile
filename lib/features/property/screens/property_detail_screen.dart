@@ -265,6 +265,8 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                   if (categoryLabel(property.category) != null) TagChip(categoryLabel(property.category)!),
                   if (property.status.toUpperCase() != 'AVAILABLE')
                     TagChip(enumLabel(property.status), background: const Color(0xFFF3F4F6), foreground: AppTheme.textSecondary),
+                  if (property.realEstateCompanySample)
+                    const TagChip('Sample', background: Color(0xFFF3F4F6), foreground: AppTheme.textSecondary),
                 ]),
                 const SizedBox(height: 14),
                 Row(children: [
@@ -736,14 +738,9 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
   }
 
   Widget _bottomBar(BuildContext context) {
+    // Contacting the seller is the main action; placing a purchase order is secondary.
     return BottomActionBar(children: [
       SecondaryAction(
-        key: const Key('property-enquire'),
-        label: 'Enquire',
-        icon: LucideIcons.messageCircle,
-        onPressed: () => showEnquirySheet(context, subject: property.title, propertyId: property.id),
-      ),
-      PrimaryAction(
         key: const Key('place-purchase-order'),
         label: property.canPlacePurchaseOrder ? 'Purchase order' : 'Not available',
         icon: property.canPlacePurchaseOrder ? LucideIcons.fileSignature : null,
@@ -754,6 +751,12 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                 if (mounted) _refresh();
               }
             : null,
+      ),
+      PrimaryAction(
+        key: const Key('property-enquire'),
+        label: 'Contact seller',
+        icon: LucideIcons.messageCircle,
+        onPressed: () => showEnquirySheet(context, subject: property.title, propertyId: property.id),
       ),
     ]);
   }

@@ -2108,6 +2108,12 @@
   ]
  },
  {
+  "text": "Contact seller",
+  "files": [
+   "lib/features/property/screens/property_detail_screen.dart"
+  ]
+ },
+ {
   "text": "Contact support",
   "files": [
    "lib/features/profile/screens/profile_screen.dart"
@@ -3232,8 +3238,7 @@
  {
   "text": "Enquire",
   "files": [
-   "lib/features/marketplace/screens/listing_detail_screen.dart",
-   "lib/features/property/screens/property_detail_screen.dart"
+   "lib/features/marketplace/screens/listing_detail_screen.dart"
   ]
  },
  {
@@ -8278,7 +8283,9 @@
   "files": [
    "lib/features/exhibition/screens/exhibitors_screen.dart",
    "lib/features/marketplace/screens/listing_detail_screen.dart",
-   "lib/features/marketplace/widgets/market_listing_card.dart"
+   "lib/features/marketplace/widgets/market_listing_card.dart",
+   "lib/features/marketplace/widgets/property_card.dart",
+   "lib/features/property/screens/property_detail_screen.dart"
   ]
  },
  {

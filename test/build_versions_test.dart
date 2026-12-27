@@ -31,8 +31,10 @@ void main() {
 
   test('every Android build takes a new version code and a name that carries it', () {
     final steps = androidBuildSteps();
-    // The Play bundle (shared by the three tracks) and the two APK workflows.
-    expect(steps, hasLength(3));
+    // The Play bundle shared by the three tracks, the two APK workflows, and the AAB that the
+    // automatic website build (android-apk-publish) also builds so one push ships both the website
+    // APK and the Play internal release from one commit (the owner, 2026-12-27).
+    expect(steps, hasLength(4));
     for (final step in steps) {
       expect(step, contains(r'BUILD_NUMBER=$((BASE_NUMBER + PROJECT_BUILD_NUMBER))'), reason: step);
       expect(step, contains(r'BUILD_NAME="$BUILD_NAME.$BUILD_NUMBER"'), reason: step);

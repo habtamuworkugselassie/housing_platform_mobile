@@ -72,6 +72,8 @@ class PropertyModel {
   final bool realEstateCompanyVerified;
   /// Verification level from backend: NONE, HALF, FULL. HALF = e.g. docs submitted but numbers missing.
   final String? realEstateCompanyVerificationLevel;
+  /// True when the owning company is sample/demo data; shown with a "Sample" chip.
+  final bool realEstateCompanySample;
   final List<PropertyMediaModel> images;
   final String? constructionStatus;
   final int? constructionPercentage;
@@ -113,6 +115,7 @@ class PropertyModel {
     this.realEstateCompanyName,
     this.realEstateCompanyPhone,
     this.realEstateCompanyVerified = false,
+    this.realEstateCompanySample = false,
     this.realEstateCompanyVerificationLevel,
     required this.images,
     this.constructionStatus,
@@ -171,6 +174,7 @@ class PropertyModel {
       realEstateCompanyName: companyName,
       realEstateCompanyPhone: companyPhone,
       realEstateCompanyVerified: json['realEstateCompanyVerified'] as bool? ?? false,
+      realEstateCompanySample: json['realEstateCompanySample'] as bool? ?? false,
       realEstateCompanyVerificationLevel: json['realEstateCompanyVerificationLevel'] as String?,
       images: imagesList,
       constructionStatus: json['constructionStatus'] as String?,

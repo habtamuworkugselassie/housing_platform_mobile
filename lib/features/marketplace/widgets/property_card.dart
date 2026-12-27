@@ -3,6 +3,7 @@ import 'package:housing_platform_mobile/core/i18n/text.dart';
 import '../../../../core/models/property_model.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/property_image.dart';
+import '../../../../core/widgets/browse_widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../saved/save_button.dart';
 
@@ -126,12 +127,23 @@ class PropertyCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      property.priceLabel,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: AppTheme.primaryColorDark,
-                            fontWeight: FontWeight.w800,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            property.priceLabel,
+                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                  color: AppTheme.primaryColorDark,
+                                  fontWeight: FontWeight.w800,
+                                ),
                           ),
+                        ),
+                        if (property.realEstateCompanySample)
+                          const TagChip('Sample',
+                              background: Color(0xFFF3F4F6),
+                              foreground: AppTheme.textSecondary),
+                      ],
                     ),
                     Row(
                       children: [
