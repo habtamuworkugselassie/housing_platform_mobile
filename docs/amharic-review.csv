@@ -1974,3 +1974,5 @@ What does a verified company or property mean?,የተረጋገጠ ድርጅት �
 Contact seller,ሻጩን ያነጋጥ,new: translated for the app,,property/screens/property_detail_screen,,
 Chat on WhatsApp,በዋትስአፕ ይወያዩ,new: translated for the app,,core/widgets/record_sections,,
 Message on Telegram,በቴሌግረም መልእክት ይላክ,new: translated for the app,,core/widgets/record_sections,,
+Area,ስፋት,new: app area filter label,,marketplace/filter_bottom_sheet,,
+The smallest area is above the largest area.,ትንሹ ስፋት ከትልቁ ስፋት ይበልጣል።,new: app area filter validation,,marketplace/filter_bottom_sheet,,

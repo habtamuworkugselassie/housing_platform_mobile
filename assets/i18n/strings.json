@@ -715,6 +715,12 @@
   ]
  },
  {
+  "text": "Area",
+  "files": [
+   "lib/features/marketplace/widgets/filter_bottom_sheet.dart"
+  ]
+ },
+ {
   "text": "As written on your ID",
   "files": [
    "lib/features/purchase/widgets/agreement_review_panel.dart"

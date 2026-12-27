@@ -15,16 +15,40 @@ import 'package:housing_platform_mobile/features/saved/saved_properties_screen.d
 PropertyModel prop(String id, {double price = 1000000, int beds = 2, String? category, String city = 'Addis Ababa', String type = 'APARTMENT'}) =>
     PropertyModel.fromJson({'id': id, 'title': 'Property $id', 'type': type, 'status': 'AVAILABLE', 'category': category, 'priceETB': price, 'city': city, 'bedrooms': beds, 'bathrooms': 1});
 
-/// Serves [all] in pages of the requested size, filtering by city and type as the server does.
+/// Serves [all] in pages of the requested size, narrowing by every field the server narrows by,
+/// so a page reflects the whole catalogue (type, city, sale/rental, price, rooms and area).
 class PagedProperties extends PropertyService {
   PagedProperties(this.all) : super(ApiClient());
   final List<PropertyModel> all;
   final List<Map<String, dynamic>> calls = [];
 
   @override
-  Future<PagedResponse<PropertyModel>> getProperties({int page = 0, int size = 20, String? status, String? city, String? type}) async {
-    calls.add({'page': page, 'city': city, 'type': type});
-    final matching = all.where((p) => (type == null || p.type == type) && (city == null || p.city.toLowerCase().contains(city.toLowerCase()))).toList();
+  Future<PagedResponse<PropertyModel>> getProperties(
+      {int page = 0,
+      int size = 20,
+      String? status,
+      String? city,
+      String? type,
+      String? category,
+      double? minPrice,
+      double? maxPrice,
+      int? bedrooms,
+      int? bathrooms,
+      double? minArea,
+      double? maxArea}) async {
+    calls.add({'page': page, 'city': city, 'type': type, 'category': category, 'minPrice': minPrice, 'maxPrice': maxPrice, 'bedrooms': bedrooms, 'minArea': minArea, 'maxArea': maxArea});
+    final matching = all.where((p) {
+      if (type != null && p.type != type) return false;
+      if (city != null && !p.city.toLowerCase().contains(city.toLowerCase())) return false;
+      if (category != null && (p.category ?? 'FOR_SALE').toUpperCase() != category) return false;
+      if (minPrice != null && p.price < minPrice) return false;
+      if (maxPrice != null && p.price > maxPrice) return false;
+      if (bedrooms != null && p.bedrooms < bedrooms) return false;
+      if (bathrooms != null && p.bathrooms < bathrooms) return false;
+      if (minArea != null && p.area < minArea) return false;
+      if (maxArea != null && p.area > maxArea) return false;
+      return true;
+    }).toList();
     final start = page * size;
     final content = start >= matching.length ? <PropertyModel>[] : matching.sublist(start, (start + size).clamp(0, matching.length));
     return PagedResponse(content: content, totalElements: matching.length, totalPages: (matching.length / size).ceil(), number: page, size: size, last: start + size >= matching.length);
@@ -59,7 +83,7 @@ void main() {
   });
 
   group('filters', () {
-    test('what the server does not filter is checked on the phone', () {
+    test('matches() narrows the search results, which the server does not filter', () {
       const f = PropertyFilters(offer: 'FOR_RENTAL', minPrice: 5000, maxPrice: 20000, bedrooms: 2);
       expect(f.matches(prop('a', price: 12000, beds: 3, category: 'FOR_RENTAL')), isTrue);
       expect(f.matches(prop('b', price: 12000, beds: 1, category: 'FOR_RENTAL')), isFalse); // too few bedrooms
@@ -71,27 +95,43 @@ void main() {
       expect(f.sheetCount, 4);
     });
 
-    test('a narrow filter reads on through the pages until a screenful matches', () async {
-      // 30 properties; only every tenth is for rent.
+    test('the server filters, so the matches come back in one page', () async {
+      // 30 properties; only every tenth is for rent. The server returns just those.
       final service = PagedProperties([for (var i = 0; i < 30; i++) prop('p$i', category: i % 10 == 0 ? 'FOR_RENTAL' : 'FOR_SALE')]);
       final notifier = PropertyNotifier(service);
       await notifier.applyFilters(const PropertyFilters(offer: 'FOR_RENTAL'));
       expect(notifier.state.properties.map((p) => p.id), ['p0', 'p10', 'p20']);
-      expect(service.calls.length, 3); // it did not stop at the first, nearly empty page
+      expect(service.calls.length, 1); // one page held every match, no reading on
+      expect(service.calls.single['category'], 'FOR_RENTAL');
       expect(notifier.state.hasMore, isFalse);
     });
 
-    test('changing one filter keeps the others; city and type go to the server', () async {
+    test('changing one filter keeps the others; all of them go to the server', () async {
       final service = PagedProperties([prop('a', city: 'Adama', type: 'VILLA', price: 9000000), prop('b', city: 'Adama', type: 'VILLA', price: 2000000), prop('c')]);
       final notifier = PropertyNotifier(service);
       await notifier.applyFilters(const PropertyFilters().withSheet(city: 'Adama', maxPrice: 5000000));
       await notifier.applyFilters(notifier.state.filters.withType('Villa'));
-      expect(service.calls.last, {'page': 0, 'city': 'Adama', 'type': 'VILLA'});
+      expect(service.calls.last['city'], 'Adama');
+      expect(service.calls.last['type'], 'VILLA');
+      expect(service.calls.last['maxPrice'], 5000000);
       expect(notifier.state.properties.single.id, 'b');
       expect(notifier.state.filters.maxPrice, 5000000);
       // Clearing the sheet clears the price too.
       await notifier.applyFilters(notifier.state.filters.withSheet());
       expect(notifier.state.properties.map((p) => p.id), ['a', 'b']);
+    });
+
+    test('the area bounds reach the server', () async {
+      final service = PagedProperties([
+        PropertyModel.fromJson({'id': 'small', 'title': 'Small', 'type': 'APARTMENT', 'status': 'AVAILABLE', 'priceETB': 1000000, 'city': 'Addis Ababa', 'area': 60}),
+        PropertyModel.fromJson({'id': 'mid', 'title': 'Mid', 'type': 'APARTMENT', 'status': 'AVAILABLE', 'priceETB': 1000000, 'city': 'Addis Ababa', 'area': 150}),
+        PropertyModel.fromJson({'id': 'big', 'title': 'Big', 'type': 'APARTMENT', 'status': 'AVAILABLE', 'priceETB': 1000000, 'city': 'Addis Ababa', 'area': 400}),
+      ]);
+      final notifier = PropertyNotifier(service);
+      await notifier.applyFilters(const PropertyFilters().withSheet(minArea: 100, maxArea: 200));
+      expect(notifier.state.properties.map((p) => p.id), ['mid']);
+      expect(service.calls.last['minArea'], 100);
+      expect(service.calls.last['maxArea'], 200);
     });
 
     test('a failed "load more" keeps what is listed', () async {

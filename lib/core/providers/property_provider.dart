@@ -15,8 +15,9 @@ final propertyServiceProvider = Provider<PropertyService>((ref) {
 /// was). The server's names for them are in `backendType` below.
 const propertyTypeChoices = ['All', 'House', 'Apartment', 'Villa', 'Condo', 'Townhouse', 'Land', 'Shop'];
 
-/// The server filters by city and type only; the offer, the price and the room counts are
-/// checked here, on the properties it returns.
+/// The server does all of this narrowing in the database, so the whole catalogue is considered,
+/// not only the rows one page happened to load. [matches] repeats it for the search endpoint,
+/// which does not take these filters.
 class PropertyFilters {
   final String? search;
 
@@ -31,18 +32,67 @@ class PropertyFilters {
   final int? bedrooms;
   final int? bathrooms;
 
-  const PropertyFilters({this.search, this.type, this.offer, this.city, this.minPrice, this.maxPrice, this.bedrooms, this.bathrooms});
+  /// The living area in square metres, as a lower and an upper bound.
+  final double? minArea;
+  final double? maxArea;
+
+  const PropertyFilters(
+      {this.search,
+      this.type,
+      this.offer,
+      this.city,
+      this.minPrice,
+      this.maxPrice,
+      this.bedrooms,
+      this.bathrooms,
+      this.minArea,
+      this.maxArea});
 
   PropertyFilters withSearch(String? value) => PropertyFilters(
-      search: value, type: type, offer: offer, city: city, minPrice: minPrice, maxPrice: maxPrice, bedrooms: bedrooms, bathrooms: bathrooms);
+      search: value,
+      type: type,
+      offer: offer,
+      city: city,
+      minPrice: minPrice,
+      maxPrice: maxPrice,
+      bedrooms: bedrooms,
+      bathrooms: bathrooms,
+      minArea: minArea,
+      maxArea: maxArea);
 
   PropertyFilters withType(String? value) => PropertyFilters(
-      search: search, type: value, offer: offer, city: city, minPrice: minPrice, maxPrice: maxPrice, bedrooms: bedrooms, bathrooms: bathrooms);
+      search: search,
+      type: value,
+      offer: offer,
+      city: city,
+      minPrice: minPrice,
+      maxPrice: maxPrice,
+      bedrooms: bedrooms,
+      bathrooms: bathrooms,
+      minArea: minArea,
+      maxArea: maxArea);
 
   /// Replaces everything the filter sheet sets; search and type are kept.
-  PropertyFilters withSheet({String? offer, String? city, double? minPrice, double? maxPrice, int? bedrooms, int? bathrooms}) =>
+  PropertyFilters withSheet(
+          {String? offer,
+          String? city,
+          double? minPrice,
+          double? maxPrice,
+          int? bedrooms,
+          int? bathrooms,
+          double? minArea,
+          double? maxArea}) =>
       PropertyFilters(
-          search: search, type: type, offer: offer, city: city, minPrice: minPrice, maxPrice: maxPrice, bedrooms: bedrooms, bathrooms: bathrooms);
+          search: search,
+          type: type,
+          offer: offer,
+          city: city,
+          minPrice: minPrice,
+          maxPrice: maxPrice,
+          bedrooms: bedrooms,
+          bathrooms: bathrooms,
+          minArea: minArea,
+          maxArea: maxArea);
 
   /// Map the chip label to the backend property type; null for "All".
   String? get backendType {
@@ -73,8 +123,16 @@ class PropertyFilters {
   bool get hasSearch => search != null && search!.trim().isNotEmpty;
 
   /// How many of the filter sheet's choices are set (the type chips and search are not counted).
-  int get sheetCount =>
-      [offer, (city ?? '').trim().isEmpty ? null : city, minPrice, maxPrice, bedrooms, bathrooms].where((v) => v != null).length;
+  int get sheetCount => [
+        offer,
+        (city ?? '').trim().isEmpty ? null : city,
+        minPrice,
+        maxPrice,
+        bedrooms,
+        bathrooms,
+        minArea,
+        maxArea
+      ].where((v) => v != null).length;
 
   bool matches(PropertyModel p) {
     final t = backendType;
@@ -87,6 +145,8 @@ class PropertyFilters {
     if (maxPrice != null && p.price > maxPrice!) return false;
     if (bedrooms != null && p.bedrooms < bedrooms!) return false;
     if (bathrooms != null && p.bathrooms < bathrooms!) return false;
+    if (minArea != null && p.area < minArea!) return false;
+    if (maxArea != null && p.area > maxArea!) return false;
     return true;
   }
 }
@@ -165,6 +225,8 @@ class PropertyNotifier extends StateNotifier<PropertyState> {
     double? maxPrice,
     int? bedrooms,
     int? bathrooms,
+    double? minArea,
+    double? maxArea,
   }) =>
       applyFilters(PropertyFilters(
         search: searchTerm,
@@ -175,6 +237,8 @@ class PropertyNotifier extends StateNotifier<PropertyState> {
         maxPrice: maxPrice,
         bedrooms: bedrooms,
         bathrooms: bathrooms,
+        minArea: minArea,
+        maxArea: maxArea,
       ));
 
   Future<void> applyFilters(PropertyFilters filters) async {
@@ -212,6 +276,13 @@ class PropertyNotifier extends StateNotifier<PropertyState> {
         size: pageSize,
         city: (filters.city ?? '').trim().isEmpty ? null : filters.city!.trim(),
         type: filters.backendType,
+        category: filters.offer,
+        minPrice: filters.minPrice,
+        maxPrice: filters.maxPrice,
+        bedrooms: filters.bedrooms,
+        bathrooms: filters.bathrooms,
+        minArea: filters.minArea,
+        maxArea: filters.maxArea,
       );
       _nextPage++;
       hasMore = page.hasMore;
