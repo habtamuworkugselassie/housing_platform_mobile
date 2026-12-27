@@ -49,12 +49,17 @@ String? whatsAppLink(String? phone) {
   return digits.length >= 8 ? 'https://wa.me/$digits' : null;
 }
 
-/// A t.me link from a stored Telegram URL or a bare @handle, or null when there is none.
-String? telegramLink(String? telegram) {
+/// A t.me link: a stored Telegram URL or @handle wins; otherwise open a chat by the seller's
+/// phone the way WhatsApp does (https://t.me/+<international number>, which Telegram resolves to
+/// that person when their privacy lets others find them by phone). Null when neither is usable.
+String? telegramLink(String? telegram, {String? phone}) {
   final t = (telegram ?? '').trim();
-  if (t.isEmpty) return null;
-  if (RegExp(r'^https?://', caseSensitive: false).hasMatch(t)) return t;
-  return 'https://t.me/${t.replaceAll(RegExp(r'^@'), '')}';
+  if (t.isNotEmpty) {
+    if (RegExp(r'^https?://', caseSensitive: false).hasMatch(t)) return t;
+    return 'https://t.me/${t.replaceAll(RegExp(r'^@'), '')}';
+  }
+  final digits = (phone ?? '').replaceAll(RegExp(r'[^0-9]'), '');
+  return digits.length >= 8 ? 'https://t.me/+$digits' : null;
 }
 
 Future<void> _openExternal(String url) async {
@@ -66,8 +71,9 @@ Future<void> _openExternal(String url) async {
   }
 }
 
-/// Tap-to-chat buttons: WhatsApp (built from the seller's phone) and Telegram (the stored link).
-/// Nothing shows when the seller has neither. Styled in the app's theme, never a brand colour.
+/// Tap-to-chat buttons: WhatsApp and Telegram, both built from the seller's phone (Telegram prefers
+/// a stored link when there is one). Nothing shows when the seller has neither. Styled in the app's
+/// theme, never a brand colour.
 class ContactChatButtons extends StatelessWidget {
   final String? phone;
   final String? telegramUrl;
@@ -76,7 +82,7 @@ class ContactChatButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wa = whatsAppLink(phone);
-    final tg = telegramLink(telegramUrl);
+    final tg = telegramLink(telegramUrl, phone: phone);
     if (wa == null && tg == null) return const SizedBox.shrink();
     return Wrap(
       spacing: 8,
