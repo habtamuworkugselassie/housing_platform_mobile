@@ -71,6 +71,8 @@ class ExhibitionInfoSection extends ConsumerWidget {
               icon: const Icon(LucideIcons.map, size: 16, color: Colors.white),
               label: const Text('View floor plan', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
               style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: Colors.white,
                 side: BorderSide(color: Colors.white.withValues(alpha: 0.4)),
                 padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
