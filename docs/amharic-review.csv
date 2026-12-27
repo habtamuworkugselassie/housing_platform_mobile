@@ -1987,3 +1987,7 @@ Floor plan,የመሬት ፕላን,new: app visitor floor plan,screen + app bar t
 View floor plan,የመሬት ፕላን ይመልከቱ,new: app visitor floor plan,button on the expo info section,exhibition/widgets/exhibition_info_section,,
 Could not load the floor plan.,የመሬት ፕላኑን መጫን አልተቻለም።,new: app visitor floor plan,error state,exhibition/screens/floor_plan_screen,,
 booths free,ነጻ ቦታዎች,new: app visitor floor plan,count line,exhibition/screens/floor_plan_screen,,
+Search exhibitors by name,ኤግዚቢተሮችን በስም ይፈልጉ,new: floor plan exhibitor search,search field hint,exhibition/screens/floor_plan_screen,,
+Exhibiting here,እዚህ ኤግዚቢት እያደረገ,new: floor plan exhibitor card,card eyebrow,exhibition/screens/floor_plan_screen,,
+No exhibitor by that name on the plan.,በያ ስም በእቅዱ ላይ ኤግዚቢተር የለም።,new: floor plan exhibitor search,no match,exhibition/screens/floor_plan_screen,,
+View company page,የኩባንያውን ገጽ ይመልከቱ,new: floor plan exhibitor card,link to company,exhibition/screens/floor_plan_screen,,

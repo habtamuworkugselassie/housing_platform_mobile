@@ -25,6 +25,12 @@ class BoothPicker extends StatelessWidget {
   /// it, so every booth shows its own type and status. Matches the website's public floor plan.
   final bool readOnly;
 
+  /// On the read-only plan, tapping a booth a confirmed exhibitor holds opens that company.
+  final ValueChanged<Booth>? onReveal;
+
+  /// The booth whose exhibitor is open, so the plan rings it.
+  final String? focusedCode;
+
   const BoothPicker({
     super.key,
     required this.booths,
@@ -36,6 +42,8 @@ class BoothPicker extends StatelessWidget {
     this.onChanged,
     this.onRefused,
     this.readOnly = false,
+    this.onReveal,
+    this.focusedCode,
   });
 
   static const _held = Color(0xFFFCD34D);
@@ -156,16 +164,20 @@ class BoothPicker extends StatelessWidget {
     } else {
       fill = typeFill;
     }
-    final state = picked ? 'picked' : (_isOwn(b) ? 'yours' : (boothStatusLabels[b.status] ?? b.status).toLowerCase());
+    final canReveal = readOnly && b.exhibitorName != null && onReveal != null;
+    final focused = focusedCode != null && focusedCode == b.code;
+    final state = picked
+        ? 'picked'
+        : (b.exhibitorName ?? (_isOwn(b) ? 'yours' : (boothStatusLabels[b.status] ?? b.status).toLowerCase()));
     return Semantics(
-      button: !readOnly,
+      button: !readOnly || canReveal,
       selected: picked,
-      enabled: readOnly || _canPick(b),
+      enabled: readOnly ? canReveal : _canPick(b),
       label: '${b.code}, ${boothTypeLabels[b.boothType] ?? b.boothType}, $state',
       excludeSemantics: true,
       child: GestureDetector(
         key: Key('booth-${b.code}'),
-        onTap: readOnly ? null : () => _toggle(b),
+        onTap: readOnly ? (canReveal ? () => onReveal!(b) : null) : () => _toggle(b),
         child: Container(
           width: 54,
           height: 40,
@@ -174,8 +186,10 @@ class BoothPicker extends StatelessWidget {
             color: fill,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: picked ? AppTheme.brandPanel : (_eligible(b) || !b.available ? typeBorder : AppTheme.borderColor),
-              width: picked || b.boothType != 'STANDARD' ? 2 : 1,
+              color: focused
+                  ? AppTheme.primaryColorDark
+                  : (picked ? AppTheme.brandPanel : (_eligible(b) || !b.available ? typeBorder : AppTheme.borderColor)),
+              width: focused ? 3 : (picked || b.boothType != 'STANDARD' ? 2 : 1),
             ),
           ),
           child: Text(b.code, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: text)),

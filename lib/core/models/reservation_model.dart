@@ -108,6 +108,13 @@ class Booth {
   final double priceEtb;
   final String status; // AVAILABLE | HELD | SOLD | BLOCKED
 
+  /// The confirmed exhibitor holding this booth on the public plan, so a visitor can find a
+  /// company. Null for an available booth; slug/logo may be null for a contact-only reservation.
+  final String? exhibitorId;
+  final String? exhibitorName;
+  final String? exhibitorSlug;
+  final String? exhibitorLogoUrl;
+
   const Booth({
     required this.code,
     this.block = '',
@@ -117,6 +124,10 @@ class Booth {
     this.sizeSqm = 0,
     this.priceEtb = 0,
     this.status = 'AVAILABLE',
+    this.exhibitorId,
+    this.exhibitorName,
+    this.exhibitorSlug,
+    this.exhibitorLogoUrl,
   });
 
   factory Booth.fromJson(Map<String, dynamic> j) => Booth(
@@ -128,6 +139,10 @@ class Booth {
         sizeSqm: _d(j['sizeSqm']).toInt(),
         priceEtb: _d(j['priceEtb']),
         status: _s(j['status']) ?? 'AVAILABLE',
+        exhibitorId: _s(j['exhibitorId']),
+        exhibitorName: _s(j['exhibitorName']),
+        exhibitorSlug: _s(j['exhibitorSlug']),
+        exhibitorLogoUrl: _s(j['exhibitorLogoUrl']),
       );
 
   bool get available => status == 'AVAILABLE';

@@ -5530,6 +5530,12 @@
   ]
  },
  {
+  "text": "No exhibitor by that name on the plan.",
+  "files": [
+   "lib/features/exhibition/screens/floor_plan_screen.dart"
+  ]
+ },
+ {
   "text": "No exhibitor matches your search.",
   "files": [
    "lib/features/exhibition/screens/exhibitors_screen.dart"
@@ -8622,6 +8628,12 @@
   "text": "Search country or code…",
   "files": [
    "lib/features/auth/widgets/country_code_phone_input.dart"
+  ]
+ },
+ {
+  "text": "Search exhibitors by name",
+  "files": [
+   "lib/features/exhibition/screens/floor_plan_screen.dart"
   ]
  },
  {

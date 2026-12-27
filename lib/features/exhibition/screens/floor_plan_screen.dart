@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/i18n/i18n.dart';
 import '../../../core/i18n/text.dart';
 import '../../../core/models/reservation_model.dart';
 import '../../../core/providers/reservation_provider.dart';
+import '../../../core/theme/theme.dart';
 import '../../../core/widgets/browse_widgets.dart';
+import '../../marketplace/screens/organization_detail_screen.dart';
 import '../widgets/booth_picker.dart';
 
 /// The Expo hall's floor plan for a visitor: the booths, their blocks and the fixtures, read-only
-/// (nothing is pickable here). Mirrors the website's public floor plan. The booths carry a code,
-/// type and status, not the exhibitor's name.
+/// (nothing is pickable here). Mirrors the website's public floor plan. A booth a confirmed
+/// exhibitor holds carries the company's name, so the plan can be searched and the company opened.
 class FloorPlanScreen extends ConsumerStatefulWidget {
   const FloorPlanScreen({super.key});
 
@@ -22,6 +25,8 @@ class _FloorPlanScreenState extends ConsumerState<FloorPlanScreen> {
   BoothMapData? _data;
   bool _loading = false;
   bool _failed = false;
+  String _query = '';
+  String? _focusedCode;
 
   @override
   void initState() {
@@ -42,6 +47,34 @@ class _FloorPlanScreenState extends ConsumerState<FloorPlanScreen> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  List<Booth> get _booths => _data?.booths ?? const [];
+  bool get _hasExhibitors => _booths.any((b) => b.exhibitorName != null);
+
+  Booth? get _focused {
+    if (_focusedCode == null) return null;
+    for (final b in _booths) {
+      if (b.code == _focusedCode && b.exhibitorName != null) return b;
+    }
+    return null;
+  }
+
+  void _onSearch(String q) {
+    final needle = q.trim().toLowerCase();
+    String? first;
+    if (needle.isNotEmpty) {
+      for (final b in _booths) {
+        if ((b.exhibitorName ?? '').toLowerCase().contains(needle)) {
+          first = b.code;
+          break;
+        }
+      }
+    }
+    setState(() {
+      _query = q;
+      _focusedCode = first;
+    });
   }
 
   @override
@@ -65,15 +98,91 @@ class _FloorPlanScreenState extends ConsumerState<FloorPlanScreen> {
                             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 4),
-                          Text(
-                            'Addis Convention Center',
-                            style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
-                          ),
+                          Text('Addis Convention Center', style: TextStyle(fontSize: 13, color: Colors.grey.shade600)),
                           const SizedBox(height: 12),
-                          BoothPicker(booths: data.booths, readOnly: true),
+                          if (_hasExhibitors) ...[
+                            TextField(
+                              onChanged: _onSearch,
+                              decoration: InputDecoration(
+                                isDense: true,
+                                prefixIcon: const Icon(LucideIcons.search, size: 18),
+                                hintText: tr('Search exhibitors by name'),
+                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(999)),
+                              ),
+                            ),
+                            if (_focused != null) ...[
+                              const SizedBox(height: 10),
+                              _ExhibitorCard(booth: _focused!, onClose: () => setState(() => _focusedCode = null)),
+                            ] else if (_query.trim().isNotEmpty) ...[
+                              const SizedBox(height: 8),
+                              Text(
+                                tr('No exhibitor by that name on the plan.'),
+                                style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                              ),
+                            ],
+                            const SizedBox(height: 12),
+                          ],
+                          BoothPicker(
+                            booths: data.booths,
+                            readOnly: true,
+                            focusedCode: _focusedCode,
+                            onReveal: (b) => setState(() => _focusedCode = b.code),
+                          ),
                         ],
                       ),
                     ),
+    );
+  }
+}
+
+/// The opened company: its logo, name, booth and a link to its public page.
+class _ExhibitorCard extends StatelessWidget {
+  final Booth booth;
+  final VoidCallback onClose;
+  const _ExhibitorCard({required this.booth, required this.onClose});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppTheme.violet50,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppTheme.primaryColor.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CompanyLogo(name: booth.exhibitorName ?? '', logoUrl: booth.exhibitorLogoUrl, size: 44),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${tr('Exhibiting here')} · ${booth.code}',
+                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppTheme.primaryColorDark),
+                ),
+                Text(booth.exhibitorName ?? '', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                if (booth.exhibitorId != null)
+                  TextButton(
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 32)),
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => OrganizationDetailScreen(organizationId: booth.exhibitorId!)),
+                    ),
+                    child: Text('${tr('View company page')} →', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  ),
+              ],
+            ),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(LucideIcons.x, size: 18),
+            onPressed: onClose,
+          ),
+        ],
+      ),
     );
   }
 }
