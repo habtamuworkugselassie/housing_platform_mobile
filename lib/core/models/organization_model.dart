@@ -50,6 +50,7 @@ class OrganizationModel {
   final String? linkedinUrl;
   final String? twitterUrl;
   final String? youtubeUrl;
+  final String? telegramUrl;
   final String? description;
   final String? logoUrl;
   final bool verified;
@@ -75,6 +76,7 @@ class OrganizationModel {
     this.linkedinUrl,
     this.twitterUrl,
     this.youtubeUrl,
+    this.telegramUrl,
     this.description,
     this.logoUrl,
     this.verified = false,
@@ -123,6 +125,7 @@ class OrganizationModel {
       linkedinUrl: json['linkedinUrl']?.toString(),
       twitterUrl: json['twitterUrl']?.toString(),
       youtubeUrl: json['youtubeUrl']?.toString(),
+      telegramUrl: json['telegramUrl']?.toString(),
       description: json['description']?.toString(),
       logoUrl: json['logoUrl']?.toString(),
       verified: json['verified'] == true,

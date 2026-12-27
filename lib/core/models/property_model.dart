@@ -69,6 +69,8 @@ class PropertyModel {
   final String? realEstateCompanyId;
   final String? realEstateCompanyName;
   final String? realEstateCompanyPhone;
+  /// The seller's Telegram link (full t.me URL), for a tap-to-chat button.
+  final String? realEstateCompanyTelegramUrl;
   final bool realEstateCompanyVerified;
   /// Verification level from backend: NONE, HALF, FULL. HALF = e.g. docs submitted but numbers missing.
   final String? realEstateCompanyVerificationLevel;
@@ -114,6 +116,7 @@ class PropertyModel {
     this.realEstateCompanyId,
     this.realEstateCompanyName,
     this.realEstateCompanyPhone,
+    this.realEstateCompanyTelegramUrl,
     this.realEstateCompanyVerified = false,
     this.realEstateCompanySample = false,
     this.realEstateCompanyVerificationLevel,
@@ -173,6 +176,7 @@ class PropertyModel {
       realEstateCompanyId: json['realEstateCompanyId']?.toString(),
       realEstateCompanyName: companyName,
       realEstateCompanyPhone: companyPhone,
+      realEstateCompanyTelegramUrl: json['realEstateCompanyTelegramUrl'] as String?,
       realEstateCompanyVerified: json['realEstateCompanyVerified'] as bool? ?? false,
       realEstateCompanySample: json['realEstateCompanySample'] as bool? ?? false,
       realEstateCompanyVerificationLevel: json['realEstateCompanyVerificationLevel'] as String?,

@@ -216,6 +216,7 @@ class CompanyProfile {
   final String? linkedinUrl;
   final String? youtubeUrl;
   final String? twitterUrl;
+  final String? telegramUrl;
   final String? country;
   final double? latitude;
   final double? longitude;
@@ -247,6 +248,7 @@ class CompanyProfile {
     this.linkedinUrl,
     this.youtubeUrl,
     this.twitterUrl,
+    this.telegramUrl,
     this.country,
     this.latitude,
     this.longitude,
@@ -277,6 +279,7 @@ class CompanyProfile {
         linkedinUrl: _str(j['linkedinUrl']),
         youtubeUrl: _str(j['youtubeUrl']),
         twitterUrl: _str(j['twitterUrl']),
+        telegramUrl: _str(j['telegramUrl']),
         country: _str(j['country']),
         latitude: _num(j['latitude']),
         longitude: _num(j['longitude']),
@@ -316,6 +319,7 @@ class CompanyProfileUpdate {
   final String linkedinUrl;
   final String youtubeUrl;
   final String twitterUrl;
+  final String telegramUrl;
   final String country;
   final String registrationNumber;
   final String businessRegistrationNumber;
@@ -336,6 +340,7 @@ class CompanyProfileUpdate {
     this.linkedinUrl = '',
     this.youtubeUrl = '',
     this.twitterUrl = '',
+    this.telegramUrl = '',
     this.country = '',
     this.registrationNumber = '',
     this.businessRegistrationNumber = '',
@@ -357,6 +362,7 @@ class CompanyProfileUpdate {
         'linkedinUrl': linkedinUrl.trim(),
         'youtubeUrl': youtubeUrl.trim(),
         'twitterUrl': twitterUrl.trim(),
+        'telegramUrl': telegramUrl.trim(),
         'country': country.trim(),
         // Never an empty one: the server keeps registration numbers unique.
         if (registrationNumber.trim().isNotEmpty) 'registrationNumber': registrationNumber.trim(),

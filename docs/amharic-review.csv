@@ -1959,3 +1959,5 @@ Business licence,የንግድ ፈቃድ,the website,Written by AI: needs a nativ
 VAT registration,የተጨማሪ እሴት ታክስ (VAT) ምዝገባ,the website,Written by AI: needs a native reader,"workspace/company (company profile: TIN, registration details, documents)",,
 TIN certificate,የTIN የምስክር ወረቀት,the website,Written by AI: needs a native reader,"workspace/company (company profile: TIN, registration details, documents)",,
 Contact seller,ሻጩን ያነጋጥ,new: translated for the app,,property/screens/property_detail_screen,,
+Chat on WhatsApp,በዋትስአፕ ይወያዩ,new: translated for the app,,core/widgets/record_sections,,
+Message on Telegram,በቴሌግረም መልእክት ይላክ,new: translated for the app,,core/widgets/record_sections,,

@@ -423,6 +423,15 @@ class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScr
                       value: org.website!,
                       onTap: () => launchUrl(Uri.parse(org.website!.startsWith('http') ? org.website! : 'https://${org.website}')),
                     ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: ContactChatButtons(
+                      phone: (org.phoneNumbers != null && org.phoneNumbers!.isNotEmpty)
+                          ? org.phoneNumbers!.first.display
+                          : null,
+                      telegramUrl: org.telegramUrl,
+                    ),
+                  ),
                   if (org.hasSocialUrls) ...[
                     const SizedBox(height: 8),
                     Align(

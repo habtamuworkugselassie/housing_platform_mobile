@@ -1640,6 +1640,12 @@
   ]
  },
  {
+  "text": "Chat on WhatsApp",
+  "files": [
+   "lib/core/widgets/record_sections.dart"
+  ]
+ },
+ {
   "text": "Check another reservation",
   "files": [
    "lib/features/exhibition/screens/reservation_status_screen.dart"
@@ -5024,6 +5030,12 @@
   "text": "Message from the buyer",
   "files": [
    "lib/features/workspace/properties/received_purchase_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Message on Telegram",
+  "files": [
+   "lib/core/widgets/record_sections.dart"
   ]
  },
  {
@@ -9351,6 +9363,12 @@
   "files": [
    "lib/features/bids/screens/bid_form_screen.dart",
    "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Telegram",
+  "files": [
+   "lib/features/workspace/company/company_profile_screen.dart"
   ]
  },
  {

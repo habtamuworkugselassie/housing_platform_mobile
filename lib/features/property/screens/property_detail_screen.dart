@@ -381,6 +381,14 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
       ],
       const SectionTitle('Listed by'),
       _companyCard(context),
+      if (whatsAppLink(property.realEstateCompanyPhone) != null ||
+          telegramLink(property.realEstateCompanyTelegramUrl) != null) ...[
+        const SizedBox(height: 10),
+        ContactChatButtons(
+          phone: property.realEstateCompanyPhone,
+          telegramUrl: property.realEstateCompanyTelegramUrl,
+        ),
+      ],
       const SizedBox(height: 16),
       _closingPanel(context),
       const SectionTitle('Reviews'),
