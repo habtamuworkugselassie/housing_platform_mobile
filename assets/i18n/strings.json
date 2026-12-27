@@ -3051,6 +3051,12 @@
   ]
  },
  {
+  "text": "Down payment",
+  "files": [
+   "lib/features/property/widgets/mortgage_estimator.dart"
+  ]
+ },
+ {
   "text": "Download agreement (Amharic)",
   "files": [
    "lib/features/exhibition/screens/reservation_status_screen.dart"
@@ -3510,8 +3516,15 @@
   ]
  },
  {
+  "text": "Estimate your monthly payment",
+  "files": [
+   "lib/features/property/widgets/mortgage_estimator.dart"
+  ]
+ },
+ {
   "text": "Estimated monthly payment",
   "files": [
+   "lib/features/property/widgets/mortgage_estimator.dart",
    "lib/features/workspace/properties/received_purchase_order_detail_screen.dart"
   ]
  },
@@ -3883,6 +3896,12 @@
   "text": "Financing declined",
   "files": [
    "lib/core/models/purchase_model.dart"
+  ]
+ },
+ {
+  "text": "Financing offer",
+  "files": [
+   "lib/features/property/widgets/mortgage_estimator.dart"
   ]
  },
  {
@@ -5136,6 +5155,12 @@
   "text": "More properties from {1}",
   "files": [
    "lib/features/property/screens/property_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Mortgage",
+  "files": [
+   "lib/features/property/widgets/mortgage_estimator.dart"
   ]
  },
  {
@@ -7974,6 +7999,7 @@
  {
   "text": "Repayment period",
   "files": [
+   "lib/features/property/widgets/mortgage_estimator.dart",
    "lib/features/purchase/screens/purchase_order_detail_screen.dart"
   ]
  },
@@ -9913,6 +9939,12 @@
   "text": "This email was already registered, so here is the badge it already had.",
   "files": [
    "lib/features/exhibition/screens/visitor_badge_screen.dart"
+  ]
+ },
+ {
+  "text": "This is an estimate. The bank sets the final rate and terms.",
+  "files": [
+   "lib/features/property/widgets/mortgage_estimator.dart"
   ]
  },
  {

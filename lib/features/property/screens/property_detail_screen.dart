@@ -26,6 +26,7 @@ import '../../../core/widgets/record_sections.dart';
 import '../../marketplace/screens/listing_detail_screen.dart' show FactRows;
 import '../../marketplace/screens/organization_detail_screen.dart';
 import '../../marketplace/widgets/property_card.dart';
+import '../widgets/mortgage_estimator.dart';
 import '../../purchase/screens/purchase_order_screen.dart';
 import '../../saved/save_button.dart';
 import 'building_detail_screen.dart';
@@ -366,6 +367,9 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
       if (_offers.isNotEmpty) ...[
         const SectionTitle('Financing offers'),
         FinancingOffersList(_offers),
+        // A monthly estimate from the real offers — a sale only, never a rental.
+        if ((property.category ?? '').toUpperCase() != 'FOR_RENTAL')
+          MortgageEstimator(price: property.priceETB, offers: _offers),
       ],
       if (property.address.isNotEmpty || (property.latitude != null && property.longitude != null)) ...[
         const SectionTitle('Location'),
