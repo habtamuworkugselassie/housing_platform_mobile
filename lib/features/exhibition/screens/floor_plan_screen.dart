@@ -254,30 +254,53 @@ class _ExhibitorRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(
-          color: active ? AppTheme.violet50 : null,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            CompanyLogo(name: exhibitor.name, logoUrl: exhibitor.logoUrl, size: 34),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(exhibitor.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
-                  Text(exhibitor.codes.join(', '), style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
-                ],
-              ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: active ? AppTheme.violet50 : AppTheme.surfaceColor,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: active ? AppTheme.primaryColor : AppTheme.borderColor, width: active ? 1.4 : 1),
             ),
-            Icon(LucideIcons.mapPin, size: 15, color: Colors.grey.shade400),
-          ],
+            child: Row(
+              children: [
+                CompanyLogo(name: exhibitor.name, logoUrl: exhibitor.logoUrl, size: 38),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(exhibitor.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis),
+                      const SizedBox(height: 5),
+                      Wrap(
+                        spacing: 4,
+                        runSpacing: 4,
+                        children: [
+                          for (final code in exhibitor.codes)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: AppTheme.violet100,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(code, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppTheme.primaryColorDark)),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Icon(LucideIcons.mapPin, size: 16, color: active ? AppTheme.primaryColor : AppTheme.textMuted),
+              ],
+            ),
+          ),
         ),
       ),
     );
