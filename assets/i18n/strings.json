@@ -1733,6 +1733,12 @@
   ]
  },
  {
+  "text": "Choose a package with booths above, then pick your stands on the hall plan here.",
+  "files": [
+   "lib/features/exhibition/screens/reserve_package_screen.dart"
+  ]
+ },
+ {
   "text": "Choose a reason.",
   "files": [
    "lib/core/widgets/report_sheet.dart"
@@ -6867,6 +6873,12 @@
   "text": "Pick at least two listings to compare.",
   "files": [
    "lib/features/marketplace/screens/compare_screen.dart"
+  ]
+ },
+ {
+  "text": "Pick your booths",
+  "files": [
+   "lib/features/exhibition/screens/reserve_package_screen.dart"
   ]
  },
  {

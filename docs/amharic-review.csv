@@ -1993,3 +1993,5 @@ No exhibitor by that name on the plan.,በያ ስም በእቅዱ ላይ ኤግ�
 View company page,የኩባንያውን ገጽ ይመልከቱ,new: floor plan exhibitor card,link to company,exhibition/screens/floor_plan_screen,,
 Exhibitors,ኤግዚቢተሮች,new: app floor plan exhibitor list,list heading,exhibition/screens/floor_plan_screen,,
 Pinch to zoom, drag to move,ለማጉላት ያጥቁ፣ ለማንቀሳቀስ ይጎቱ,new: app floor plan hint,map hint,exhibition/screens/floor_plan_screen,,
+Pick your booths,ዳሶችዎን ይምረጡ,new: translated for the app,Section title on the reserve page's booth-picking step,exhibition/screens/reserve_package_screen,,
+"Choose a package with booths above, then pick your stands on the hall plan here.",ከላይ ዳሶች ያሉት ፓኬጅ ይምረጡ፣ ከዚያም ዳሶችዎን በዚህ የአዳራሽ ዕቅድ ላይ ይምረጡ።,new: translated for the app,Hint shown before a package is selected,exhibition/screens/reserve_package_screen,,

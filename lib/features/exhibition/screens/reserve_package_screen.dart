@@ -330,7 +330,15 @@ class _ReservePackageScreenState extends ConsumerState<ReservePackageScreen> {
             onTap: () => _choose(p),
           ),
         ),
-      if (pkg != null && pkg.boothsIncluded > 0) ..._boothSection(pkg),
+      if (pkg != null && pkg.boothsIncluded > 0)
+        ..._boothSection(pkg)
+      else if (packages.any((p) => p.boothsIncluded > 0)) ...[
+        const SectionTitle('Pick your booths'),
+        const Text(
+          'Choose a package with booths above, then pick your stands on the hall plan here.',
+          style: TextStyle(color: AppTheme.textSecondary, fontSize: 12, height: 1.4),
+        ),
+      ],
       const SectionTitle('Who is the agreement for?'),
       TextField(
         key: const Key('reserve-company'),
