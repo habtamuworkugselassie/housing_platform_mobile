@@ -54,11 +54,27 @@ class _Placed {
   _Placed(this.b, this.x, this.y, this.w, this.h);
 }
 
+/// Font family for the painter's fixture labels. Null in the app (the platform default, matching
+/// the booth-code widgets); tests set it so the off-screen render paints real glyphs, not boxes.
+@visibleForTesting
+String? debugHallMapFont;
+
 class _HallMapState extends State<HallMap> with SingleTickerProviderStateMixin {
   final _controller = TransformationController();
   late final AnimationController _anim = AnimationController(vsync: this, duration: const Duration(milliseconds: 320));
   Animation<Matrix4>? _tween;
   Size _viewport = Size.zero;
+  bool _didCenter = false;
+
+  /// Open with the plan centred in the view, not flush to the left edge.
+  void _centerInitial() {
+    if (_didCenter || _viewport == Size.zero) return;
+    _didCenter = true;
+    const contentW = _w * _ds, contentH = _h * _ds;
+    final tx = (_viewport.width - contentW) / 2;
+    final ty = _viewport.height.isFinite && _viewport.height > contentH ? (_viewport.height - contentH) / 2 : 0.0;
+    _controller.value = Matrix4.identity()..translate(tx, ty);
+  }
 
   @override
   void initState() {
@@ -119,6 +135,7 @@ class _HallMapState extends State<HallMap> with SingleTickerProviderStateMixin {
     return LayoutBuilder(
       builder: (context, constraints) {
         _viewport = Size(constraints.maxWidth, constraints.maxHeight.isFinite ? constraints.maxHeight : _h * _ds);
+        if (!_didCenter) WidgetsBinding.instance.addPostFrameCallback((_) => _centerInitial());
         return InteractiveViewer(
           transformationController: _controller,
           constrained: false,
@@ -189,8 +206,11 @@ class _BoothTile extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: fill,
-          borderRadius: BorderRadius.circular(3),
+          borderRadius: BorderRadius.circular(4.5),
           border: Border.all(color: border, width: focused ? 2.5 : (named || booth.boothType != 'STANDARD' ? 1.4 : 0.8)),
+          boxShadow: (named || focused)
+              ? [BoxShadow(color: const Color(0xFF6D28D9).withValues(alpha: focused ? 0.28 : 0.16), blurRadius: focused ? 5 : 3, offset: const Offset(0, 1))]
+              : null,
         ),
         child: Stack(
           children: [
@@ -218,7 +238,7 @@ class _BoothTile extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 1),
                 child: Text(
                   booth.code,
-                  style: TextStyle(fontSize: 6.5, fontWeight: FontWeight.w700, color: text),
+                  style: TextStyle(fontSize: 7, fontWeight: FontWeight.w800, color: text, height: 1),
                 ),
               ),
             ),
@@ -247,36 +267,58 @@ class _HallPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
 
-    void box(double x, double y, double w, double h, Color fill, [Color? stroke]) {
-      final r = RRect.fromRectAndRadius(Rect.fromLTWH(x, y, w, h), const Radius.circular(2));
+    void box(double x, double y, double w, double h, Color fill, [Color? stroke, double radius = 7]) {
+      final r = RRect.fromRectAndRadius(Rect.fromLTWH(x, y, w, h), Radius.circular(radius));
       canvas.drawRRect(r, fillP..color = fill);
       if (stroke != null) canvas.drawRRect(r, strokeP..color = stroke);
     }
 
-    void label(String t, double cx, double cy, Color color, double fs, FontWeight fw) {
+    void label(String t, double cx, double cy, Color color, double fs, FontWeight fw, [double spacing = 0]) {
       final tp = TextPainter(
-        text: TextSpan(text: t, style: TextStyle(color: color, fontSize: fs, fontWeight: fw)),
+        text: TextSpan(text: t, style: TextStyle(color: color, fontSize: fs, fontWeight: fw, letterSpacing: spacing, fontFamily: debugHallMapFont)),
         textDirection: TextDirection.ltr,
       )..layout();
       tp.paint(canvas, Offset(cx - tp.width / 2, cy - tp.height / 2));
     }
 
-    box(0, 0, _w, _h, const Color(0xFFFAF9FD), const Color(0xFFD9D2EA));
-    const topW = _w - 2 * _pad;
-    box(_pad, _pad, topW, _topH, const Color(0xFFEFEAF8), const Color(0xFFD9D2EA));
-    label('Main entrance · Registration lobby', _pad + topW / 2, _pad + _topH / 2, const Color(0xFF5B4B85), 9, FontWeight.w700);
-    box(_pad, _pad + _topH + 6, _sideW, _leftFeatureH, const Color(0xFFEFEAF8), const Color(0xFFD9D2EA));
-    label('Feature area', _pad + _sideW / 2, _pad + _topH + 6 + _leftFeatureH / 2, const Color(0xFF5B4B85), 8, FontWeight.w400);
-    box(_pad, _h - _pad - _stageH, _sideW, _stageH, const Color(0xFF2E1065));
-    label('Stage', _pad + _sideW / 2, _h - _pad - _stageH / 2, const Color(0xFFFDE047), 9, FontWeight.w700);
-    box(_w - _pad - _sideW, _pad + _topH + 6, _sideW, _aidH, const Color(0xFFFFF1F2), const Color(0xFFFECDD3));
-    label('First aid', _w - _pad - _sideW / 2, _pad + _topH + 6 + _aidH / 2, const Color(0xFFBE123C), 9, FontWeight.w700);
-    box(_w - _pad - _sideW, _h - _pad - _stageH, _sideW, _stageH, const Color(0xFFEFEAF8), const Color(0xFFD9D2EA));
-    label('Cafeteria', _w - _pad - _sideW / 2, _h - _pad - _stageH / 2, const Color(0xFF5B4B85), 8, FontWeight.w400);
+    // Hall floor.
+    box(0, 0, _w, _h, const Color(0xFFFBFAFE), const Color(0xFFE4DEF2), 16);
 
+    // Shaded zones behind each block, so the grid reads as organised halls A–D.
     final colX = _columnX();
+    final zones = [
+      (colX[1]!, colX[2]! + _cell, const Color(0xFFF3F0FE)),
+      (colX[3]!, colX[5]! + _cell, const Color(0xFFFCFBFE)),
+      (colX[6]!, colX[8]! + _cell, const Color(0xFFF3F0FE)),
+      (colX[9]!, colX[10]! + _cell, const Color(0xFFFCFBFE)),
+    ];
+    for (final z in zones) {
+      box(z.$1 - 5, _gridY - 7, z.$2 - z.$1 + 10, _gridH + 14, z.$3, null, 12);
+    }
+
+    const topW = _w - 2 * _pad;
+    // Top lobby band.
+    box(_pad, _pad, topW, _topH, const Color(0xFFEDE9FE), const Color(0xFFD6CCF5), 9);
+    label('MAIN ENTRANCE · REGISTRATION LOBBY', _pad + topW / 2, _pad + _topH / 2, const Color(0xFF6D28D9), 8.5, FontWeight.w700, 0.6);
+    // Feature area.
+    box(_pad, _pad + _topH + 6, _sideW, _leftFeatureH, const Color(0xFFF1EDFB), const Color(0xFFDDD6FE), 9);
+    label('Feature area', _pad + _sideW / 2, _pad + _topH + 6 + _leftFeatureH / 2, const Color(0xFF6B5B9A), 8, FontWeight.w500);
+    // Stage.
+    box(_pad, _h - _pad - _stageH, _sideW, _stageH, const Color(0xFF2E1065), const Color(0xFF4C1D95), 9);
+    label('STAGE', _pad + _sideW / 2, _h - _pad - _stageH / 2, const Color(0xFFF4C977), 9.5, FontWeight.w800, 0.8);
+    // First aid.
+    box(_w - _pad - _sideW, _pad + _topH + 6, _sideW, _aidH, const Color(0xFFFFF1F2), const Color(0xFFFBCFD5), 9);
+    label('First aid', _w - _pad - _sideW / 2, _pad + _topH + 6 + _aidH / 2, const Color(0xFFBE123C), 8.5, FontWeight.w700);
+    // Cafeteria & lounge.
+    box(_w - _pad - _sideW, _h - _pad - _stageH, _sideW, _stageH, const Color(0xFFFFF7ED), const Color(0xFFFBD9A8), 9);
+    label('Cafeteria', _w - _pad - _sideW / 2, _h - _pad - _stageH / 2, const Color(0xFF94631C), 8, FontWeight.w600);
+
+    // Block header pills A–D under the grid.
     final blocks = {'A': (colX[1]! + _cell + _gap / 2), 'B': (colX[4]! + _cell / 2), 'C': (colX[7]! + _cell / 2), 'D': (colX[9]! + _cell + _gap / 2)};
-    blocks.forEach((name, x) => label(name, x, _gridY + _gridH + 9, const Color(0xFF6D28D9), 10, FontWeight.w800));
+    blocks.forEach((name, x) {
+      box(x - 10, _gridY + _gridH + 3, 20, 14, const Color(0xFFEDE9FE), const Color(0xFFD6CCF5), 7);
+      label(name, x, _gridY + _gridH + 10, const Color(0xFF6D28D9), 9.5, FontWeight.w800);
+    });
   }
 
   @override
