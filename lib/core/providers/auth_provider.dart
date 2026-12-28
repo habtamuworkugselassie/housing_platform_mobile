@@ -216,6 +216,20 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
+  /// Onboarding only: a brand-new social account sets its workspace role (and the approved company
+  /// it joins). Throws on the server's refusal so the screen can show it.
+  Future<AuthResponse> chooseRole(String role, {String? organizationId}) async {
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      final user = await _authService.chooseRole(role, organizationId: organizationId);
+      state = state.copyWith(isLoading: false, user: user);
+      return user;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: e.toString());
+      rethrow;
+    }
+  }
+
   Future<void> logout() async {
     state = state.copyWith(isLoading: true);
     await _authService.logout();

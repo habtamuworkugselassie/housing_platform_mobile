@@ -11,6 +11,7 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/custom_back_button.dart';
 import '../widgets/country_code_phone_input.dart';
 import '../widgets/google_sign_in_button.dart';
+import 'onboarding_role_screen.dart';
 import '../../marketplace/screens/root_screen.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../core/providers/root_tab_provider.dart';
@@ -70,6 +71,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     _regPhoneController.dispose();
     _regPasswordController.dispose();
     super.dispose();
+  }
+
+  /// After a Google/Apple sign-in: a brand-new account picks its workspace role first, then enters.
+  Future<void> _afterSignIn(AuthResponse auth) async {
+    if (auth.newUser) {
+      await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const OnboardingRoleScreen()),
+      );
+    }
+    if (mounted) _enterApp();
   }
 
   /// After signing in or registering: back to where the reader was, not to a fresh home screen.
@@ -229,7 +240,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
       child: _FormCard(
         children: [
-          GoogleSignInButton(enabled: !loading, onSignedIn: (_) => _enterApp()),
+          GoogleSignInButton(enabled: !loading, onSignedIn: _afterSignIn),
           _SegmentedPill(
             labels: const ['Email', 'Phone number'],
             selected: _loginWithEmail ? 0 : 1,
@@ -309,7 +320,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
       child: _FormCard(
         children: [
-          GoogleSignInButton(enabled: !loading, onSignedIn: (_) => _enterApp()),
+          GoogleSignInButton(enabled: !loading, onSignedIn: _afterSignIn),
           Row(
             children: [
               Expanded(
