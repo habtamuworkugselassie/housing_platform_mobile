@@ -11,6 +11,10 @@ class AuthResponse {
   final List<String> roles;
   final List<String> scopes;
 
+  /// True only when this sign-in just created the account, so a brand-new social user is offered
+  /// the workspace-role step. A returning account is false and goes straight in.
+  final bool newUser;
+
   const AuthResponse({
     required this.accessToken,
     required this.tokenType,
@@ -23,6 +27,7 @@ class AuthResponse {
     this.phoneNumber,
     required this.roles,
     required this.scopes,
+    this.newUser = false,
   });
 
   factory AuthResponse.fromJson(Map<String, dynamic> json) {
@@ -38,6 +43,7 @@ class AuthResponse {
       phoneNumber: json['phoneNumber'] as String?,
       roles: List<String>.from(json['roles'] ?? []),
       scopes: List<String>.from(json['scopes'] ?? []),
+      newUser: json['newUser'] as bool? ?? false,
     );
   }
 

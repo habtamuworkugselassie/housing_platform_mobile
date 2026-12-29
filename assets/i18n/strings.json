@@ -1764,6 +1764,12 @@
   ]
  },
  {
+  "text": "Choose your role so we can set up the right workspace. Our team can change this for you later.",
+  "files": [
+   "lib/features/auth/screens/onboarding_role_screen.dart"
+  ]
+ },
+ {
   "text": "City",
   "files": [
    "lib/features/marketplace/widgets/filter_bottom_sheet.dart",
@@ -2152,6 +2158,7 @@
  {
   "text": "Continue",
   "files": [
+   "lib/features/auth/screens/onboarding_role_screen.dart",
    "lib/features/purchase/widgets/balance_section.dart"
   ]
  },
@@ -4304,6 +4311,12 @@
   ]
  },
  {
+  "text": "How will you use Ethio Build Connect?",
+  "files": [
+   "lib/features/auth/screens/onboarding_role_screen.dart"
+  ]
+ },
+ {
   "text": "How you will do the work",
   "files": [
    "lib/features/bids/screens/bid_form_screen.dart"
@@ -5384,6 +5397,12 @@
   "text": "Next steps",
   "files": [
    "lib/features/purchase/screens/purchase_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Next you register or join your company on the website. An administrator approves it before it appears in the directory.",
+  "files": [
+   "lib/features/auth/screens/onboarding_role_screen.dart"
   ]
  },
  {
@@ -6973,6 +6992,12 @@
    "lib/features/workspace/banking/credit_products_screen.dart",
    "lib/features/workspace/construction/project_detail_screen.dart",
    "lib/features/workspace/construction/projects_screen.dart"
+  ]
+ },
+ {
+  "text": "Please choose how you will use Ethio Build Connect.",
+  "files": [
+   "lib/features/auth/screens/onboarding_role_screen.dart"
   ]
  },
  {
@@ -11277,7 +11302,8 @@
  {
   "text": "Your account",
   "files": [
-   "lib/features/auth/screens/auth_screen.dart"
+   "lib/features/auth/screens/auth_screen.dart",
+   "lib/features/auth/screens/onboarding_role_screen.dart"
   ]
  },
  {

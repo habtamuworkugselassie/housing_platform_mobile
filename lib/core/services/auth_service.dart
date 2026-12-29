@@ -56,6 +56,18 @@ class AuthService {
     return authResponse;
   }
 
+  /// Sets the workspace role a brand-new social account chose during onboarding, and (optionally)
+  /// links the approved company it joins. The server reissues tokens with the new role.
+  Future<AuthResponse> chooseRole(String role, {String? organizationId}) async {
+    final response = await _apiClient.post('/auth/choose-role', data: {
+      'role': role,
+      if (organizationId != null && organizationId.isNotEmpty) 'organizationId': organizationId,
+    });
+    final authResponse = AuthResponse.fromJson(response.data);
+    await _saveTokens(authResponse);
+    return authResponse;
+  }
+
   Future<void> logout() async {
     try {
       await _apiClient.post('/auth/logout');
