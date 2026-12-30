@@ -11,7 +11,9 @@ import '../../../core/models/order_model.dart';
 import '../../../core/models/seller_model.dart';
 import '../../../core/widgets/legal_links.dart';
 import '../../../core/providers/auth_provider.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/providers/seller_provider.dart';
+import '../../../core/services/join_request_service.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/action_buttons.dart';
 import '../../../core/widgets/browse_widgets.dart';
@@ -117,6 +119,10 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                 children: [
                   _header(access, orgState),
+                  if (ref.watch(myJoinRequestProvider).valueOrNull != null) ...[
+                    const SizedBox(height: 12),
+                    _pendingBanner(ref.watch(myJoinRequestProvider).valueOrNull!),
+                  ],
                   if (orgState.hasError) ...[
                     const SizedBox(height: 10),
                     InlineError(failureText(orgState.error!, 'Could not load your company. Pull down to try again.')),
@@ -206,6 +212,77 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
           ),
         ]),
       );
+
+  /// Waiting for the company's admin to approve this account: browse only, nothing can change.
+  Widget _pendingBanner(JoinRequest r) {
+    return Container(
+      key: const Key('workspace-pending-banner'),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFEF3C7),
+        borderRadius: BorderRadius.circular(AppTheme.radiusPanel),
+        border: Border.all(color: const Color(0xFFF2C94C)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(LucideIcons.hourglass, size: 18, color: AppTheme.goldText),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text('Your request to join this company is waiting for approval.',
+                  style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF8A6D00), height: 1.35)),
+            ),
+          ]),
+          if (r.organizationName != null) ...[
+            const SizedBox(height: 4),
+            Padding(
+              padding: const EdgeInsets.only(left: 26),
+              child: Text(r.organizationName!, style: const TextStyle(fontSize: 13, color: Color(0xFF8A6D00), fontWeight: FontWeight.w600)),
+            ),
+          ],
+          const Padding(
+            padding: EdgeInsets.only(left: 26, top: 4),
+            child: Text("You can look around the workspace but not make changes until the company's admin approves you.",
+                style: TextStyle(fontSize: 12.5, color: Color(0xFF8A6D00), height: 1.35)),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              key: const Key('withdraw-join'),
+              onPressed: () => _withdraw(r),
+              child: const Text('Withdraw request'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _withdraw(JoinRequest r) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: const Text('Withdraw your request to join this company?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Withdraw request')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await ref.read(joinRequestServiceProvider).withdraw(r.id);
+      ref.invalidate(myJoinRequestProvider);
+      ref.invalidate(myOrganizationProvider);
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Your request was withdrawn.')));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', '')), backgroundColor: AppTheme.error),
+      );
+    }
+  }
 
   int get _published => _listings?.where((l) => l.status == 'PUBLISHED').length ?? 0;
   int get _inReview => _listings?.where((l) => l.status == 'PENDING_REVIEW').length ?? 0;

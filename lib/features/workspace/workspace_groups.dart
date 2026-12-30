@@ -7,6 +7,7 @@ import '../orders/screens/my_quotes_screen.dart';
 import '../purchase/screens/my_purchase_orders_screen.dart';
 import 'banking/banking_dashboard_screen.dart';
 import 'banking/loan_applications_screen.dart';
+import 'company/company_members_screen.dart';
 import 'company/company_profile_screen.dart';
 import 'construction/inventory_screen.dart';
 import 'construction/material_orders_screen.dart';
@@ -311,6 +312,13 @@ final List<WorkspaceGroup> workspaceGroups = [
         description: 'Logo, description, photos and expo reservations.',
         icon: LucideIcons.building2,
         builder: (_) => const CompanyProfileScreen(),
+      ),
+      WorkspaceItem(
+        id: 'members',
+        title: 'Team members',
+        description: 'Approve people who ask to join your company.',
+        icon: LucideIcons.users,
+        builder: (_) => const CompanyMembersScreen(),
       ),
       WorkspaceItem(
         id: 'enquiries',
