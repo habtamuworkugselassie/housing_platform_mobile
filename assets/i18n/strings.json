@@ -11271,6 +11271,12 @@
   ]
  },
  {
+  "text": "You can view the company's details. Editing opens once the company's admin approves your request.",
+  "files": [
+   "lib/features/workspace/company/company_profile_screen.dart"
+  ]
+ },
+ {
   "text": "You cancelled this order.",
   "files": [
    "lib/core/models/purchase_model.dart"

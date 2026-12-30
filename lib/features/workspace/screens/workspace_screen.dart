@@ -1,4 +1,5 @@
 import '../company/company_profile_screen.dart';
+import '../../auth/screens/onboarding_role_screen.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:housing_platform_mobile/core/i18n/i18n.dart';
@@ -273,9 +274,14 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
     if (ok != true) return;
     try {
       await ref.read(joinRequestServiceProvider).withdraw(r.id);
+      // The server made the account a buyer again with no company: take the new role, then let it
+      // choose a role or another company, as the website does.
+      await ref.read(authProvider.notifier).reloadAccount();
       ref.invalidate(myJoinRequestProvider);
       ref.invalidate(myOrganizationProvider);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Your request was withdrawn.')));
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Your request was withdrawn.')));
+      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OnboardingRoleScreen()));
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

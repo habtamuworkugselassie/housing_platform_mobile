@@ -9,6 +9,7 @@ import '../../../core/models/company_profile_model.dart';
 import '../../../core/models/order_model.dart' show orderMoney;
 import '../../../core/network/media_helper.dart';
 import '../../../core/providers/company_profile_provider.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/providers/seller_provider.dart' show myOrganizationProvider;
 import '../../../core/services/seller_service.dart' show UploadFile;
 import '../../../core/theme/theme.dart';
@@ -202,6 +203,12 @@ class _CompanyProfileScreenState extends ConsumerState<CompanyProfileScreen> {
         ],
       );
 
+  /// Waiting for the company admin's approval: the company is shown, nothing in it can be changed.
+  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
+
+  /// A section that changes the company, shown but not usable while [_readOnly].
+  Widget _locked(Widget child) => _readOnly ? AbsorbPointer(child: Opacity(opacity: 0.6, child: child)) : child;
+
   Widget _body(CompanyProfile org) {
     final logo = org.logo;
     return ListView(
@@ -226,6 +233,11 @@ class _CompanyProfileScreenState extends ConsumerState<CompanyProfileScreen> {
         ]),
         if (_notice != null) ...[const SizedBox(height: 12), InlineNotice(_notice!)],
         if (_error != null) ...[const SizedBox(height: 12), InlineError(_error!)],
+        if (_readOnly) ...[
+          const SizedBox(height: 12),
+          const InlineNotice("You can view the company's details. Editing opens once the company's admin approves your request.",
+              key: Key('company-read-only')),
+        ],
         if (_sponsorships.isNotEmpty) ...[
           const SectionTitle('Your sponsorship'),
           for (final s in _sponsorships)
@@ -260,20 +272,22 @@ class _CompanyProfileScreenState extends ConsumerState<CompanyProfileScreen> {
           Wrap(spacing: 10, runSpacing: 10, children: [for (final m in org.logos) _mediaTile(m, size: 120)]),
           const SizedBox(height: 10),
         ],
-        SecondaryAction(
-          key: const Key('company-upload-logo'),
-          label: _busy ? 'Please wait…' : (logo == null ? 'Upload logo' : 'Upload a new logo'),
-          icon: LucideIcons.imageUp,
-          onPressed: _busy ? null : () => _upload('LOGO'),
-        ),
+        if (!_readOnly)
+          SecondaryAction(
+            key: const Key('company-upload-logo'),
+            label: _busy ? 'Please wait…' : (logo == null ? 'Upload logo' : 'Upload a new logo'),
+            icon: LucideIcons.imageUp,
+            onPressed: _busy ? null : () => _upload('LOGO'),
+          ),
         Row(children: [
           const Expanded(child: SectionTitle('Company profile')),
-          TextButton.icon(
-            key: const Key('company-edit'),
-            onPressed: _busy ? null : _editProfile,
-            icon: const Icon(LucideIcons.pencil, size: 16),
-            label: const Text('Edit'),
-          ),
+          if (!_readOnly)
+            TextButton.icon(
+              key: const Key('company-edit'),
+              onPressed: _busy ? null : _editProfile,
+              icon: const Icon(LucideIcons.pencil, size: 16),
+              label: const Text('Edit'),
+            ),
         ]),
         const Text('What visitors read on your public page and in the exhibitor directory.',
             style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
@@ -302,12 +316,12 @@ class _CompanyProfileScreenState extends ConsumerState<CompanyProfileScreen> {
           const SizedBox(height: 10),
           Text(org.description!, key: const Key('company-description'), style: const TextStyle(color: AppTheme.textPrimary, height: 1.4)),
         ],
-        CompanyTinSection(organizationId: org.id, onChanged: _refresh),
-        CompanyDocumentsSection(
+        _locked(CompanyTinSection(organizationId: org.id, onChanged: _refresh)),
+        _locked(CompanyDocumentsSection(
           org: org,
           pickDocument: widget.pickDocument,
           onUpdated: (updated) => _show(updated, 'Uploaded and sent for review.'),
-        ),
+        )),
         const SectionTitle('Photos'),
         const Text('Projects, products and your team.', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
         const SizedBox(height: 10),
@@ -316,12 +330,13 @@ class _CompanyProfileScreenState extends ConsumerState<CompanyProfileScreen> {
         else
           Wrap(spacing: 10, runSpacing: 10, children: [for (final m in org.gallery) _mediaTile(m, size: 150)]),
         const SizedBox(height: 10),
-        SecondaryAction(
-          key: const Key('company-add-photos'),
-          label: _busy ? 'Please wait…' : 'Add photos',
-          icon: LucideIcons.imagePlus,
-          onPressed: _busy ? null : () => _upload('IMAGE'),
-        ),
+        if (!_readOnly)
+          SecondaryAction(
+            key: const Key('company-add-photos'),
+            label: _busy ? 'Please wait…' : 'Add photos',
+            icon: LucideIcons.imagePlus,
+            onPressed: _busy ? null : () => _upload('IMAGE'),
+          ),
         const SizedBox(height: 6),
         const Text('Videos are added on the website.', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
         const SizedBox(height: 16),
@@ -406,20 +421,21 @@ class _CompanyProfileScreenState extends ConsumerState<CompanyProfileScreen> {
             ),
           ),
           Positioned(top: 4, left: 4, child: TagChip(m.reviewLabel, key: Key('media-review-${m.id}'), background: bg, foreground: fg)),
-          Positioned(
-            top: 2,
-            right: 2,
-            child: Material(
-              color: Colors.white,
-              shape: const CircleBorder(),
-              child: InkWell(
-                key: Key('media-remove-${m.id}'),
-                customBorder: const CircleBorder(),
-                onTap: _busy ? null : () => _remove(m),
-                child: const Padding(padding: EdgeInsets.all(4), child: Icon(LucideIcons.x, size: 14, color: AppTheme.error)),
+          if (!_readOnly)
+            Positioned(
+              top: 2,
+              right: 2,
+              child: Material(
+                color: Colors.white,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  key: Key('media-remove-${m.id}'),
+                  customBorder: const CircleBorder(),
+                  onTap: _busy ? null : () => _remove(m),
+                  child: const Padding(padding: EdgeInsets.all(4), child: Icon(LucideIcons.x, size: 14, color: AppTheme.error)),
+                ),
               ),
             ),
-          ),
         ]),
         if (m.reviewStatus == 'REJECTED' && m.reviewNote != null)
           Padding(

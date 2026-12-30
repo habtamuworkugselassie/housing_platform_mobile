@@ -68,6 +68,16 @@ class AuthService {
     return authResponse;
   }
 
+  /// New tokens for the account as the server now holds it: its role changed (a join request
+  /// withdrawn or declined makes it a buyer again).
+  Future<AuthResponse> reloadAccount() async {
+    final refreshToken = await readSecure(_storage, 'refresh_token');
+    final response = await _apiClient.post('/auth/refresh', data: {'refreshToken': refreshToken});
+    final authResponse = AuthResponse.fromJson(response.data);
+    await _saveTokens(authResponse);
+    return authResponse;
+  }
+
   Future<void> logout() async {
     try {
       await _apiClient.post('/auth/logout');

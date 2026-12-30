@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:housing_platform_mobile/core/models/company_profile_model.dart';
 import 'package:housing_platform_mobile/core/network/api_exceptions.dart';
+import 'package:housing_platform_mobile/core/services/join_request_service.dart';
 import 'package:housing_platform_mobile/features/bids/screens/my_bids_screen.dart';
 import 'package:housing_platform_mobile/features/exhibition/screens/reservation_status_screen.dart';
 import 'package:housing_platform_mobile/features/workspace/company/company_profile_screen.dart';
@@ -383,6 +384,17 @@ void main() {
       final screen = tester.widget<ReservationStatusScreen>(find.byType(ReservationStatusScreen));
       expect([screen.reference, screen.email], ['EBC-7KQ2', 'owner@abay.et']);
       expect(reservations.lookups, ['EBC-7KQ2:owner@abay.et']);
+    });
+
+    testWidgets('someone waiting for approval sees the company but cannot change it', (tester) async {
+      final company = FakeCompanyProfileService()..org = companyProfile(more: const {'registrationNumber': 'REG-1'});
+      await pumpWorkspaceScreen(tester, const CompanyProfileScreen(),
+          company: company, pendingJoin: const JoinRequest(id: 'j1', organizationId: 'o1', status: 'PENDING'));
+      expect(find.text('REG-1'), findsOneWidget);
+      expect(find.byKey(const Key('company-read-only')), findsOneWidget);
+      expect(find.byKey(const Key('company-edit')), findsNothing);
+      expect(find.byKey(const Key('company-upload-logo')), findsNothing);
+      expect(find.byKey(const Key('company-add-photos')), findsNothing);
     });
 
     testWidgets('the company changes every detail it has, its registration numbers included', (tester) async {

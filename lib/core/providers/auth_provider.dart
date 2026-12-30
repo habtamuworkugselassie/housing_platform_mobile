@@ -230,6 +230,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
+  /// Takes the account's role as the server now holds it (a join request withdrawn or declined).
+  Future<void> reloadAccount() async {
+    state = state.copyWith(user: await _authService.reloadAccount());
+  }
+
   Future<void> logout() async {
     state = state.copyWith(isLoading: true);
     await _authService.logout();

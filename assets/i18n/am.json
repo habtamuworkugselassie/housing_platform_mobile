@@ -1871,6 +1871,7 @@
  "You asked to change the TIN to {{tin}} on {{date}}. Our team is checking it; the TIN in use stays until then.": "በ{{date}} TIN ወደ {{tin}} እንዲቀየር ጠይቀዋል። ቡድናችን እያጣራው ነው፤ እስከዚያ በሥራ ላይ ያለው TIN ይቆያል።",
  "You can look around the workspace but not make changes until the company's admin approves you.": "የኩባንያው አስተዳዳሪ እስኪያጸድቅዎ ድረስ የሥራ ቦታውን መመልከት ይችላሉ ነገር ግን ለውጥ ማድረግ አይችሉም።",
  "You can pay the balance once the seller accepts your order.": "ሻጩ ትዕዛዝዎን ከተቀበለ በኋላ ቀሪውን መክፈል ይችላሉ።",
+ "You can view the company's details. Editing opens once the company's admin approves your request.": "የኩባንያውን ዝርዝር መረጃ ማየት ይችላሉ። የኩባንያው አስተዳዳሪ ጥያቄዎን ሲያጸድቅ ማስተካከል ይከፈታል።",
  "You cancelled this order.": "ይህን ትዕዛዝ ሰርዘዋል።",
  "You cannot bid on this tender.": "በዚህ ጨረታ ላይ መጫረት አይችሉም።",
  "You chose to buy without a bank loan. The order will not include a loan application.": "ያለ ባንክ ብድር ለመግዛት መርጠዋል። ትዕዛዙ የብድር ማመልከቻ አያካትትም።",
