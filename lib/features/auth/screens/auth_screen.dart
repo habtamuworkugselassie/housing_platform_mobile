@@ -11,6 +11,9 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/custom_back_button.dart';
 import '../widgets/country_code_phone_input.dart';
 import '../widgets/google_sign_in_button.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../widgets/company_choice.dart';
+import 'forgot_password_screen.dart';
 import 'onboarding_role_screen.dart';
 import '../../marketplace/screens/root_screen.dart';
 import '../../../core/widgets/brand.dart';
@@ -45,7 +48,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
   String _regCountryCode = defaultCountryCode;
   final _regPhoneController = TextEditingController();
   final _regPasswordController = TextEditingController();
-  String _regRole = 'BUYER';
+  // As on the website: no role until one is chosen, and a company role picks its company.
+  String _regRole = '';
+  String _regOrgMode = 'existing';
+  String? _regOrganizationId;
   bool _obscurePassword = true;
   bool _obscureLoginPassword = true;
 
@@ -139,6 +145,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
       password: _regPasswordController.text,
       phoneNumber: phoneNumber,
       role: _regRole,
+      organizationId: companyRoles.contains(_regRole) && _regOrgMode == 'existing' ? _regOrganizationId : null,
     );
     if (request.firstName.isEmpty || request.lastName.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -156,17 +163,37 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
       );
       return;
     }
-    if (request.password.length < 8) {
+    // The server's rule (RegistrationRequest): checked here so the reason is shown before sending.
+    final passwordProblem = request.password.length < 8
+        ? 'Password must be at least 8 characters'
+        : !RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)').hasMatch(request.password)
+            ? 'Password must contain at least one uppercase letter, one lowercase letter, and one number'
+            : null;
+    if (passwordProblem != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Password must be at least 8 characters'),
-            backgroundColor: AppTheme.error),
+        SnackBar(content: Text(passwordProblem), backgroundColor: AppTheme.error),
+      );
+      return;
+    }
+    if (_regRole.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Select your role'), backgroundColor: AppTheme.error),
+      );
+      return;
+    }
+    if (companyRoles.contains(_regRole) && _regOrgMode == 'existing' && request.organizationId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please choose your company.'), backgroundColor: AppTheme.error),
       );
       return;
     }
     final success = await ref.read(authProvider.notifier).register(request);
     if (success && mounted) {
-      _enterApp();
+      // A new company is registered on the website, as from onboarding and the rest of the app.
+      if (companyRoles.contains(_regRole) && _regOrgMode == 'new') {
+        await launchUrl(Uri.parse(LegalPages.webPage('/register-company')), mode: LaunchMode.externalApplication);
+      }
+      if (mounted) _enterApp();
     }
   }
 
@@ -198,12 +225,17 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const EyebrowPill('Your account'),
+                // The website's headings: its login page, and its register page.
+                EyebrowPill(_tabController.index == 0 ? 'Welcome back' : 'Join the platform'),
                 const SizedBox(height: 12),
                 Text(
-                  _tabController.index == 0 ? 'Welcome back' : 'Create your account',
+                  _tabController.index == 0 ? 'Login' : 'Create your account',
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
+                if (_tabController.index == 1) ...[
+                  const SizedBox(height: 6),
+                  const Text('Select your role to get started', style: TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
+                ],
                 const SizedBox(height: 16),
                 _buildTabSwitch(),
               ],
@@ -251,7 +283,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
             TextFormField(
               controller: _loginEmailController,
               decoration: InputDecoration(
-                labelText: trn('Email'),
+                labelText: trn('Email address'),
                 prefixIcon:
                     Icon(LucideIcons.mail, color: AppTheme.textSecondary),
                 border: OutlineInputBorder(),
@@ -308,7 +340,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                         strokeWidth: 2, color: Colors.white))
                 : const Text('Login'),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
+          TextButton(
+            key: const Key('forgot-password'),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ForgotPasswordScreen())),
+            child: const Text('Forgot Password?'),
+          ),
+          TextButton(
+            key: const Key('go-register'),
+            onPressed: () => _tabController.animateTo(1),
+            child: Text('${tr("Don't have an account?")} ${tr('Register')}'),
+          ),
+          const SizedBox(height: 8),
           const LegalAgreementNote(),
         ],
       ),
@@ -327,7 +370,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                 child: TextFormField(
                   controller: _regFirstNameController,
                   decoration: InputDecoration(
-                      labelText: trn('First name *'), border: OutlineInputBorder()),
+                      labelText: trn('First Name'), border: OutlineInputBorder()),
                   textCapitalization: TextCapitalization.words,
                 ),
               ),
@@ -336,7 +379,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                 child: TextFormField(
                   controller: _regLastNameController,
                   decoration: InputDecoration(
-                      labelText: trn('Last name *'), border: OutlineInputBorder()),
+                      labelText: trn('Last Name'), border: OutlineInputBorder()),
                   textCapitalization: TextCapitalization.words,
                 ),
               ),
@@ -346,7 +389,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
           TextFormField(
             controller: _regEmailController,
             decoration: InputDecoration(
-              labelText: trn('Email *'),
+              labelText: trn('Email'),
               prefixIcon: Icon(LucideIcons.mail, color: AppTheme.textSecondary),
               border: OutlineInputBorder(),
             ),
@@ -356,7 +399,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Phone (optional)',
+              const Text('Phone Number (optional)',
                   style:
                       TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
               const SizedBox(height: 6),
@@ -376,30 +419,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
             ],
           ),
           const SizedBox(height: 16),
-          DropdownButtonFormField<String>(
-            initialValue: _regRole,
-            decoration: InputDecoration(
-              labelText: trn('Account type *'),
-              prefixIcon: Icon(LucideIcons.user, color: AppTheme.textSecondary),
-              border: OutlineInputBorder(),
-            ),
-            items: const [
-              DropdownMenuItem(value: 'BUYER', child: Text('Buyer')),
-              DropdownMenuItem(
-                  value: 'REALTOR', child: Text('Real Estate Agent')),
-              DropdownMenuItem(value: 'BANKER', child: Text('Banker')),
-              DropdownMenuItem(value: 'SUPPLIER', child: Text('Supplier')),
-            ],
-            onChanged: (v) {
-              if (v != null) setState(() => _regRole = v);
-            },
-          ),
-          const SizedBox(height: 16),
           TextFormField(
             controller: _regPasswordController,
             obscureText: _obscurePassword,
             decoration: InputDecoration(
-              labelText: trn('Password * (min 8 characters)'),
+              labelText: trn('Password (min 8 chars, 1 uppercase, 1 number)'),
               prefixIcon:
                   const Icon(LucideIcons.lock, color: AppTheme.textSecondary),
               border: const OutlineInputBorder(),
@@ -417,6 +441,44 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
               return null;
             },
           ),
+          const SizedBox(height: 16),
+          DropdownButtonFormField<String>(
+            key: const Key('register-role'),
+            initialValue: _regRole.isEmpty ? null : _regRole,
+            isExpanded: true,
+            decoration: InputDecoration(
+              labelText: trn('Select your role'),
+              prefixIcon: Icon(LucideIcons.user, color: AppTheme.textSecondary),
+              border: OutlineInputBorder(),
+            ),
+            items: const [
+              DropdownMenuItem(value: 'BUYER', child: Text('Buyer - Looking for properties')),
+              DropdownMenuItem(value: 'REALTOR', child: Text('Realtor - Real estate agent')),
+              DropdownMenuItem(value: 'BANKER', child: Text('Banker - Loan provider')),
+              DropdownMenuItem(value: 'SUPPLIER', child: Text('Supplier - Construction materials')),
+            ],
+            onChanged: (v) {
+              if (v != null) {
+                setState(() {
+                  _regRole = v;
+                  _regOrganizationId = null;
+                });
+              }
+            },
+          ),
+          if (companyRoles.contains(_regRole)) ...[
+            const SizedBox(height: 12),
+            CompanyChoice(
+              role: _regRole,
+              mode: _regOrgMode,
+              organizationId: _regOrganizationId,
+              enabled: !loading,
+              onChanged: (mode, id) => setState(() {
+                _regOrgMode = mode;
+                _regOrganizationId = id;
+              }),
+            ),
+          ],
           const SizedBox(height: 24),
           ElevatedButton(
             onPressed: loading ? null : _submitRegister,
@@ -426,9 +488,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                     width: 22,
                     child: CircularProgressIndicator(
                         strokeWidth: 2, color: Colors.white))
-                : const Text('Create account'),
+                : const Text('Register'),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
+          TextButton(
+            key: const Key('go-login'),
+            onPressed: () => _tabController.animateTo(0),
+            child: const Text('Already have an account? Login'),
+          ),
+          const SizedBox(height: 8),
           const LegalAgreementNote(),
         ],
       ),
