@@ -19,3 +19,13 @@ const List<DirectoryCategory> directoryCategories = [
   DirectoryCategory('FINISHING_CONTRACTOR', 'Finishing work', LucideIcons.paintbrush),
   DirectoryCategory('MEDIA_COMPANY', 'Media companies', LucideIcons.megaphone),
 ];
+
+/// The portal role a company's staff sign in with, by company type (the website's `portalRoleOf`
+/// and the backend's `OrganizationRoles`): real estate -> REALTOR, a bank -> BANKER, every other
+/// company -> SUPPLIER.
+String portalRoleForType(String type) =>
+    type == 'REAL_ESTATE_COMPANY' ? 'REALTOR' : type == 'BANK' ? 'BANKER' : 'SUPPLIER';
+
+/// The company types an account with this role can run or join (the website's `companyTypesForRole`).
+List<String> companyTypesForRole(String role) =>
+    directoryCategories.where((c) => portalRoleForType(c.type) == role).map((c) => c.type).toList();

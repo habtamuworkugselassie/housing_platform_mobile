@@ -641,7 +641,14 @@
  {
   "text": "Approve",
   "files": [
-   "lib/features/workspace/banking/loan_applications_screen.dart"
+   "lib/features/workspace/banking/loan_applications_screen.dart",
+   "lib/features/workspace/company/company_members_screen.dart"
+  ]
+ },
+ {
+  "text": "Approve people who ask to join your company.",
+  "files": [
+   "lib/features/workspace/workspace_groups.dart"
   ]
  },
  {
@@ -1020,7 +1027,8 @@
  {
   "text": "Banker",
   "files": [
-   "lib/features/auth/screens/auth_screen.dart"
+   "lib/features/auth/screens/auth_screen.dart",
+   "lib/features/workspace/company/company_members_screen.dart"
   ]
  },
  {
@@ -1481,7 +1489,9 @@
    "lib/features/exhibition/screens/go_live_screen.dart",
    "lib/features/profile/screens/profile_screen.dart",
    "lib/features/purchase/screens/purchase_order_detail_screen.dart",
-   "lib/features/workspace/construction/material_orders_screen.dart"
+   "lib/features/workspace/company/company_members_screen.dart",
+   "lib/features/workspace/construction/material_orders_screen.dart",
+   "lib/features/workspace/screens/workspace_screen.dart"
   ]
  },
  {
@@ -1885,6 +1895,7 @@
  {
   "text": "Company",
   "files": [
+   "lib/features/auth/screens/onboarding_role_screen.dart",
    "lib/features/workspace/properties/received_purchase_order_detail_screen.dart",
    "lib/features/workspace/workspace_groups.dart"
   ]
@@ -2675,6 +2686,7 @@
   "text": "Decline",
   "files": [
    "lib/features/bids/screens/my_bids_screen.dart",
+   "lib/features/workspace/company/company_members_screen.dart",
    "lib/features/workspace/screens/seller_quotes_screen.dart"
   ]
  },
@@ -2712,6 +2724,12 @@
   "text": "Decline this request",
   "files": [
    "lib/features/workspace/screens/seller_quotes_screen.dart"
+  ]
+ },
+ {
+  "text": "Decline this request?",
+  "files": [
+   "lib/features/workspace/company/company_members_screen.dart"
   ]
  },
  {
@@ -4808,6 +4826,12 @@
   ]
  },
  {
+  "text": "Loading companies…",
+  "files": [
+   "lib/features/auth/screens/onboarding_role_screen.dart"
+  ]
+ },
+ {
   "text": "Loading the hall plan…",
   "files": [
    "lib/features/exhibition/screens/reserve_package_screen.dart"
@@ -5400,12 +5424,6 @@
   ]
  },
  {
-  "text": "Next you register or join your company on the website. An administrator approves it before it appears in the directory.",
-  "files": [
-   "lib/features/auth/screens/onboarding_role_screen.dart"
-  ]
- },
- {
   "text": "No",
   "files": [
    "lib/core/models/compare_model.dart",
@@ -5485,6 +5503,12 @@
   "text": "No company matches.",
   "files": [
    "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "No company of this kind is on the platform yet. Choose \"Register a new company\".",
+  "files": [
+   "lib/features/auth/screens/onboarding_role_screen.dart"
   ]
  },
  {
@@ -5625,6 +5649,12 @@
   "text": "No messages in this conversation.",
   "files": [
    "lib/features/workspace/properties/agent_messages_screen.dart"
+  ]
+ },
+ {
+  "text": "No one is waiting to join right now.",
+  "files": [
+   "lib/features/workspace/company/company_members_screen.dart"
   ]
  },
  {
@@ -6115,6 +6145,12 @@
   "text": "Only the companies you invite can see it and bid.",
   "files": [
    "lib/features/workspace/tenders/developer_tender_form_screen.dart"
+  ]
+ },
+ {
+  "text": "Only your company's admin can review requests to join.",
+  "files": [
+   "lib/features/workspace/company/company_members_screen.dart"
   ]
  },
  {
@@ -7001,6 +7037,12 @@
   ]
  },
  {
+  "text": "Please choose your company.",
+  "files": [
+   "lib/features/auth/screens/onboarding_role_screen.dart"
+  ]
+ },
+ {
   "text": "Please enter a valid email address.",
   "files": [
    "lib/features/exhibition/screens/reserve_package_screen.dart"
@@ -7653,6 +7695,12 @@
   ]
  },
  {
+  "text": "Real estate agent",
+  "files": [
+   "lib/features/workspace/company/company_members_screen.dart"
+  ]
+ },
+ {
   "text": "Real estate company",
   "files": [
    "lib/features/workspace/company/company_profile_screen.dart"
@@ -7674,6 +7722,7 @@
   "text": "Reason (optional)",
   "files": [
    "lib/features/orders/widgets/order_aftercare.dart",
+   "lib/features/workspace/company/company_members_screen.dart",
    "lib/features/workspace/construction/inventory_screen.dart",
    "lib/features/workspace/screens/seller_order_detail_screen.dart"
   ]
@@ -7875,6 +7924,12 @@
   "text": "Register a company to sell, bid on tenders or post tenders. Buying and ordering works with any account.",
   "files": [
    "lib/features/workspace/screens/workspace_screen.dart"
+  ]
+ },
+ {
+  "text": "Register a new company",
+  "files": [
+   "lib/features/auth/screens/onboarding_role_screen.dart"
   ]
  },
  {
@@ -9423,6 +9478,7 @@
    "lib/core/models/expo_model.dart",
    "lib/features/auth/screens/auth_screen.dart",
    "lib/features/exhibition/widgets/exhibition_interest_form.dart",
+   "lib/features/workspace/company/company_members_screen.dart",
    "lib/features/workspace/company/company_profile_screen.dart",
    "lib/features/workspace/construction/material_orders_screen.dart"
   ]
@@ -9505,6 +9561,13 @@
   "files": [
    "lib/features/bids/screens/bid_form_screen.dart",
    "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Team members",
+  "files": [
+   "lib/features/workspace/company/company_members_screen.dart",
+   "lib/features/workspace/workspace_groups.dart"
   ]
  },
  {
@@ -9790,6 +9853,12 @@
   ]
  },
  {
+  "text": "The company's admin approves your request. Until then your access is read-only.",
+  "files": [
+   "lib/features/auth/screens/onboarding_role_screen.dart"
+  ]
+ },
+ {
   "text": "The deposit is separate from your loan; the bank pays its share after approval.",
   "files": [
    "lib/features/purchase/widgets/purchase_payment_widgets.dart"
@@ -9848,6 +9917,12 @@
   "files": [
    "lib/features/purchase/screens/purchase_order_detail_screen.dart",
    "lib/features/purchase/widgets/balance_section.dart"
+  ]
+ },
+ {
+  "text": "The person is removed from your company. You can add a short reason.",
+  "files": [
+   "lib/features/workspace/company/company_members_screen.dart"
   ]
  },
  {
@@ -11046,6 +11121,12 @@
   ]
  },
  {
+  "text": "Withdraw request",
+  "files": [
+   "lib/features/workspace/screens/workspace_screen.dart"
+  ]
+ },
+ {
   "text": "Withdraw the request",
   "files": [
    "lib/features/workspace/company/company_registration_sections.dart"
@@ -11055,6 +11136,12 @@
   "text": "Withdraw your bid?",
   "files": [
    "lib/features/bids/screens/bid_form_screen.dart"
+  ]
+ },
+ {
+  "text": "Withdraw your request to join this company?",
+  "files": [
+   "lib/features/workspace/screens/workspace_screen.dart"
   ]
  },
  {
@@ -11172,9 +11259,21 @@
   ]
  },
  {
+  "text": "You can look around the workspace but not make changes until the company's admin approves you.",
+  "files": [
+   "lib/features/workspace/screens/workspace_screen.dart"
+  ]
+ },
+ {
   "text": "You can pay the balance once the seller accepts your order.",
   "files": [
    "lib/features/purchase/widgets/balance_section.dart"
+  ]
+ },
+ {
+  "text": "You can view the company's details. Editing opens once the company's admin approves your request.",
+  "files": [
+   "lib/features/workspace/company/company_profile_screen.dart"
   ]
  },
  {
@@ -11205,6 +11304,12 @@
   "text": "You get back",
   "files": [
    "lib/features/orders/widgets/order_aftercare.dart"
+  ]
+ },
+ {
+  "text": "You get full access right away and your company is reviewed by an administrator before it appears in the directory.",
+  "files": [
+   "lib/features/auth/screens/onboarding_role_screen.dart"
   ]
  },
  {
@@ -11358,7 +11463,8 @@
  {
   "text": "Your company",
   "files": [
-   "lib/core/services/construction_service.dart"
+   "lib/core/services/construction_service.dart",
+   "lib/features/auth/screens/onboarding_role_screen.dart"
   ]
  },
  {
@@ -11465,6 +11571,12 @@
   ]
  },
  {
+  "text": "Your own request to join this company is still waiting for approval, so you cannot review other requests yet.",
+  "files": [
+   "lib/features/workspace/company/company_members_screen.dart"
+  ]
+ },
+ {
   "text": "Your phone",
   "files": [
    "lib/features/purchase/screens/purchase_order_detail_screen.dart"
@@ -11504,6 +11616,18 @@
   "text": "Your registration and licence records from eTrade were added to the documents of the company for our team to check. The TIN and VAT certificates are not on eTrade: upload them yourself.",
   "files": [
    "lib/features/workspace/company/company_registration_sections.dart"
+  ]
+ },
+ {
+  "text": "Your request to join this company is waiting for approval.",
+  "files": [
+   "lib/features/workspace/screens/workspace_screen.dart"
+  ]
+ },
+ {
+  "text": "Your request was withdrawn.",
+  "files": [
+   "lib/features/workspace/screens/workspace_screen.dart"
   ]
  },
  {

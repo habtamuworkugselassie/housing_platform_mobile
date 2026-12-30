@@ -10,6 +10,8 @@ import 'package:housing_platform_mobile/core/network/api_client.dart';
 import 'package:housing_platform_mobile/core/network/api_exceptions.dart';
 import 'package:housing_platform_mobile/core/providers/company_profile_provider.dart';
 import 'package:housing_platform_mobile/core/providers/developer_tender_provider.dart';
+import 'package:housing_platform_mobile/core/providers/join_request_provider.dart';
+import 'package:housing_platform_mobile/core/services/join_request_service.dart';
 import 'package:housing_platform_mobile/core/providers/reservation_provider.dart';
 import 'package:housing_platform_mobile/core/services/company_profile_service.dart';
 import 'package:housing_platform_mobile/core/services/developer_tender_service.dart';
@@ -438,6 +440,7 @@ Future<void> pumpWorkspaceScreen(
   FakeCompanyProfileService? company,
   NoReservations? reservations,
   List<String> roles = const ['REALTOR'],
+  JoinRequest? pendingJoin,
 }) async {
   tester.view.physicalSize = const Size(1080, 6400);
   tester.view.devicePixelRatio = 2.5;
@@ -449,6 +452,7 @@ Future<void> pumpWorkspaceScreen(
       bidSettingsServiceProvider.overrideWithValue(alerts ?? FakeBidSettingsService()),
       companyProfileServiceProvider.overrideWithValue(company ?? FakeCompanyProfileService()),
       reservationServiceProvider.overrideWithValue(reservations ?? NoReservations()),
+      myJoinRequestProvider.overrideWith((ref) async => pendingJoin),
     ],
     child: MaterialApp(home: screen),
   ));
