@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart' hide Text;
-import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../core/data/directory_categories.dart';
-import '../../../core/models/organization_model.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/legal_links.dart';
+import '../widgets/company_choice.dart';
 
 /// A brand-new Google/Apple account picks its workspace role before it starts (the website's
 /// `/workspace/onboarding`). A buyer goes straight in; a company role (realtor, banker, supplier)
@@ -38,47 +36,20 @@ const _roles = <_Role>[
   _Role('SUPPLIER', 'Supplier', LucideIcons.truck, 'Sell building materials, services or contracting work.'),
 ];
 
-const _companyRoles = {'REALTOR', 'BANKER', 'SUPPLIER'};
-
 class _OnboardingRoleScreenState extends ConsumerState<OnboardingRoleScreen> {
   String _role = '';
   // For a company role: join a company already on the platform, or register a new one.
   String _orgMode = 'existing';
   String? _organizationId;
-  List<OrganizationModel> _orgs = const [];
-  bool _loadingOrgs = false;
   bool _busy = false;
 
-  bool get _isCompanyRole => _companyRoles.contains(_role);
+  bool get _isCompanyRole => companyRoles.contains(_role);
 
   void _selectRole(String value) {
     setState(() {
       _role = value;
       _organizationId = null;
-      _orgs = const [];
     });
-    if (_companyRoles.contains(value) && _orgMode == 'existing') _loadOrgs();
-  }
-
-  /// The approved companies this role can join (every type whose staff share its portal).
-  Future<void> _loadOrgs() async {
-    final types = companyTypesForRole(_role);
-    if (types.isEmpty) return;
-    setState(() => _loadingOrgs = true);
-    try {
-      final service = ref.read(organizationServiceProvider);
-      final lists = await Future.wait(types.map((t) async {
-        try {
-          return await service.getMarketplaceOrganizations(t);
-        } catch (_) {
-          return const <OrganizationModel>[];
-        }
-      }));
-      final all = lists.expand((l) => l).toList()..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-      if (mounted) setState(() => _orgs = all);
-    } finally {
-      if (mounted) setState(() => _loadingOrgs = false);
-    }
   }
 
   Future<void> _submit() async {
@@ -140,7 +111,17 @@ class _OnboardingRoleScreenState extends ConsumerState<OnboardingRoleScreen> {
               ),
               const SizedBox(height: 20),
               for (final r in _roles) _roleCard(r),
-              if (_isCompanyRole) _companyChoice(),
+              if (_isCompanyRole)
+                CompanyChoice(
+                  role: _role,
+                  mode: _orgMode,
+                  organizationId: _organizationId,
+                  enabled: !_busy,
+                  onChanged: (mode, id) => setState(() {
+                    _orgMode = mode;
+                    _organizationId = id;
+                  }),
+                ),
               const SizedBox(height: 22),
               ElevatedButton(
                 key: const Key('onboarding-continue'),
@@ -151,77 +132,6 @@ class _OnboardingRoleScreenState extends ConsumerState<OnboardingRoleScreen> {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _companyChoice() {
-    return Container(
-      margin: const EdgeInsets.only(top: 4),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppTheme.violet100,
-        borderRadius: BorderRadius.circular(AppTheme.radiusPanel),
-        border: Border.all(color: AppTheme.borderColor),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Your company', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: AppTheme.textPrimary)),
-          const SizedBox(height: 8),
-          _orgModeRow('existing', 'Join a company that is already on Ethio Build Connect'),
-          _orgModeRow('new', 'Register a new company'),
-          const SizedBox(height: 8),
-          // What joining vs creating means for the account, so the choice is clear before signing up.
-          Text(
-            _orgMode == 'existing'
-                ? 'The company\'s admin approves your request. Until then your access is read-only.'
-                : 'You get full access right away and your company is reviewed by an administrator before it appears in the directory.',
-            style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary, height: 1.4),
-          ),
-          const SizedBox(height: 8),
-          if (_orgMode == 'existing')
-            if (_loadingOrgs)
-              const Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Text('Loading companies…', style: TextStyle(fontSize: 12.5, color: AppTheme.textSecondary)))
-            else if (_orgs.isEmpty)
-              const Text('No company of this kind is on the platform yet. Choose "Register a new company".',
-                  style: TextStyle(fontSize: 12.5, color: AppTheme.textSecondary, height: 1.4))
-            else
-              DropdownButtonFormField<String>(
-                key: const Key('org-select'),
-                initialValue: _organizationId,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: trn('Company'), border: const OutlineInputBorder(), filled: true, fillColor: AppTheme.surfaceColor),
-                items: [
-                  for (final o in _orgs) DropdownMenuItem(value: o.id, child: Text(o.name, overflow: TextOverflow.ellipsis)),
-                ],
-                onChanged: _busy ? null : (v) => setState(() => _organizationId = v),
-              ),
-        ],
-      ),
-    );
-  }
-
-  Widget _orgModeRow(String value, String label) {
-    final selected = _orgMode == value;
-    return InkWell(
-      key: Key('org-mode-$value'),
-      onTap: _busy
-          ? null
-          : () {
-              setState(() => _orgMode = value);
-              if (value == 'existing' && _orgs.isEmpty) _loadOrgs();
-            },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          children: [
-            Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                size: 20, color: selected ? AppTheme.primaryColor : AppTheme.textMuted),
-            const SizedBox(width: 10),
-            Expanded(child: Text(label, style: const TextStyle(fontSize: 13.5, color: AppTheme.textPrimary))),
-          ],
         ),
       ),
     );

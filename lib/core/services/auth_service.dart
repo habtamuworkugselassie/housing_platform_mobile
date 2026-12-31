@@ -68,6 +68,10 @@ class AuthService {
     return authResponse;
   }
 
+  /// Emails a password reset link (the website's forgot-password page). The server answers the
+  /// same whether or not the address has an account.
+  Future<void> forgotPassword(String email) => _apiClient.post('/auth/forgot-password', data: {'email': email});
+
   /// New tokens for the account as the server now holds it: its role changed (a join request
   /// withdrawn or declined makes it a buyer again).
   Future<AuthResponse> reloadAccount() async {

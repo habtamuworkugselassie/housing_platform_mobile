@@ -80,6 +80,10 @@ class RegistrationRequest {
   final String? phoneNumber;
   final String role;
 
+  /// A company role joining an approved company already on the platform: a join request the
+  /// company's admin approves.
+  final String? organizationId;
+
   const RegistrationRequest({
     required this.email,
     required this.password,
@@ -87,6 +91,7 @@ class RegistrationRequest {
     required this.lastName,
     this.phoneNumber,
     this.role = 'BUYER',
+    this.organizationId,
   });
 
   Map<String, dynamic> toJson() => {
@@ -96,6 +101,7 @@ class RegistrationRequest {
         'lastName': lastName,
         if (phoneNumber != null) 'phoneNumber': phoneNumber,
         'role': role,
+        if (organizationId != null) 'organizationId': organizationId,
       };
 }
 
