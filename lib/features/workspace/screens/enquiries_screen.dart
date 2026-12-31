@@ -34,7 +34,7 @@ class _EnquiriesScreenState extends ConsumerState<EnquiriesScreen> {
   String? _busy;
 
   /// Waiting for the company admin's approval: shown, nothing can be changed.
-  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
+  bool get _readOnly => ref.watch(membershipReadOnlyProvider);
 
   @override
   void initState() {
@@ -287,7 +287,7 @@ class _ReceivedReviewsScreenState extends ConsumerState<ReceivedReviewsScreen> {
                                 ),
                                 for (var i = 0; i < 5; i++)
                                   Icon(Icons.star_rounded, size: 16, color: i < r.rating ? AppTheme.gold : AppTheme.borderColor),
-                                if (ref.watch(myJoinRequestProvider).valueOrNull == null)
+                                if (!ref.watch(membershipReadOnlyProvider))
                                   ReportAction(target: ReportTarget.review, targetId: r.id, title: r.comment.isEmpty ? r.userName : r.comment),
                               ],
                             ),

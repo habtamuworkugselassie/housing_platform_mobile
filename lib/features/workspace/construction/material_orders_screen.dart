@@ -262,7 +262,7 @@ class _MaterialOrderDetailScreenState extends ConsumerState<MaterialOrderDetailS
   String? _error;
 
   /// Waiting for the company admin's approval: shown, nothing can be changed.
-  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
+  bool get _readOnly => ref.watch(membershipReadOnlyProvider);
 
   bool get _supplierSide => widget.mySupplierId != null && order.supplierId == widget.mySupplierId;
 

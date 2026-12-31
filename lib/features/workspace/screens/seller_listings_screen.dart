@@ -35,7 +35,7 @@ class _SellerListingsScreenState extends ConsumerState<SellerListingsScreen> {
   String? _busyId;
 
   /// Waiting for the company admin's approval: shown, nothing can be changed.
-  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
+  bool get _readOnly => ref.watch(membershipReadOnlyProvider);
 
   @override
   void initState() {
@@ -271,7 +271,7 @@ class _ReturnPolicyCardState extends ConsumerState<ReturnPolicyCard> {
   String? _loadError;
 
   /// Waiting for the company admin's approval: shown, nothing can be changed.
-  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
+  bool get _readOnly => ref.watch(membershipReadOnlyProvider);
 
   @override
   void initState() {

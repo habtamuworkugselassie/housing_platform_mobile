@@ -38,7 +38,7 @@ class _CompanyBuildingsScreenState extends ConsumerState<CompanyBuildingsScreen>
   String? _notice;
 
   /// Waiting for the company admin's approval: shown, nothing can be changed.
-  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
+  bool get _readOnly => ref.watch(membershipReadOnlyProvider);
 
   @override
   void initState() {

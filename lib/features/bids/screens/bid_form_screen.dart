@@ -236,7 +236,7 @@ class _BidFormScreenState extends ConsumerState<BidFormScreen> {
   Widget build(BuildContext context) {
     final tender = _tender;
     // Waiting for the company admin's approval: shown, nothing can be changed.
-    final pendingReadOnly = ref.watch(myJoinRequestProvider).valueOrNull != null;
+    final pendingReadOnly = ref.watch(membershipReadOnlyProvider);
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
       appBar: AppBar(

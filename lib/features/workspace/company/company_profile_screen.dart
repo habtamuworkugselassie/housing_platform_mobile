@@ -204,7 +204,7 @@ class _CompanyProfileScreenState extends ConsumerState<CompanyProfileScreen> {
       );
 
   /// Waiting for the company admin's approval: the company is shown, nothing in it can be changed.
-  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
+  bool get _readOnly => ref.watch(membershipReadOnlyProvider);
 
   /// A section that changes the company, shown but not usable while [_readOnly].
   Widget _locked(Widget child) => _readOnly ? AbsorbPointer(child: Opacity(opacity: 0.6, child: child)) : child;

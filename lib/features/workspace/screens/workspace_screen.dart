@@ -82,6 +82,8 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
   }
 
   Future<void> _refresh() async {
+    // Also asks whether a join request is still pending: an approval opens the workspace.
+    ref.invalidate(myJoinRequestProvider);
     ref.invalidate(myOrganizationProvider);
     await ref.read(myOrganizationProvider.future).catchError((Object _) => null);
     await _loadSell();

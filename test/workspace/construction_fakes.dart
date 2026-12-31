@@ -7,7 +7,6 @@ import 'package:housing_platform_mobile/core/models/order_model.dart';
 import 'package:housing_platform_mobile/core/models/seller_model.dart';
 import 'package:housing_platform_mobile/core/network/api_client.dart';
 import 'package:housing_platform_mobile/core/providers/construction_provider.dart';
-import 'package:housing_platform_mobile/core/providers/join_request_provider.dart';
 import 'package:housing_platform_mobile/core/providers/seller_provider.dart';
 import 'package:housing_platform_mobile/core/services/construction_service.dart';
 import 'package:housing_platform_mobile/core/services/join_request_service.dart';
@@ -206,9 +205,8 @@ Future<void> pumpConstruction(WidgetTester tester, Widget screen, FakeConstructi
   addTearDown(tester.view.reset);
   await tester.pumpWidget(ProviderScope(
     overrides: [
-      ...sellerOverrides(FakeSellerService(), roles: roles, organization: organization),
+      ...sellerOverrides(FakeSellerService(), roles: roles, organization: organization, pendingJoin: pendingJoin),
       constructionServiceProvider.overrideWithValue(construction),
-      myJoinRequestProvider.overrideWith((ref) async => pendingJoin),
     ],
     child: MaterialApp(home: _SignedInFirst(screen)),
   ));

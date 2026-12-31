@@ -89,7 +89,7 @@ class _PropertyFormScreenState extends ConsumerState<PropertyFormScreen> {
   bool get _isNew => widget.existing == null;
 
   /// Waiting for the company admin's approval: shown, nothing can be changed.
-  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
+  bool get _readOnly => ref.watch(membershipReadOnlyProvider);
 
   List<TextEditingController> get _controllers => [
         _title, _description, _priceEtb, _priceUsd, _percentage, _area, _bedrooms, _bathrooms, _floor, _totalFloors, _unit,

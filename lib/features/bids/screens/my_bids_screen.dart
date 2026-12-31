@@ -134,7 +134,7 @@ class _MyBidsScreenState extends ConsumerState<MyBidsScreen> {
                                   children: [
                                     TenderCard(tender: t, onTap: () => _open(TenderDetailScreen(reference: t.reference, initial: t))),
                                     // Waiting for the company admin's approval: shown, nothing can be changed.
-                                    if (t.status == 'OPEN' && t.myBid == null && ref.watch(myJoinRequestProvider).valueOrNull == null)
+                                    if (t.status == 'OPEN' && t.myBid == null && !ref.watch(membershipReadOnlyProvider))
                                       Align(
                                         alignment: Alignment.centerRight,
                                         child: TextButton(

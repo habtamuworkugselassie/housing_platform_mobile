@@ -44,7 +44,7 @@ class _PurchaseOrderDetailScreenState extends ConsumerState<PurchaseOrderDetailS
   List<PropertyDocumentItem> _documents = const [];
 
   /// Waiting for the company admin's approval: shown, nothing can be changed.
-  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
+  bool get _readOnly => ref.watch(membershipReadOnlyProvider);
 
   @override
   void initState() {
@@ -608,7 +608,7 @@ class _AgreementSheetState extends ConsumerState<_AgreementSheet> {
           ),
           if (_error != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error!, style: const TextStyle(color: AppTheme.error))),
           // Waiting for the company admin's approval: shown, nothing can be changed.
-          if (a.awaitingBuyer && ref.watch(myJoinRequestProvider).valueOrNull == null) ...[
+          if (a.awaitingBuyer && !ref.watch(membershipReadOnlyProvider)) ...[
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: _busy ? null : _sign,

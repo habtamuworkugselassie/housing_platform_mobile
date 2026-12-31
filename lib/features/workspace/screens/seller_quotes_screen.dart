@@ -310,7 +310,7 @@ class _SellerQuoteDetailScreenState extends ConsumerState<SellerQuoteDetailScree
           ],
           if (_notice != null) ...[const SizedBox(height: 12), InlineNotice(_notice!)],
           // Waiting for the company admin's approval: shown, nothing can be changed.
-          if (_answerable && ref.watch(myJoinRequestProvider).valueOrNull == null) ...[
+          if (_answerable && !ref.watch(membershipReadOnlyProvider)) ...[
             SectionTitle(q.status == 'QUOTED' ? 'Send a new quote' : 'Send a quote'),
             TextField(
               key: const Key('quote-unit-price'),

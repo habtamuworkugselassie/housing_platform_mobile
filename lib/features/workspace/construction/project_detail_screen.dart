@@ -106,7 +106,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   }
 
   /// Waiting for the company admin's approval: shown, nothing can be changed.
-  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
+  bool get _readOnly => ref.watch(membershipReadOnlyProvider);
 
   @override
   Widget build(BuildContext context) {
@@ -430,7 +430,7 @@ class _PhaseFormScreenState extends ConsumerState<PhaseFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final readOnly = ref.watch(myJoinRequestProvider).valueOrNull != null;
+    final readOnly = ref.watch(membershipReadOnlyProvider);
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
       appBar: AppBar(

@@ -7,6 +7,8 @@ import 'package:housing_platform_mobile/core/models/seller_model.dart';
 import 'package:housing_platform_mobile/core/models/user_profile_model.dart';
 import 'package:housing_platform_mobile/core/network/api_client.dart';
 import 'package:housing_platform_mobile/core/providers/auth_provider.dart';
+import 'package:housing_platform_mobile/core/providers/join_request_provider.dart';
+import 'package:housing_platform_mobile/core/services/join_request_service.dart';
 import 'package:housing_platform_mobile/core/providers/seller_provider.dart';
 import 'package:housing_platform_mobile/core/services/auth_service.dart';
 import 'package:housing_platform_mobile/core/services/my_organization_service.dart';
@@ -257,10 +259,14 @@ class _Me implements UserService {
 }
 
 /// The overrides that sign a person in with [roles] and give them [organization] (or none).
-List<Override> sellerOverrides(FakeSellerService seller, {List<String> roles = const ['SUPPLIER'], MyOrganization? organization = abay}) => [
+List<Override> sellerOverrides(FakeSellerService seller,
+        {List<String> roles = const ['SUPPLIER'], MyOrganization? organization = abay, JoinRequest? pendingJoin}) =>
+    [
       sellerServiceProvider.overrideWithValue(seller),
       myOrganizationServiceProvider.overrideWithValue(FakeMyOrganizationService(organization)),
       authProvider.overrideWith((ref) => AuthNotifier(_SignedIn(), _Me(roles))),
+      // Waiting to join a company only when [pendingJoin] is given (a test never asks the live server).
+      myJoinRequestProvider.overrideWith((ref) async => pendingJoin),
     ];
 
 Future<void> pumpSeller(WidgetTester tester, Widget screen, FakeSellerService seller,

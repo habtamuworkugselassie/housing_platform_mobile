@@ -180,7 +180,7 @@ class _ProductOrderDetailScreenState extends ConsumerState<ProductOrderDetailScr
   Widget _body(BuildContext context, ProductOrder o) {
     final service = ref.read(orderServiceProvider);
     // Waiting for the company admin's approval: shown, nothing can be changed.
-    final readOnly = ref.watch(myJoinRequestProvider).valueOrNull != null;
+    final readOnly = ref.watch(membershipReadOnlyProvider);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),

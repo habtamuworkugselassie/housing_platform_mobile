@@ -213,7 +213,7 @@ class _BalanceSectionState extends ConsumerState<BalanceSection> with WidgetsBin
     final c = b.currency;
     final percent = b.balanceDue <= 0 ? 1.0 : (b.paid / b.balanceDue).clamp(0.0, 1.0);
     // Waiting for the company admin's approval: shown, nothing can be changed.
-    final readOnly = ref.watch(myJoinRequestProvider).valueOrNull != null;
+    final readOnly = ref.watch(membershipReadOnlyProvider);
     final canPay = !readOnly && b.payable && (_feesRoom > 0 || _balanceRoom > 0);
 
     Widget row(String k, String v, {bool bold = false, Color? color, Key? key}) => Padding(

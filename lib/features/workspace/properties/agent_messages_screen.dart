@@ -185,7 +185,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     final me = ref.watch(authProvider).user?.userId;
     final messages = _messages;
     final c = widget.conversation;
-    final readOnly = ref.watch(myJoinRequestProvider).valueOrNull != null;
+    final readOnly = ref.watch(membershipReadOnlyProvider);
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
       appBar: AppBar(

@@ -14,6 +14,6 @@ final workspaceAccessProvider = Provider<WorkspaceAccess?>((ref) {
   final user = ref.watch(authProvider).user;
   if (user == null) return null;
   final org = ref.watch(myOrganizationProvider).valueOrNull;
-  final pending = ref.watch(myJoinRequestProvider).valueOrNull != null;
+  final pending = ref.watch(membershipReadOnlyProvider);
   return WorkspaceAccess(roles: user.roles, isAdmin: user.isAdmin, hasOrganization: org != null, orgType: org?.type, pending: pending);
 });

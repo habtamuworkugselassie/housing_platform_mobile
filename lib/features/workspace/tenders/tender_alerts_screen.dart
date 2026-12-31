@@ -83,7 +83,7 @@ class _TenderAlertsScreenState extends ConsumerState<TenderAlertsScreen> {
   @override
   Widget build(BuildContext context) {
     final categories = _categories;
-    final readOnly = ref.watch(myJoinRequestProvider).valueOrNull != null;
+    final readOnly = ref.watch(membershipReadOnlyProvider);
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
       appBar: AppBar(

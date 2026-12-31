@@ -10,6 +10,7 @@ import 'package:housing_platform_mobile/core/models/market_model.dart';
 import 'package:housing_platform_mobile/core/network/api_client.dart';
 import 'package:housing_platform_mobile/core/network/api_exceptions.dart';
 import 'package:housing_platform_mobile/core/providers/auth_provider.dart';
+import 'package:housing_platform_mobile/core/providers/join_request_provider.dart';
 import 'package:housing_platform_mobile/core/providers/bid_provider.dart';
 import 'package:housing_platform_mobile/core/providers/market_provider.dart';
 import 'package:housing_platform_mobile/core/services/auth_service.dart';
@@ -151,6 +152,8 @@ Future<void> pump(WidgetTester tester, Widget screen, FakeBids bids, {Tender? sh
       bidServiceProvider.overrideWithValue(bids),
       marketServiceProvider.overrideWithValue(FakeMarketService()..allTenders = [shown ?? tender()]),
       if (signedIn) authProvider.overrideWith((ref) => AuthNotifier(_Auth(), _Me())),
+      // Not waiting to join a company (the screens ask; a test never asks the live server).
+      myJoinRequestProvider.overrideWith((ref) async => null),
       if (company)
         myOrganizationServiceProvider.overrideWithValue(
             FakeMyOrganizationService(const MyOrganization(id: 'o1', name: 'Abay Contractors', type: 'CONTRACTOR'))),

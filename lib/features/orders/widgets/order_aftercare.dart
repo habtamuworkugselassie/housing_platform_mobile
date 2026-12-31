@@ -326,7 +326,7 @@ class OrderAftercare extends ConsumerWidget {
     final showReturn = o.returnStatus != null || o.can('requestReturn') || (o.delivered && o.returnPermitted == false);
     final showDispute = o.disputeStatus != null || o.can('openDispute');
     // Waiting for the company admin's approval: shown, nothing can be changed.
-    final readOnly = ref.watch(myJoinRequestProvider).valueOrNull != null;
+    final readOnly = ref.watch(membershipReadOnlyProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

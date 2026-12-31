@@ -42,7 +42,7 @@ class _SellerBalanceSectionState extends ConsumerState<SellerBalanceSection> {
   String? _openingSlip;
 
   /// Waiting for the company admin's approval: shown, nothing can be changed.
-  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
+  bool get _readOnly => ref.watch(membershipReadOnlyProvider);
 
   @override
   void initState() {

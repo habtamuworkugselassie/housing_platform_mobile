@@ -318,7 +318,7 @@ class _DeveloperTenderFormScreenState extends ConsumerState<DeveloperTenderFormS
       });
 
   /// Waiting for the company admin's approval: shown, nothing can be changed.
-  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
+  bool get _readOnly => ref.watch(membershipReadOnlyProvider);
 
   @override
   Widget build(BuildContext context) {

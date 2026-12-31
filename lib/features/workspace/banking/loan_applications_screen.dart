@@ -224,7 +224,7 @@ class _LoanApplicationDetailScreenState extends ConsumerState<LoanApplicationDet
   Widget build(BuildContext context) {
     final a = _a;
     // Waiting for the company admin's approval: shown, nothing can be changed.
-    final readOnly = ref.watch(myJoinRequestProvider).valueOrNull != null;
+    final readOnly = ref.watch(membershipReadOnlyProvider);
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
       appBar: AppBar(

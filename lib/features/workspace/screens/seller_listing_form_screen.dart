@@ -79,7 +79,7 @@ class _SellerListingFormScreenState extends ConsumerState<SellerListingFormScree
   final Map<String, String> _fieldErrors = {};
 
   /// Waiting for the company admin's approval: shown, nothing can be changed.
-  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
+  bool get _readOnly => ref.watch(membershipReadOnlyProvider);
 
   List<TextEditingController> get _controllers => [
         _title, _descriptionEn, _descriptionAm, _brand, _unitPrice, _priceFrom, _priceTo, _unit, _stock, _minOrder, _leadTime,

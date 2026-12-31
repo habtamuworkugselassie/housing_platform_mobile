@@ -141,7 +141,7 @@ class _SellerOrderDetailScreenState extends ConsumerState<SellerOrderDetailScree
         if (_notice != null) ...[const SizedBox(height: 12), InlineNotice(_notice!)],
         if (_error != null) ...[const SizedBox(height: 12), InlineError(_error!)],
         // Waiting for the company admin's approval: shown, nothing can be changed.
-        if (ref.watch(myJoinRequestProvider).valueOrNull == null) ..._actions(o),
+        if (!ref.watch(membershipReadOnlyProvider)) ..._actions(o),
         const SectionTitle('Items'),
         for (final item in o.items)
           Padding(

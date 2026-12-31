@@ -66,7 +66,7 @@ class _DeveloperTendersScreenState extends ConsumerState<DeveloperTendersScreen>
   @override
   Widget build(BuildContext context) {
     final rows = _rows;
-    final readOnly = ref.watch(myJoinRequestProvider).valueOrNull != null;
+    final readOnly = ref.watch(membershipReadOnlyProvider);
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
       appBar: AppBar(

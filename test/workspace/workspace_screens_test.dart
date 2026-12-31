@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:housing_platform_mobile/core/models/seller_model.dart';
 import 'package:housing_platform_mobile/core/network/api_exceptions.dart';
-import 'package:housing_platform_mobile/core/providers/join_request_provider.dart';
 import 'package:housing_platform_mobile/core/services/join_request_service.dart';
 import 'package:housing_platform_mobile/core/widgets/account_button.dart';
 import 'package:housing_platform_mobile/features/workspace/screens/seller_listing_form_screen.dart';
@@ -264,8 +263,7 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(ProviderScope(
         overrides: [
-          ...sellerOverrides(seller),
-          myJoinRequestProvider.overrideWith((ref) async => const JoinRequest(id: 'j1', organizationId: 'o1', status: 'PENDING')),
+          ...sellerOverrides(seller, pendingJoin: const JoinRequest(id: 'j1', organizationId: 'o1', status: 'PENDING')),
         ],
         child: const MaterialApp(home: SellerListingsScreen()),
       ));

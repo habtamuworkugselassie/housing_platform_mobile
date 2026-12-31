@@ -187,7 +187,7 @@ class _ReceivedPurchaseOrderDetailScreenState extends ConsumerState<ReceivedPurc
         if (_notice != null) ...[const SizedBox(height: 12), InlineNotice(_notice!)],
         if (_error != null) ...[const SizedBox(height: 12), InlineError(_error!)],
         // Waiting for the company admin's approval: shown, nothing can be changed.
-        if (ref.watch(myJoinRequestProvider).valueOrNull == null) ..._actions(r),
+        if (!ref.watch(membershipReadOnlyProvider)) ..._actions(r),
         const SectionTitle('Buyer'),
         Container(
           key: const Key('po-buyer'),

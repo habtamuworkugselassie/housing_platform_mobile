@@ -40,7 +40,7 @@ class _MyPropertiesScreenState extends ConsumerState<MyPropertiesScreen> {
   final _search = TextEditingController();
 
   /// Waiting for the company admin's approval: shown, nothing can be changed.
-  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
+  bool get _readOnly => ref.watch(membershipReadOnlyProvider);
 
   @override
   void initState() {
