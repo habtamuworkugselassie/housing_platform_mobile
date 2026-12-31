@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/models/market_model.dart';
 import '../../../core/models/seller_model.dart';
 import '../../../core/network/media_helper.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/providers/seller_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/action_buttons.dart';
@@ -32,6 +33,9 @@ class _SellerListingsScreenState extends ConsumerState<SellerListingsScreen> {
   String? _error;
   String? _notice;
   String? _busyId;
+
+  /// Waiting for the company admin's approval: shown, nothing can be changed.
+  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
 
   @override
   void initState() {
@@ -131,8 +135,10 @@ class _SellerListingsScreenState extends ConsumerState<SellerListingsScreen> {
           style: TextStyle(color: AppTheme.textSecondary, height: 1.35),
         ),
         const SizedBox(height: 12),
-        PrimaryAction(key: const Key('listing-new'), label: 'New listing', icon: LucideIcons.plus, onPressed: () => _openForm()),
-        const SizedBox(height: 12),
+        if (!_readOnly) ...[
+          PrimaryAction(key: const Key('listing-new'), label: 'New listing', icon: LucideIcons.plus, onPressed: () => _openForm()),
+          const SizedBox(height: 12),
+        ],
         const ReturnPolicyCard(),
         if (_notice != null) ...[const SizedBox(height: 12), InlineNotice(_notice!)],
         if (_error != null) ...[const SizedBox(height: 12), InlineError(_error!)],
@@ -207,43 +213,45 @@ class _SellerListingsScreenState extends ConsumerState<SellerListingsScreen> {
                   textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
             ),
           ]),
-          const SizedBox(height: 4),
-          Wrap(spacing: 4, children: [
-            if (status == 'PUBLISHED' || status == 'PENDING_REVIEW')
+          if (!_readOnly) ...[
+            const SizedBox(height: 4),
+            Wrap(spacing: 4, children: [
+              if (status == 'PUBLISHED' || status == 'PENDING_REVIEW')
+                TextButton.icon(
+                  key: Key('listing-pause-${l.id}'),
+                  onPressed: busy ? null : () => _change(l, () => service.pause(l.id), (_) => 'Paused.', 'Could not pause the listing.'),
+                  icon: const Icon(LucideIcons.pause, size: 16),
+                  label: const Text('Pause'),
+                )
+              else if (status != 'ARCHIVED')
+                TextButton.icon(
+                  key: Key('listing-publish-${l.id}'),
+                  onPressed: busy
+                      ? null
+                      : () => _change(
+                            l,
+                            () => service.publish(l.id),
+                            (u) => u.status == 'PUBLISHED' ? 'Published. Your listing is live.' : 'Sent for review. It goes live once an admin approves it.',
+                            'Could not publish the listing.',
+                          ),
+                  icon: const Icon(LucideIcons.send, size: 16),
+                  label: const Text('Publish'),
+                ),
               TextButton.icon(
-                key: Key('listing-pause-${l.id}'),
-                onPressed: busy ? null : () => _change(l, () => service.pause(l.id), (_) => 'Paused.', 'Could not pause the listing.'),
-                icon: const Icon(LucideIcons.pause, size: 16),
-                label: const Text('Pause'),
-              )
-            else if (status != 'ARCHIVED')
-              TextButton.icon(
-                key: Key('listing-publish-${l.id}'),
-                onPressed: busy
-                    ? null
-                    : () => _change(
-                          l,
-                          () => service.publish(l.id),
-                          (u) => u.status == 'PUBLISHED' ? 'Published. Your listing is live.' : 'Sent for review. It goes live once an admin approves it.',
-                          'Could not publish the listing.',
-                        ),
-                icon: const Icon(LucideIcons.send, size: 16),
-                label: const Text('Publish'),
+                onPressed: busy ? null : () => _openForm(l),
+                icon: const Icon(LucideIcons.pencil, size: 16),
+                label: const Text('Edit'),
               ),
-            TextButton.icon(
-              onPressed: busy ? null : () => _openForm(l),
-              icon: const Icon(LucideIcons.pencil, size: 16),
-              label: const Text('Edit'),
-            ),
-            if (status != 'ARCHIVED')
-              TextButton.icon(
-              key: Key('listing-archive-${l.id}'),
-              style: TextButton.styleFrom(foregroundColor: AppTheme.error),
-              onPressed: busy ? null : () => _archive(l),
-              icon: const Icon(LucideIcons.archive, size: 16),
-              label: const Text('Archive'),
-            ),
-          ]),
+              if (status != 'ARCHIVED')
+                TextButton.icon(
+                key: Key('listing-archive-${l.id}'),
+                style: TextButton.styleFrom(foregroundColor: AppTheme.error),
+                onPressed: busy ? null : () => _archive(l),
+                icon: const Icon(LucideIcons.archive, size: 16),
+                label: const Text('Archive'),
+              ),
+            ]),
+          ],
         ],
       ),
     );
@@ -261,6 +269,9 @@ class ReturnPolicyCard extends ConsumerStatefulWidget {
 class _ReturnPolicyCardState extends ConsumerState<ReturnPolicyCard> {
   ReturnPolicy? _policy;
   String? _loadError;
+
+  /// Waiting for the company admin's approval: shown, nothing can be changed.
+  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
 
   @override
   void initState() {
@@ -301,7 +312,7 @@ class _ReturnPolicyCardState extends ConsumerState<ReturnPolicyCard> {
             const Expanded(
               child: Text('Return policy', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
             ),
-            if (_policy != null)
+            if (_policy != null && !_readOnly)
               TextButton(key: const Key('return-policy-edit'), onPressed: _edit, child: const Text('Edit')),
           ]),
           const Text('Shown on your product pages. Without a choice here, buyers are told returns are not accepted.',

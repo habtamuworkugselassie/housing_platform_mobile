@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/models/property_tour_model.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/providers/property_workspace_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/action_buttons.dart';
@@ -43,6 +44,9 @@ class _PropertyTourEditorState extends ConsumerState<PropertyTourEditor> {
   String? _error;
   String? _notice;
   final _link = TextEditingController();
+
+  /// Waiting for the company admin's approval: shown, nothing can be changed.
+  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
 
   @override
   void initState() {
@@ -246,13 +250,15 @@ class _PropertyTourEditorState extends ConsumerState<PropertyTourEditor> {
           const Text('No 360° photos yet.', key: Key('tour-empty'), style: TextStyle(color: AppTheme.textSecondary))
         else
           for (final (i, scene) in scenes.indexed) _sceneRow(scene, i, scenes.length),
-        const SizedBox(height: 10),
-        SecondaryAction(
-          key: const Key('tour-add-scene'),
-          label: _busy ? 'Please wait…' : 'Add a 360° photo',
-          icon: LucideIcons.imagePlus,
-          onPressed: _busy || scenes.length >= 30 ? null : _addScene,
-        ),
+        if (!_readOnly) ...[
+          const SizedBox(height: 10),
+          SecondaryAction(
+            key: const Key('tour-add-scene'),
+            label: _busy ? 'Please wait…' : 'Add a 360° photo',
+            icon: LucideIcons.imagePlus,
+            onPressed: _busy || scenes.length >= 30 ? null : _addScene,
+          ),
+        ],
         if (scenes.length >= 30) ...[
           const SizedBox(height: 6),
           const Text('A tour holds at most 30 scenes.', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
@@ -267,32 +273,34 @@ class _PropertyTourEditorState extends ConsumerState<PropertyTourEditor> {
         TextField(
           key: const Key('tour-link'),
           controller: _link,
-          enabled: !_busy,
+          enabled: !_busy && !_readOnly,
           keyboardType: TextInputType.url,
           decoration: orderField('Tour link').copyWith(hintText: 'https://kuula.co/share/…'),
         ),
-        const SizedBox(height: 10),
-        Row(children: [
-          Expanded(
-            child: SecondaryAction(
-              key: const Key('tour-link-save'),
-              label: 'Save link',
-              icon: LucideIcons.link,
-              onPressed: _busy ? null : _saveLink,
-            ),
-          ),
-          if (tour.hasExternalUrl) ...[
-            const SizedBox(width: 10),
+        if (!_readOnly) ...[
+          const SizedBox(height: 10),
+          Row(children: [
             Expanded(
               child: SecondaryAction(
-                key: const Key('tour-link-clear'),
-                label: 'Remove link',
-                danger: true,
-                onPressed: _busy ? null : _clearLink,
+                key: const Key('tour-link-save'),
+                label: 'Save link',
+                icon: LucideIcons.link,
+                onPressed: _busy ? null : _saveLink,
               ),
             ),
-          ],
-        ]),
+            if (tour.hasExternalUrl) ...[
+              const SizedBox(width: 10),
+              Expanded(
+                child: SecondaryAction(
+                  key: const Key('tour-link-clear'),
+                  label: 'Remove link',
+                  danger: true,
+                  onPressed: _busy ? null : _clearLink,
+                ),
+              ),
+            ],
+          ]),
+        ],
         if (_error != null) ...[const SizedBox(height: 10), InlineError(_error!, key: const Key('tour-error'))],
         if (_notice != null) ...[const SizedBox(height: 10), InlineNotice(_notice!)],
       ],
@@ -328,11 +336,13 @@ class _PropertyTourEditorState extends ConsumerState<PropertyTourEditor> {
           child: Text(scene.title.isEmpty ? 'Untitled scene' : scene.title,
               maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
         ),
-        _icon('tour-up-${scene.id}', LucideIcons.arrowUp, index == 0 ? null : () => _move(index, index - 1), tooltip: 'Move up'),
-        _icon('tour-down-${scene.id}', LucideIcons.arrowDown, index == count - 1 ? null : () => _move(index, index + 1),
-            tooltip: 'Move down'),
-        _icon('tour-rename-${scene.id}', LucideIcons.pencil, () => _rename(scene), tooltip: 'Rename'),
-        _icon('tour-delete-${scene.id}', LucideIcons.trash2, () => _delete(scene), tooltip: 'Delete', danger: true),
+        if (!_readOnly) ...[
+          _icon('tour-up-${scene.id}', LucideIcons.arrowUp, index == 0 ? null : () => _move(index, index - 1), tooltip: 'Move up'),
+          _icon('tour-down-${scene.id}', LucideIcons.arrowDown, index == count - 1 ? null : () => _move(index, index + 1),
+              tooltip: 'Move down'),
+          _icon('tour-rename-${scene.id}', LucideIcons.pencil, () => _rename(scene), tooltip: 'Rename'),
+          _icon('tour-delete-${scene.id}', LucideIcons.trash2, () => _delete(scene), tooltip: 'Delete', danger: true),
+        ],
       ]),
     );
   }

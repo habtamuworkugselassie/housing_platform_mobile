@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/models/purchase_model.dart';
 import '../../../core/network/api_exceptions.dart';
 import '../../../core/providers/auth_provider.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/providers/purchase_provider.dart';
 import '../../../core/theme/theme.dart';
 import 'purchase_form_steps.dart' show money, fieldDecoration;
@@ -211,7 +212,9 @@ class _BalanceSectionState extends ConsumerState<BalanceSection> with WidgetsBin
     if (b == null) return const SizedBox.shrink();
     final c = b.currency;
     final percent = b.balanceDue <= 0 ? 1.0 : (b.paid / b.balanceDue).clamp(0.0, 1.0);
-    final canPay = b.payable && (_feesRoom > 0 || _balanceRoom > 0);
+    // Waiting for the company admin's approval: shown, nothing can be changed.
+    final readOnly = ref.watch(myJoinRequestProvider).valueOrNull != null;
+    final canPay = !readOnly && b.payable && (_feesRoom > 0 || _balanceRoom > 0);
 
     Widget row(String k, String v, {bool bold = false, Color? color, Key? key}) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 2),
@@ -324,7 +327,7 @@ class _BalanceSectionState extends ConsumerState<BalanceSection> with WidgetsBin
                     ]),
                   ),
                   _pill(PurchaseBalance.paymentStatus(p.status), p.status == 'PAID'),
-                  if (p.status == 'PENDING' && p.checkoutUrl != null)
+                  if (p.status == 'PENDING' && p.checkoutUrl != null && !readOnly)
                     TextButton(onPressed: () => launchUrl(Uri.parse(p.checkoutUrl!), mode: LaunchMode.externalApplication).then((_) => _checkoutOpen = true), child: const Text('Continue')),
                   if (p.hasSlip) TextButton(onPressed: () => _openReceipt(p), child: const Text('Receipt')),
                 ]),

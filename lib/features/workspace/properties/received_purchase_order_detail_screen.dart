@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/models/property_workspace_model.dart';
 import '../../../core/models/purchase_model.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/providers/property_workspace_provider.dart';
 import '../../../core/providers/purchase_provider.dart';
 import '../../../core/theme/theme.dart';
@@ -185,7 +186,8 @@ class _ReceivedPurchaseOrderDetailScreenState extends ConsumerState<ReceivedPurc
         if (o.status == 'REJECTED' && o.rejectionReason != null) _small('Your reason: ${o.rejectionReason}'),
         if (_notice != null) ...[const SizedBox(height: 12), InlineNotice(_notice!)],
         if (_error != null) ...[const SizedBox(height: 12), InlineError(_error!)],
-        ..._actions(r),
+        // Waiting for the company admin's approval: shown, nothing can be changed.
+        if (ref.watch(myJoinRequestProvider).valueOrNull == null) ..._actions(r),
         const SectionTitle('Buyer'),
         Container(
           key: const Key('po-buyer'),

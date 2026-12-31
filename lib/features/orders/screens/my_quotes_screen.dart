@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/models/order_model.dart';
 import '../../../core/network/api_exceptions.dart';
 import '../../../core/providers/auth_provider.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/providers/market_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/browse_widgets.dart';
@@ -28,6 +29,9 @@ class _MyQuotesScreenState extends ConsumerState<MyQuotesScreen> {
   String? _loadError;
   String? _error;
   String? _busyId;
+
+  /// Waiting for the company admin's approval: shown, nothing can be changed.
+  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
 
   @override
   void initState() {
@@ -161,7 +165,7 @@ class _MyQuotesScreenState extends ConsumerState<MyQuotesScreen> {
                     style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
                   ),
                   if (q.notes != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(q.notes!)),
-                  if (q.canAccept && r.status == 'QUOTED') ...[
+                  if (q.canAccept && r.status == 'QUOTED' && !_readOnly) ...[
                     const SizedBox(height: 8),
                     PrimaryAction(
                       key: Key('accept-${q.id}'),
@@ -173,7 +177,7 @@ class _MyQuotesScreenState extends ConsumerState<MyQuotesScreen> {
                 ],
               ),
             ),
-          if (r.canCancel)
+          if (r.canCancel && !_readOnly)
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(

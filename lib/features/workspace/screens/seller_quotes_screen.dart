@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/models/order_model.dart';
 import '../../../core/models/seller_model.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/providers/seller_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/action_buttons.dart';
@@ -308,7 +309,8 @@ class _SellerQuoteDetailScreenState extends ConsumerState<SellerQuoteDetailScree
               ),
           ],
           if (_notice != null) ...[const SizedBox(height: 12), InlineNotice(_notice!)],
-          if (_answerable) ...[
+          // Waiting for the company admin's approval: shown, nothing can be changed.
+          if (_answerable && ref.watch(myJoinRequestProvider).valueOrNull == null) ...[
             SectionTitle(q.status == 'QUOTED' ? 'Send a new quote' : 'Send a quote'),
             TextField(
               key: const Key('quote-unit-price'),

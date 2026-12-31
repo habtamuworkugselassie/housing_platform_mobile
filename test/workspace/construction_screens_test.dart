@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:housing_platform_mobile/core/models/seller_model.dart';
 import 'package:housing_platform_mobile/core/network/api_exceptions.dart';
 import 'package:housing_platform_mobile/core/services/construction_service.dart';
+import 'package:housing_platform_mobile/core/services/join_request_service.dart';
 import 'package:housing_platform_mobile/features/orders/screens/product_order_detail_screen.dart';
 import 'package:housing_platform_mobile/features/workspace/construction/inventory_screen.dart';
 import 'package:housing_platform_mobile/features/workspace/construction/material_orders_screen.dart';
@@ -144,6 +145,17 @@ void main() {
       expect(c.bodies.single['sequence'], 3);
       expect(c.bodies.single['type'], 'ROOFING');
       expect(find.text('Phase added.'), findsOneWidget);
+    });
+
+    testWidgets('waiting for the company admin: the project and its phases show, nothing can be changed', (tester) async {
+      await pumpConstruction(tester, const ProjectDetailScreen(projectId: 'pr1'), FakeConstructionService(),
+          pendingJoin: const JoinRequest(id: 'j1', organizationId: 'o1', status: 'PENDING'));
+      expect(find.text('Bole Heights'), findsOneWidget);
+      expect(find.text('1. Foundation'), findsOneWidget);
+      expect(find.byKey(const Key('project-orders')), findsOneWidget);
+      for (final key in ['project-status', 'phase-add', 'phase-progress-ph1', 'phase-edit-ph1', 'phase-progress-ph2', 'phase-edit-ph2']) {
+        expect(find.byKey(Key(key)), findsNothing, reason: key);
+      }
     });
 
     testWidgets('project orders open the buyer order page', (tester) async {

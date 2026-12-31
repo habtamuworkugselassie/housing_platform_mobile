@@ -8,6 +8,7 @@ import '../../../core/models/bid_model.dart';
 import '../../../core/models/market_model.dart';
 import '../../../core/models/order_model.dart' show orderMoney;
 import '../../../core/providers/bid_provider.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/providers/market_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/action_buttons.dart';
@@ -234,6 +235,8 @@ class _BidFormScreenState extends ConsumerState<BidFormScreen> {
   @override
   Widget build(BuildContext context) {
     final tender = _tender;
+    // Waiting for the company admin's approval: shown, nothing can be changed.
+    final pendingReadOnly = ref.watch(myJoinRequestProvider).valueOrNull != null;
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
       appBar: AppBar(
@@ -285,12 +288,12 @@ class _BidFormScreenState extends ConsumerState<BidFormScreen> {
                     label: _bid?.submittedAt != null ? 'Submit again' : 'Submit bid',
                     icon: LucideIcons.gavel,
                     loading: _busy,
-                    onPressed: _submit,
+                    onPressed: pendingReadOnly ? null : _submit,
                   ),
                   const SizedBox(height: 10),
-                  SecondaryAction(key: const Key('bid-save-draft'), label: 'Save draft', onPressed: _busy ? null : _saveDraft),
+                  SecondaryAction(key: const Key('bid-save-draft'), label: 'Save draft', onPressed: _busy || pendingReadOnly ? null : _saveDraft),
                 ],
-                if (_canWithdraw) ...[
+                if (_canWithdraw && !pendingReadOnly) ...[
                   const SizedBox(height: 10),
                   SecondaryAction(key: const Key('bid-withdraw'), label: 'Withdraw bid', danger: true, onPressed: _busy ? null : _withdraw),
                 ],

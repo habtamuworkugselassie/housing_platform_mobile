@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/widgets/action_buttons.dart';
 import '../../../core/models/order_model.dart';
 import '../../../core/network/api_exceptions.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/providers/market_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/browse_widgets.dart';
@@ -178,6 +179,8 @@ class _ProductOrderDetailScreenState extends ConsumerState<ProductOrderDetailScr
 
   Widget _body(BuildContext context, ProductOrder o) {
     final service = ref.read(orderServiceProvider);
+    // Waiting for the company admin's approval: shown, nothing can be changed.
+    final readOnly = ref.watch(myJoinRequestProvider).valueOrNull != null;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -266,7 +269,7 @@ class _ProductOrderDetailScreenState extends ConsumerState<ProductOrderDetailScr
         ],
         if (_error != null) ...[const SizedBox(height: 12), InlineError(_error!)],
         const SizedBox(height: 12),
-        if (o.can('pay'))
+        if (o.can('pay') && !readOnly)
           PrimaryAction(
             key: const Key('order-pay'),
             label: 'Pay ${orderMoney(o.total, o.currency)} online',
@@ -274,7 +277,7 @@ class _ProductOrderDetailScreenState extends ConsumerState<ProductOrderDetailScr
             loading: _busy,
             onPressed: _pay,
           ),
-        if (o.can('uploadSlip'))
+        if (o.can('uploadSlip') && !readOnly)
           PrimaryAction(
             key: const Key('order-slip'),
             label: o.hasSlip ? 'Send a new receipt' : 'Send the transfer receipt',
@@ -282,7 +285,7 @@ class _ProductOrderDetailScreenState extends ConsumerState<ProductOrderDetailScr
             loading: _busy,
             onPressed: _sendReceipt,
           ),
-        if (o.can('confirmDelivery'))
+        if (o.can('confirmDelivery') && !readOnly)
           PrimaryAction(
             key: const Key('order-delivered'),
             label: 'I received the order',
@@ -291,7 +294,7 @@ class _ProductOrderDetailScreenState extends ConsumerState<ProductOrderDetailScr
             onPressed: () => _confirm('Confirm delivery', 'Confirm that you received this order in full.', 'I received it',
                 () => service.confirmDelivery(o.id), 'Could not confirm the delivery.'),
           ),
-        if (o.can('cancel')) ...[
+        if (o.can('cancel') && !readOnly) ...[
           const SizedBox(height: 10),
           SecondaryAction(
             key: const Key('order-cancel'),

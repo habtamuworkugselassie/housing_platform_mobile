@@ -91,6 +91,7 @@ final List<WorkspaceGroup> workspaceGroups = [
         title: 'Submit a property',
         description: 'List a new property.',
         icon: LucideIcons.housePlus,
+        visible: (a) => !a.pending,
         builder: (_) => const PropertyFormScreen(),
       ),
       WorkspaceItem(

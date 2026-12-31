@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/models/construction_model.dart';
 import '../../../core/models/order_model.dart' show orderMoney;
 import '../../../core/providers/construction_provider.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/providers/seller_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/action_buttons.dart';
@@ -101,6 +102,8 @@ class _ConstructionProjectsScreenState extends ConsumerState<ConstructionProject
   @override
   Widget build(BuildContext context) {
     final rows = _rows;
+    // Waiting for the company admin's approval: shown, nothing can be changed.
+    final readOnly = ref.watch(myJoinRequestProvider).valueOrNull != null;
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
       appBar: AppBar(
@@ -109,12 +112,14 @@ class _ConstructionProjectsScreenState extends ConsumerState<ConstructionProject
         backgroundColor: AppTheme.scaffoldBackgroundColor,
         elevation: 0,
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('project-add'),
-        onPressed: _create,
-        icon: const Icon(LucideIcons.plus),
-        label: const Text('New project'),
-      ),
+      floatingActionButton: readOnly
+          ? null
+          : FloatingActionButton.extended(
+              key: const Key('project-add'),
+              onPressed: _create,
+              icon: const Icon(LucideIcons.plus),
+              label: const Text('New project'),
+            ),
       body: Column(children: [
         const SizedBox(height: 8),
         PillChoices<String>(
@@ -295,6 +300,7 @@ class _ProjectFormScreenState extends ConsumerState<ProjectFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final readOnly = ref.watch(myJoinRequestProvider).valueOrNull != null;
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
       appBar: AppBar(
@@ -359,7 +365,7 @@ class _ProjectFormScreenState extends ConsumerState<ProjectFormScreen> {
         children: [
           if (_error != null) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: InlineError(_error!)),
           BottomActionBar(children: [
-            PrimaryAction(key: const Key('project-save'), label: 'Create the project', loading: _saving, onPressed: _save),
+            PrimaryAction(key: const Key('project-save'), label: 'Create the project', loading: _saving, onPressed: readOnly ? null : _save),
           ]),
         ],
       ),

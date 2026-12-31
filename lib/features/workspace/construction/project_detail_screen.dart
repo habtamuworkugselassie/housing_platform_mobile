@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/models/construction_model.dart';
 import '../../../core/models/order_model.dart' show orderMoney;
 import '../../../core/providers/construction_provider.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/action_buttons.dart';
 import '../../../core/widgets/browse_widgets.dart';
@@ -104,6 +105,9 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     }
   }
 
+  /// Waiting for the company admin's approval: shown, nothing can be changed.
+  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
+
   @override
   Widget build(BuildContext context) {
     final p = _p;
@@ -148,8 +152,10 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
         if (_notice != null) ...[const SizedBox(height: 12), InlineNotice(_notice!)],
         const SizedBox(height: 14),
         Row(children: [
-          Expanded(child: SecondaryAction(key: const Key('project-status'), label: 'Change status', icon: LucideIcons.flag, onPressed: _changeStatus)),
-          const SizedBox(width: 10),
+          if (!_readOnly) ...[
+            Expanded(child: SecondaryAction(key: const Key('project-status'), label: 'Change status', icon: LucideIcons.flag, onPressed: _changeStatus)),
+            const SizedBox(width: 10),
+          ],
           Expanded(
             child: SecondaryAction(
               key: const Key('project-orders'),
@@ -170,8 +176,10 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
           const Text('No phases yet. Add the first one.', style: TextStyle(color: AppTheme.textSecondary))
         else
           for (final ph in p.phases) _phase(ph),
-        const SizedBox(height: 8),
-        PrimaryAction(key: const Key('phase-add'), label: 'Add a phase', icon: LucideIcons.plus, onPressed: _full ? () => _phaseForm() : null),
+        if (!_readOnly) ...[
+          const SizedBox(height: 8),
+          PrimaryAction(key: const Key('phase-add'), label: 'Add a phase', icon: LucideIcons.plus, onPressed: _full ? () => _phaseForm() : null),
+        ],
       ],
     );
   }
@@ -207,13 +215,15 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
           ],
           const SizedBox(height: 8),
           ProgressLine(ph.completionPercentage),
-          const SizedBox(height: 10),
-          Row(children: [
-            Expanded(
-                child: SecondaryAction(key: Key('phase-progress-${ph.id}'), label: 'Progress', icon: LucideIcons.gauge, onPressed: () => _progress(ph))),
-            const SizedBox(width: 10),
-            Expanded(child: SecondaryAction(key: Key('phase-edit-${ph.id}'), label: 'Edit', icon: LucideIcons.pencil, onPressed: () => _phaseForm(ph))),
-          ]),
+          if (!_readOnly) ...[
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(
+                  child: SecondaryAction(key: Key('phase-progress-${ph.id}'), label: 'Progress', icon: LucideIcons.gauge, onPressed: () => _progress(ph))),
+              const SizedBox(width: 10),
+              Expanded(child: SecondaryAction(key: Key('phase-edit-${ph.id}'), label: 'Edit', icon: LucideIcons.pencil, onPressed: () => _phaseForm(ph))),
+            ]),
+          ],
         ],
       ),
     );
@@ -420,6 +430,7 @@ class _PhaseFormScreenState extends ConsumerState<PhaseFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final readOnly = ref.watch(myJoinRequestProvider).valueOrNull != null;
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
       appBar: AppBar(
@@ -490,7 +501,7 @@ class _PhaseFormScreenState extends ConsumerState<PhaseFormScreen> {
         children: [
           if (_error != null) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: InlineError(_error!)),
           BottomActionBar(children: [
-            PrimaryAction(key: const Key('phase-save'), label: _ph == null ? 'Add the phase' : 'Save', loading: _saving, onPressed: _save),
+            PrimaryAction(key: const Key('phase-save'), label: _ph == null ? 'Add the phase' : 'Save', loading: _saving, onPressed: readOnly ? null : _save),
           ]),
         ],
       ),

@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/models/purchase_model.dart';
 import '../../../core/network/api_exceptions.dart';
 import '../../../core/providers/auth_provider.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/providers/purchase_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/utils/financing_math.dart';
@@ -41,6 +42,9 @@ class _PurchaseOrderDetailScreenState extends ConsumerState<PurchaseOrderDetailS
   /// The method for the next deposit checkout; defaults to the one picked when ordering.
   String? _depositMethod;
   List<PropertyDocumentItem> _documents = const [];
+
+  /// Waiting for the company admin's approval: shown, nothing can be changed.
+  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
 
   @override
   void initState() {
@@ -275,7 +279,7 @@ class _PurchaseOrderDetailScreenState extends ConsumerState<PurchaseOrderDetailS
                       ]),
                       _agreementsCard(order),
                       _historyCard(order),
-                      if (order.isOpen)
+                      if (order.isOpen && !_readOnly)
                         Padding(
                           padding: const EdgeInsets.only(top: 8, bottom: 24),
                           child: OutlinedButton(
@@ -325,7 +329,7 @@ class _PurchaseOrderDetailScreenState extends ConsumerState<PurchaseOrderDetailS
         _notice(
           'The bank approved less than you requested',
           'Approved loan: ${FinancingMath.formatMoney(f.approvedAmount ?? 0, currency: c)}. If you accept, your own contribution becomes ${FinancingMath.formatMoney(f.proposedCashPortionAmount ?? 0, currency: c)}.',
-          actions: [
+          actions: _readOnly ? const [] : [
             ElevatedButton(onPressed: _acting ? null : () => _act(() => ref.read(purchaseServiceProvider).acceptPartialApproval(order.id)), child: const Text('Accept and continue')),
             OutlinedButton(onPressed: _acting ? null : () => _act(() => ref.read(purchaseServiceProvider).convertToCash(order.id)), child: const Text('Continue without a loan')),
           ],
@@ -336,7 +340,7 @@ class _PurchaseOrderDetailScreenState extends ConsumerState<PurchaseOrderDetailS
         _notice(
           'Financing was declined',
           'You can apply again for a smaller amount, continue without a loan, or cancel the order.',
-          actions: [
+          actions: _readOnly ? const [] : [
             ElevatedButton(onPressed: _acting ? null : _reapply, child: const Text('Re-apply for less')),
             OutlinedButton(onPressed: _acting ? null : () => _act(() => ref.read(purchaseServiceProvider).convertToCash(order.id)), child: const Text('Continue without a loan')),
           ],
@@ -396,7 +400,7 @@ class _PurchaseOrderDetailScreenState extends ConsumerState<PurchaseOrderDetailS
         ],
         if (d.status == 'FAILED' && d.failureReason != null)
           Padding(padding: const EdgeInsets.only(top: 4), child: Text(d.failureReason!, style: const TextStyle(fontSize: 12, color: AppTheme.error))),
-        if (d.isPayable && order.isOpen) ...[
+        if (d.isPayable && order.isOpen && !_readOnly) ...[
           const SizedBox(height: 10),
           if (d.termsPending)
             _notice('Sign the Reservation Deposit Terms first', 'Review and sign the deposit terms in the agreements below before paying.', actions: const [])
@@ -603,7 +607,8 @@ class _AgreementSheetState extends ConsumerState<_AgreementSheet> {
             ]),
           ),
           if (_error != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error!, style: const TextStyle(color: AppTheme.error))),
-          if (a.awaitingBuyer) ...[
+          // Waiting for the company admin's approval: shown, nothing can be changed.
+          if (a.awaitingBuyer && ref.watch(myJoinRequestProvider).valueOrNull == null) ...[
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: _busy ? null : _sign,

@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/models/construction_model.dart';
 import '../../../core/models/order_model.dart' show orderMoney;
 import '../../../core/providers/construction_provider.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/services/construction_service.dart' show RowsPage;
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/action_buttons.dart';
@@ -260,10 +261,14 @@ class _MaterialOrderDetailScreenState extends ConsumerState<MaterialOrderDetailS
   bool _busy = false;
   String? _error;
 
+  /// Waiting for the company admin's approval: shown, nothing can be changed.
+  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
+
   bool get _supplierSide => widget.mySupplierId != null && order.supplierId == widget.mySupplierId;
 
   List<_Step> get _steps {
     final s = order.status;
+    if (_readOnly) return const [];
     return [
       if (_supplierSide && s == 'PENDING') (status: 'CONFIRMED', label: 'Confirm the order', confirm: null, danger: false),
       if (_supplierSide && s == 'CONFIRMED') (status: 'PROCESSING', label: 'Start preparing it', confirm: null, danger: false),
@@ -274,7 +279,7 @@ class _MaterialOrderDetailScreenState extends ConsumerState<MaterialOrderDetailS
     ];
   }
 
-  bool get _canReceive => !_supplierSide && const ['SHIPPED', 'DELIVERED'].contains(order.status);
+  bool get _canReceive => !_readOnly && !_supplierSide && const ['SHIPPED', 'DELIVERED'].contains(order.status);
 
   Future<void> _run(Future<MaterialOrder> Function() call) async {
     setState(() {
@@ -418,7 +423,7 @@ class _MaterialOrderDetailScreenState extends ConsumerState<MaterialOrderDetailS
             Text(o.notes!, style: const TextStyle(color: AppTheme.textPrimary, height: 1.4)),
           ],
           if (_error != null) ...[const SizedBox(height: 12), InlineError(_error!)],
-          if (o.status == 'SHIPPED') ...[
+          if (!_readOnly && o.status == 'SHIPPED') ...[
             const SizedBox(height: 16),
             PrimaryAction(key: const Key('order-delivered'), label: 'Mark as delivered', icon: LucideIcons.packageCheck, loading: _busy, onPressed: _busy ? null : _deliver),
           ],

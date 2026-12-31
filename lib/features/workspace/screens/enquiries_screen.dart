@@ -4,6 +4,7 @@ import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/providers/property_workspace_provider.dart';
 import '../../../core/services/enquiry_service.dart';
 import '../../../core/services/report_service.dart';
@@ -31,6 +32,9 @@ class _EnquiriesScreenState extends ConsumerState<EnquiriesScreen> {
   List<Enquiry>? _rows;
   String? _error;
   String? _busy;
+
+  /// Waiting for the company admin's approval: shown, nothing can be changed.
+  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
 
   @override
   void initState() {
@@ -176,29 +180,30 @@ class _EnquiriesScreenState extends ConsumerState<EnquiriesScreen> {
                   ),
               ],
             ),
-            Wrap(
-              spacing: 8,
-              children: [
-                if (e.status == 'NEW')
-                  FilledButton(
-                    key: Key('enquiry-answered-${e.id}'),
-                    onPressed: _busy == e.id ? null : () => _mark(e, 'CONTACTED'),
-                    child: const Text('Mark as answered'),
-                  ),
-                if (e.status != 'CLOSED')
-                  OutlinedButton(
-                    key: Key('enquiry-close-${e.id}'),
-                    onPressed: _busy == e.id ? null : () => _mark(e, 'CLOSED'),
-                    child: const Text('Close'),
-                  )
-                else
-                  OutlinedButton(
-                    key: Key('enquiry-reopen-${e.id}'),
-                    onPressed: _busy == e.id ? null : () => _mark(e, 'NEW'),
-                    child: const Text('Reopen'),
-                  ),
-              ],
-            ),
+            if (!_readOnly)
+              Wrap(
+                spacing: 8,
+                children: [
+                  if (e.status == 'NEW')
+                    FilledButton(
+                      key: Key('enquiry-answered-${e.id}'),
+                      onPressed: _busy == e.id ? null : () => _mark(e, 'CONTACTED'),
+                      child: const Text('Mark as answered'),
+                    ),
+                  if (e.status != 'CLOSED')
+                    OutlinedButton(
+                      key: Key('enquiry-close-${e.id}'),
+                      onPressed: _busy == e.id ? null : () => _mark(e, 'CLOSED'),
+                      child: const Text('Close'),
+                    )
+                  else
+                    OutlinedButton(
+                      key: Key('enquiry-reopen-${e.id}'),
+                      onPressed: _busy == e.id ? null : () => _mark(e, 'NEW'),
+                      child: const Text('Reopen'),
+                    ),
+                ],
+              ),
           ],
         ],
       ),
@@ -282,7 +287,8 @@ class _ReceivedReviewsScreenState extends ConsumerState<ReceivedReviewsScreen> {
                                 ),
                                 for (var i = 0; i < 5; i++)
                                   Icon(Icons.star_rounded, size: 16, color: i < r.rating ? AppTheme.gold : AppTheme.borderColor),
-                                ReportAction(target: ReportTarget.review, targetId: r.id, title: r.comment.isEmpty ? r.userName : r.comment),
+                                if (ref.watch(myJoinRequestProvider).valueOrNull == null)
+                                  ReportAction(target: ReportTarget.review, targetId: r.id, title: r.comment.isEmpty ? r.userName : r.comment),
                               ],
                             ),
                             Text(

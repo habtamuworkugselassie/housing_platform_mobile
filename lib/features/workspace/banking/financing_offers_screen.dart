@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/models/banking_model.dart';
 import '../../../core/providers/banking_provider.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/action_buttons.dart';
 import '../../../core/widgets/browse_widgets.dart';
@@ -95,6 +96,9 @@ class _FinancingOffersScreenState extends ConsumerState<FinancingOffersScreen> {
     }
   }
 
+  /// Waiting for the company admin's approval: shown, nothing can be changed.
+  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
+
   @override
   Widget build(BuildContext context) {
     final rows = _rows;
@@ -106,7 +110,7 @@ class _FinancingOffersScreenState extends ConsumerState<FinancingOffersScreen> {
         backgroundColor: AppTheme.scaffoldBackgroundColor,
         elevation: 0,
       ),
-      floatingActionButton: rows == null
+      floatingActionButton: rows == null || _readOnly
           ? null
           : FloatingActionButton.extended(
               key: const Key('offer-add'),
@@ -163,13 +167,15 @@ class _FinancingOffersScreenState extends ConsumerState<FinancingOffersScreen> {
             if (o.specialLTVRatio != null) 'Special loan-to-value': '${(o.specialLTVRatio! * 100).toStringAsFixed(0)}%',
             if (o.specialTerms != null) 'Special terms': o.specialTerms!,
           }),
-          const SizedBox(height: 10),
-          Row(children: [
-            Expanded(child: SecondaryAction(key: Key('offer-edit-${o.id}'), label: 'Edit', icon: LucideIcons.pencil, onPressed: () => _open(o))),
-            const SizedBox(width: 10),
-            Expanded(
-                child: SecondaryAction(key: Key('offer-delete-${o.id}'), label: 'Delete', icon: LucideIcons.trash2, danger: true, onPressed: () => _delete(o))),
-          ]),
+          if (!_readOnly) ...[
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(child: SecondaryAction(key: Key('offer-edit-${o.id}'), label: 'Edit', icon: LucideIcons.pencil, onPressed: () => _open(o))),
+              const SizedBox(width: 10),
+              Expanded(
+                  child: SecondaryAction(key: Key('offer-delete-${o.id}'), label: 'Delete', icon: LucideIcons.trash2, danger: true, onPressed: () => _delete(o))),
+            ]),
+          ],
         ],
       ),
     );
@@ -353,6 +359,7 @@ class _FinancingOfferFormScreenState extends ConsumerState<FinancingOfferFormScr
   @override
   Widget build(BuildContext context) {
     final noun = _link == OfferLink.buildings ? 'building' : 'property';
+    final readOnly = ref.watch(myJoinRequestProvider).valueOrNull != null;
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
       appBar: AppBar(
@@ -495,7 +502,7 @@ class _FinancingOfferFormScreenState extends ConsumerState<FinancingOfferFormScr
                   ? 'Save'
                   : (_link != OfferLink.general && _picked.length > 1 ? 'Add ${_picked.length} offers' : 'Add the offer'),
               loading: _saving,
-              onPressed: widget.products.isEmpty ? null : _save,
+              onPressed: widget.products.isEmpty || readOnly ? null : _save,
             ),
           ]),
         ],

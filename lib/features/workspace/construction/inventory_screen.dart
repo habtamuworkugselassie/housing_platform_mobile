@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/models/construction_model.dart';
 import '../../../core/models/order_model.dart' show orderMoney;
 import '../../../core/providers/construction_provider.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/action_buttons.dart';
 import '../../../core/widgets/browse_widgets.dart';
@@ -90,6 +91,9 @@ class _MaterialInventoryScreenState extends ConsumerState<MaterialInventoryScree
     }
   }
 
+  /// Waiting for the company admin's approval: shown, nothing can be changed.
+  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
+
   @override
   Widget build(BuildContext context) {
     final rows = _rows;
@@ -167,8 +171,10 @@ class _MaterialInventoryScreenState extends ConsumerState<MaterialInventoryScree
             ].join(' · '),
             style: const TextStyle(fontSize: 13, color: AppTheme.textPrimary),
           ),
-          const SizedBox(height: 10),
-          SecondaryAction(key: Key('inventory-adjust-${r.id}'), label: 'Adjust stock', icon: LucideIcons.arrowUpDown, onPressed: () => _adjust(r)),
+          if (!_readOnly) ...[
+            const SizedBox(height: 10),
+            SecondaryAction(key: Key('inventory-adjust-${r.id}'), label: 'Adjust stock', icon: LucideIcons.arrowUpDown, onPressed: () => _adjust(r)),
+          ],
         ],
       ),
     );

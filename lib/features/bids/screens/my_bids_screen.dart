@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/models/bid_model.dart';
 import '../../../core/models/market_model.dart';
 import '../../../core/providers/bid_provider.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/browse_widgets.dart';
 import '../../../core/widgets/custom_back_button.dart';
@@ -132,7 +133,8 @@ class _MyBidsScreenState extends ConsumerState<MyBidsScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: [
                                     TenderCard(tender: t, onTap: () => _open(TenderDetailScreen(reference: t.reference, initial: t))),
-                                    if (t.status == 'OPEN' && t.myBid == null)
+                                    // Waiting for the company admin's approval: shown, nothing can be changed.
+                                    if (t.status == 'OPEN' && t.myBid == null && ref.watch(myJoinRequestProvider).valueOrNull == null)
                                       Align(
                                         alignment: Alignment.centerRight,
                                         child: TextButton(

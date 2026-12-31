@@ -7,8 +7,10 @@ import 'package:housing_platform_mobile/core/models/order_model.dart';
 import 'package:housing_platform_mobile/core/models/seller_model.dart';
 import 'package:housing_platform_mobile/core/network/api_client.dart';
 import 'package:housing_platform_mobile/core/providers/construction_provider.dart';
+import 'package:housing_platform_mobile/core/providers/join_request_provider.dart';
 import 'package:housing_platform_mobile/core/providers/seller_provider.dart';
 import 'package:housing_platform_mobile/core/services/construction_service.dart';
+import 'package:housing_platform_mobile/core/services/join_request_service.dart';
 import 'package:housing_platform_mobile/features/workspace/workspace_providers.dart';
 
 import 'seller_fakes.dart';
@@ -196,7 +198,9 @@ class RecordingApiClient extends ApiClient {
 }
 
 Future<void> pumpConstruction(WidgetTester tester, Widget screen, FakeConstructionService construction,
-    {List<String> roles = const ['REALTOR'], MyOrganization? organization = const MyOrganization(id: 'org-9', name: 'Sunrise Homes', type: 'REAL_ESTATE_COMPANY', status: 'APPROVED')}) async {
+    {List<String> roles = const ['REALTOR'],
+    MyOrganization? organization = const MyOrganization(id: 'org-9', name: 'Sunrise Homes', type: 'REAL_ESTATE_COMPANY', status: 'APPROVED'),
+    JoinRequest? pendingJoin}) async {
   tester.view.physicalSize = const Size(1080, 6400);
   tester.view.devicePixelRatio = 2.5;
   addTearDown(tester.view.reset);
@@ -204,6 +208,7 @@ Future<void> pumpConstruction(WidgetTester tester, Widget screen, FakeConstructi
     overrides: [
       ...sellerOverrides(FakeSellerService(), roles: roles, organization: organization),
       constructionServiceProvider.overrideWithValue(construction),
+      myJoinRequestProvider.overrideWith((ref) async => pendingJoin),
     ],
     child: MaterialApp(home: _SignedInFirst(screen)),
   ));

@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/models/order_model.dart';
 import '../../../core/network/api_exceptions.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/providers/market_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/action_buttons.dart';
@@ -324,6 +325,8 @@ class OrderAftercare extends ConsumerWidget {
     final refund = o.refundState;
     final showReturn = o.returnStatus != null || o.can('requestReturn') || (o.delivered && o.returnPermitted == false);
     final showDispute = o.disputeStatus != null || o.can('openDispute');
+    // Waiting for the company admin's approval: shown, nothing can be changed.
+    final readOnly = ref.watch(myJoinRequestProvider).valueOrNull != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -338,22 +341,24 @@ class OrderAftercare extends ConsumerWidget {
           else if (o.can('requestReturn'))
             _Panel(children: [
               Text(_returnPolicy(o), key: const Key('return-policy'), style: _help),
-              const SizedBox(height: 12),
-              SecondaryAction(
-                key: const Key('return-open'),
-                label: 'Request a return',
-                icon: LucideIcons.undo2,
-                onPressed: () => _open(showOrderTextSheet(
-                  context,
-                  title: 'Request a return',
-                  help: _returnPolicy(o),
-                  label: 'Why are you returning it?',
-                  submitLabel: 'Ask to return',
-                  keyPrefix: 'return',
-                  fallback: 'Could not send the return request. Please try again.',
-                  send: (reason) => service.requestReturn(o.id, reason),
-                )),
-              ),
+              if (!readOnly) ...[
+                const SizedBox(height: 12),
+                SecondaryAction(
+                  key: const Key('return-open'),
+                  label: 'Request a return',
+                  icon: LucideIcons.undo2,
+                  onPressed: () => _open(showOrderTextSheet(
+                    context,
+                    title: 'Request a return',
+                    help: _returnPolicy(o),
+                    label: 'Why are you returning it?',
+                    submitLabel: 'Ask to return',
+                    keyPrefix: 'return',
+                    fallback: 'Could not send the return request. Please try again.',
+                    send: (reason) => service.requestReturn(o.id, reason),
+                  )),
+                ),
+              ],
             ])
           else
             const _Panel(key: Key('no-returns'), children: [
@@ -376,7 +381,7 @@ class OrderAftercare extends ConsumerWidget {
               Text(_refundHelp[refund]!, style: _help),
             ] else if (o.refundAccount != null)
               FactRows({'Refund account': o.refundAccount!}),
-            if (o.can('setRefundAccount')) ...[
+            if (o.can('setRefundAccount') && !readOnly) ...[
               const SizedBox(height: 12),
               SecondaryAction(
                 key: const Key('refund-account-open'),
@@ -413,7 +418,7 @@ class OrderAftercare extends ConsumerWidget {
                 const Text('The platform team is reviewing this.', style: _help),
               ],
             ],
-            if (o.can('openDispute') && o.disputeStatus != 'OPEN') ...[
+            if (o.can('openDispute') && o.disputeStatus != 'OPEN' && !readOnly) ...[
               if (o.disputeStatus != null) const SizedBox(height: 12),
               const Text(_disputeHelp, style: _help),
               const SizedBox(height: 12),

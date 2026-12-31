@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/models/market_model.dart';
 import '../../../core/models/seller_model.dart';
 import '../../../core/network/media_helper.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/providers/seller_provider.dart';
 import '../../../core/services/seller_service.dart';
 import '../../../core/theme/theme.dart';
@@ -76,6 +77,9 @@ class _SellerListingFormScreenState extends ConsumerState<SellerListingFormScree
   String? _error;
   String? _notice;
   final Map<String, String> _fieldErrors = {};
+
+  /// Waiting for the company admin's approval: shown, nothing can be changed.
+  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
 
   List<TextEditingController> get _controllers => [
         _title, _descriptionEn, _descriptionAm, _brand, _unitPrice, _priceFrom, _priceTo, _unit, _stock, _minOrder, _leadTime,
@@ -313,8 +317,8 @@ class _SellerListingFormScreenState extends ConsumerState<SellerListingFormScree
                 if (_error != null) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: InlineError(_error!)),
                 if (_notice != null) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: InlineNotice(_notice!)),
                 BottomActionBar(children: [
-                  SecondaryAction(key: const Key('listing-save-draft'), label: 'Save draft', onPressed: _saving ? null : () => _save(false)),
-                  PrimaryAction(key: const Key('listing-save-publish'), label: 'Save and publish', loading: _saving, onPressed: () => _save(true)),
+                  SecondaryAction(key: const Key('listing-save-draft'), label: 'Save draft', onPressed: _saving || _readOnly ? null : () => _save(false)),
+                  PrimaryAction(key: const Key('listing-save-publish'), label: 'Save and publish', loading: _saving, onPressed: _readOnly ? null : () => _save(true)),
                 ]),
               ],
             )
@@ -456,30 +460,33 @@ class _SellerListingFormScreenState extends ConsumerState<SellerListingFormScree
                           fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(LucideIcons.image, color: AppTheme.textMuted)),
                     ),
                   ),
-                  Positioned(
-                    top: 2,
-                    right: 2,
-                    child: Material(
-                      color: Colors.white,
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        key: Key('listing-image-remove-${img.id}'),
-                        customBorder: const CircleBorder(),
-                        onTap: _uploading ? null : () => _removeImage(img),
-                        child: const Padding(padding: EdgeInsets.all(4), child: Icon(LucideIcons.x, size: 14, color: AppTheme.error)),
+                  if (!_readOnly)
+                    Positioned(
+                      top: 2,
+                      right: 2,
+                      child: Material(
+                        color: Colors.white,
+                        shape: const CircleBorder(),
+                        child: InkWell(
+                          key: Key('listing-image-remove-${img.id}'),
+                          customBorder: const CircleBorder(),
+                          onTap: _uploading ? null : () => _removeImage(img),
+                          child: const Padding(padding: EdgeInsets.all(4), child: Icon(LucideIcons.x, size: 14, color: AppTheme.error)),
+                        ),
                       ),
                     ),
-                  ),
                 ]),
             ],
           ),
-        const SizedBox(height: 10),
-        SecondaryAction(
-          key: const Key('listing-add-images'),
-          label: _uploading ? 'Uploading…' : 'Add pictures',
-          icon: LucideIcons.imagePlus,
-          onPressed: _uploading ? null : _addImages,
-        ),
+        if (!_readOnly) ...[
+          const SizedBox(height: 10),
+          SecondaryAction(
+            key: const Key('listing-add-images'),
+            label: _uploading ? 'Uploading…' : 'Add pictures',
+            icon: LucideIcons.imagePlus,
+            onPressed: _uploading ? null : _addImages,
+          ),
+        ],
       ],
     );
   }

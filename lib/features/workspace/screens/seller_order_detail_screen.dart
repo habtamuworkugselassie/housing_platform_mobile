@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/models/order_model.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/providers/seller_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/action_buttons.dart';
@@ -139,7 +140,8 @@ class _SellerOrderDetailScreenState extends ConsumerState<SellerOrderDetailScree
         if (o.sellerNote != null) _note('Your note: ${o.sellerNote}'),
         if (_notice != null) ...[const SizedBox(height: 12), InlineNotice(_notice!)],
         if (_error != null) ...[const SizedBox(height: 12), InlineError(_error!)],
-        ..._actions(o),
+        // Waiting for the company admin's approval: shown, nothing can be changed.
+        if (ref.watch(myJoinRequestProvider).valueOrNull == null) ..._actions(o),
         const SectionTitle('Items'),
         for (final item in o.items)
           Padding(

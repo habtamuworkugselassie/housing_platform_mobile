@@ -9,6 +9,7 @@ import '../../../core/models/building_model.dart';
 import '../../../core/models/property_model.dart';
 import '../../../core/models/property_workspace_model.dart';
 import '../../../core/network/api_config.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/providers/property_workspace_provider.dart';
 import '../../../core/services/seller_service.dart' show UploadFile;
 import '../../../core/theme/theme.dart';
@@ -86,6 +87,9 @@ class _PropertyFormScreenState extends ConsumerState<PropertyFormScreen> {
   final Map<String, String> _fieldErrors = {};
 
   bool get _isNew => widget.existing == null;
+
+  /// Waiting for the company admin's approval: shown, nothing can be changed.
+  bool get _readOnly => ref.watch(myJoinRequestProvider).valueOrNull != null;
 
   List<TextEditingController> get _controllers => [
         _title, _description, _priceEtb, _priceUsd, _percentage, _area, _bedrooms, _bathrooms, _floor, _totalFloors, _unit,
@@ -339,7 +343,7 @@ class _PropertyFormScreenState extends ConsumerState<PropertyFormScreen> {
                     key: const Key('property-save'),
                     label: _saved == null ? 'Submit property' : 'Save changes',
                     loading: _saving,
-                    onPressed: _save,
+                    onPressed: _readOnly ? null : _save,
                   ),
                 ]),
               ],
@@ -458,30 +462,33 @@ class _PropertyFormScreenState extends ConsumerState<PropertyFormScreen> {
                           fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(LucideIcons.image, color: AppTheme.textMuted)),
                     ),
                   ),
-                  Positioned(
-                    top: 2,
-                    right: 2,
-                    child: Material(
-                      color: Colors.white,
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        key: Key('property-image-remove-${img.id}'),
-                        customBorder: const CircleBorder(),
-                        onTap: _uploading ? null : () => _removeImage(img),
-                        child: const Padding(padding: EdgeInsets.all(4), child: Icon(LucideIcons.x, size: 14, color: AppTheme.error)),
+                  if (!_readOnly)
+                    Positioned(
+                      top: 2,
+                      right: 2,
+                      child: Material(
+                        color: Colors.white,
+                        shape: const CircleBorder(),
+                        child: InkWell(
+                          key: Key('property-image-remove-${img.id}'),
+                          customBorder: const CircleBorder(),
+                          onTap: _uploading ? null : () => _removeImage(img),
+                          child: const Padding(padding: EdgeInsets.all(4), child: Icon(LucideIcons.x, size: 14, color: AppTheme.error)),
+                        ),
                       ),
                     ),
-                  ),
                 ]),
             ],
           ),
-        const SizedBox(height: 10),
-        SecondaryAction(
-          key: const Key('property-add-images'),
-          label: _uploading ? 'Uploading…' : 'Add pictures',
-          icon: LucideIcons.imagePlus,
-          onPressed: _uploading ? null : _addImages,
-        ),
+        if (!_readOnly) ...[
+          const SizedBox(height: 10),
+          SecondaryAction(
+            key: const Key('property-add-images'),
+            label: _uploading ? 'Uploading…' : 'Add pictures',
+            icon: LucideIcons.imagePlus,
+            onPressed: _uploading ? null : _addImages,
+          ),
+        ],
       ],
     );
   }

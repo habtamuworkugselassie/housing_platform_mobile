@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers/auth_provider.dart';
+import '../../core/providers/join_request_provider.dart';
 import '../../core/providers/seller_provider.dart';
 import 'workspace_access.dart';
 
@@ -13,5 +14,6 @@ final workspaceAccessProvider = Provider<WorkspaceAccess?>((ref) {
   final user = ref.watch(authProvider).user;
   if (user == null) return null;
   final org = ref.watch(myOrganizationProvider).valueOrNull;
-  return WorkspaceAccess(roles: user.roles, isAdmin: user.isAdmin, hasOrganization: org != null, orgType: org?.type);
+  final pending = ref.watch(myJoinRequestProvider).valueOrNull != null;
+  return WorkspaceAccess(roles: user.roles, isAdmin: user.isAdmin, hasOrganization: org != null, orgType: org?.type, pending: pending);
 });
