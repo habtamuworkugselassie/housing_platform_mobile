@@ -7,6 +7,7 @@ import '../../../core/models/developer_tender_model.dart';
 import '../../../core/models/market_model.dart' show organizationTypeLabel;
 import '../../../core/models/organization_model.dart';
 import '../../../core/providers/developer_tender_provider.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/action_buttons.dart';
 import '../../../core/widgets/browse_widgets.dart';
@@ -56,6 +57,9 @@ class _DeveloperTenderDetailScreenState extends ConsumerState<DeveloperTenderDet
   final Map<String, TextEditingController> _answers = {};
   final Map<String, String> _answerErrors = {};
   String? _answering;
+
+  /// Waiting for the company admin's approval: shown, nothing can be changed.
+  bool get _readOnly => ref.watch(membershipReadOnlyProvider);
 
   @override
   void initState() {
@@ -361,37 +365,38 @@ class _DeveloperTenderDetailScreenState extends ConsumerState<DeveloperTenderDet
           KpiTile(key: const Key('tender-invited-count'), label: 'Invited', value: '${t.invitationCount}'),
           KpiTile(key: const Key('tender-bid-count'), label: 'Bids', value: '${t.bidCount}'),
         ]),
-        Wrap(spacing: 4, runSpacing: 4, children: [
-          if (t.editable)
-            TextButton.icon(
-              key: const Key('tender-edit'),
-              onPressed: _busy ? null : () => _edit(t),
-              icon: const Icon(LucideIcons.pencil, size: 16),
-              label: const Text('Edit'),
-            ),
-          if (t.isDraft)
-            TextButton.icon(
-              key: const Key('tender-publish-now'),
-              onPressed: _busy ? null : () => _act(() => ref.read(developerTenderServiceProvider).publish(t.id), 'Published. Eligible companies are invited.', 'Could not publish the tender.'),
-              icon: const Icon(LucideIcons.send, size: 16),
-              label: const Text('Publish'),
-            ),
-          if (t.isOpen)
-            TextButton.icon(
-              key: const Key('tender-close'),
-              onPressed: _busy ? null : () => _close(t),
-              icon: const Icon(LucideIcons.lock, size: 16),
-              label: const Text('Close submissions now'),
-            ),
-          if (!t.finished)
-            TextButton.icon(
-              key: const Key('tender-cancel'),
-              style: TextButton.styleFrom(foregroundColor: AppTheme.error),
-              onPressed: _busy ? null : () => _cancel(t),
-              icon: const Icon(LucideIcons.ban, size: 16),
-              label: const Text('Cancel tender'),
-            ),
-        ]),
+        if (!_readOnly)
+          Wrap(spacing: 4, runSpacing: 4, children: [
+            if (t.editable)
+              TextButton.icon(
+                key: const Key('tender-edit'),
+                onPressed: _busy ? null : () => _edit(t),
+                icon: const Icon(LucideIcons.pencil, size: 16),
+                label: const Text('Edit'),
+              ),
+            if (t.isDraft)
+              TextButton.icon(
+                key: const Key('tender-publish-now'),
+                onPressed: _busy ? null : () => _act(() => ref.read(developerTenderServiceProvider).publish(t.id), 'Published. Eligible companies are invited.', 'Could not publish the tender.'),
+                icon: const Icon(LucideIcons.send, size: 16),
+                label: const Text('Publish'),
+              ),
+            if (t.isOpen)
+              TextButton.icon(
+                key: const Key('tender-close'),
+                onPressed: _busy ? null : () => _close(t),
+                icon: const Icon(LucideIcons.lock, size: 16),
+                label: const Text('Close submissions now'),
+              ),
+            if (!t.finished)
+              TextButton.icon(
+                key: const Key('tender-cancel'),
+                style: TextButton.styleFrom(foregroundColor: AppTheme.error),
+                onPressed: _busy ? null : () => _cancel(t),
+                icon: const Icon(LucideIcons.ban, size: 16),
+                label: const Text('Cancel tender'),
+              ),
+          ]),
         if (t.status == 'AWARDED')
           _banner('Awarded to ${t.awardedTo ?? '—'}${t.awardReason == null ? '' : ' · ${t.awardReason}'}', key: 'tender-awarded'),
         if (t.status == 'CANCELLED' && t.cancelReason != null) _banner('Cancelled: ${t.cancelReason}'),
@@ -459,7 +464,7 @@ class _DeveloperTenderDetailScreenState extends ConsumerState<DeveloperTenderDet
   }
 
   Widget _bidCard(DeveloperTender t, TenderBid b) {
-    final canDecide = !t.finished && b.status != 'REJECTED';
+    final canDecide = !t.finished && b.status != 'REJECTED' && !_readOnly;
     return Container(
       key: Key('bid-${b.id}'),
       margin: const EdgeInsets.only(bottom: 10),
@@ -493,7 +498,7 @@ class _DeveloperTenderDetailScreenState extends ConsumerState<DeveloperTenderDet
                 child: Text('Experience / duration / quality: ${b.scoreLine}',
                     key: Key('bid-scores-${b.id}'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
               ),
-              TextButton(key: Key('bid-score-${b.id}'), onPressed: _busy ? null : () => _score(t, b), child: const Text('Score')),
+              if (!_readOnly) TextButton(key: Key('bid-score-${b.id}'), onPressed: _busy ? null : () => _score(t, b), child: const Text('Score')),
             ]),
           Wrap(spacing: 4, children: [
             TextButton.icon(
@@ -584,53 +589,55 @@ class _DeveloperTenderDetailScreenState extends ConsumerState<DeveloperTenderDet
   List<Widget> _invitationsTab(DeveloperTender t) {
     final rows = _invitations;
     return [
-      Container(
-        padding: const EdgeInsets.all(14),
-        decoration: workspaceCard(),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Invite more organizations', style: TextStyle(fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
-          const SizedBox(height: 8),
-          if (!t.isOpen)
-            const Text('Companies can be invited while the tender is open for bids.', style: TextStyle(color: AppTheme.textSecondary))
-          else ...[
-            Row(children: [
-              Expanded(
-                child: TextField(
-                  key: const Key('invite-search'),
-                  controller: _search,
-                  textInputAction: TextInputAction.search,
-                  onSubmitted: (_) => _runSearch(t),
-                  decoration: orderField('Search companies by name'),
-                ),
-              ),
-              const SizedBox(width: 8),
-              IconButton.filled(
-                key: const Key('invite-search-go'),
-                onPressed: _searching ? null : () => _runSearch(t),
-                icon: const Icon(LucideIcons.search, size: 18),
-              ),
-            ]),
-            if (_searching) const Padding(padding: EdgeInsets.only(top: 8), child: LinearProgressIndicator()),
-            if (_searchError != null) ...[const SizedBox(height: 8), InlineError(_searchError!)],
-            if (_results != null && _results!.isEmpty && !_searching)
-              const Padding(padding: EdgeInsets.only(top: 8), child: Text('No company matches.', style: TextStyle(color: AppTheme.textSecondary))),
-            for (final o in _results ?? const <OrganizationModel>[])
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Row(children: [
-                  Expanded(
-                    child: Text.rich(TextSpan(children: [
-                      TextSpan(text: o.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                      TextSpan(text: ' · ${organizationTypeLabel(o.type)}', style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                    ])),
+      if (!_readOnly) ...[
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: workspaceCard(),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Invite more organizations', style: TextStyle(fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+            const SizedBox(height: 8),
+            if (!t.isOpen)
+              const Text('Companies can be invited while the tender is open for bids.', style: TextStyle(color: AppTheme.textSecondary))
+            else ...[
+              Row(children: [
+                Expanded(
+                  child: TextField(
+                    key: const Key('invite-search'),
+                    controller: _search,
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: (_) => _runSearch(t),
+                    decoration: orderField('Search companies by name'),
                   ),
-                  TextButton(key: Key('invite-${o.id}'), onPressed: _busy ? null : () => _invite(t, o), child: const Text('Invite')),
-                ]),
-              ),
-          ],
-        ]),
-      ),
-      const SizedBox(height: 12),
+                ),
+                const SizedBox(width: 8),
+                IconButton.filled(
+                  key: const Key('invite-search-go'),
+                  onPressed: _searching ? null : () => _runSearch(t),
+                  icon: const Icon(LucideIcons.search, size: 18),
+                ),
+              ]),
+              if (_searching) const Padding(padding: EdgeInsets.only(top: 8), child: LinearProgressIndicator()),
+              if (_searchError != null) ...[const SizedBox(height: 8), InlineError(_searchError!)],
+              if (_results != null && _results!.isEmpty && !_searching)
+                const Padding(padding: EdgeInsets.only(top: 8), child: Text('No company matches.', style: TextStyle(color: AppTheme.textSecondary))),
+              for (final o in _results ?? const <OrganizationModel>[])
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Row(children: [
+                    Expanded(
+                      child: Text.rich(TextSpan(children: [
+                        TextSpan(text: o.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                        TextSpan(text: ' · ${organizationTypeLabel(o.type)}', style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                      ])),
+                    ),
+                    TextButton(key: Key('invite-${o.id}'), onPressed: _busy ? null : () => _invite(t, o), child: const Text('Invite')),
+                  ]),
+                ),
+            ],
+          ]),
+        ),
+        const SizedBox(height: 12),
+      ],
       if (rows == null)
         const Center(child: CircularProgressIndicator())
       else if (rows.isEmpty)
@@ -688,7 +695,7 @@ class _DeveloperTenderDetailScreenState extends ConsumerState<DeveloperTenderDet
                 decoration: BoxDecoration(color: AppTheme.violet50, borderRadius: BorderRadius.circular(10)),
                 child: Text('${q.answer} (${q.published ? 'published' : 'private'})'),
               )
-            else ...[
+            else if (!_readOnly) ...[
               TextField(
                 key: Key('answer-${q.id}'),
                 controller: _answers.putIfAbsent(q.id, TextEditingController.new),

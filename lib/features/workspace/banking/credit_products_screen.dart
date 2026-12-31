@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/models/banking_model.dart';
 import '../../../core/models/order_model.dart' show orderMoney;
 import '../../../core/providers/banking_provider.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/action_buttons.dart';
 import '../../../core/widgets/browse_widgets.dart';
@@ -79,6 +80,9 @@ class _CreditProductsScreenState extends ConsumerState<CreditProductsScreen> {
     }
   }
 
+  /// Waiting for the company admin's approval: shown, nothing can be changed.
+  bool get _readOnly => ref.watch(membershipReadOnlyProvider);
+
   @override
   Widget build(BuildContext context) {
     final rows = _rows;
@@ -90,7 +94,7 @@ class _CreditProductsScreenState extends ConsumerState<CreditProductsScreen> {
         backgroundColor: AppTheme.scaffoldBackgroundColor,
         elevation: 0,
       ),
-      floatingActionButton: rows == null
+      floatingActionButton: rows == null || _readOnly
           ? null
           : FloatingActionButton.extended(
               key: const Key('credit-product-add'),
@@ -147,14 +151,16 @@ class _CreditProductsScreenState extends ConsumerState<CreditProductsScreen> {
             'Loan amount': '${orderMoney(p.minLoanAmount, p.currency)} – ${orderMoney(p.maxLoanAmount, p.currency)}',
             'Tenure': '${p.minTenureMonths} – ${p.maxTenureMonths} months',
           }),
-          const SizedBox(height: 10),
-          Row(children: [
-            Expanded(child: SecondaryAction(key: Key('credit-product-edit-${p.id}'), label: 'Edit', icon: LucideIcons.pencil, onPressed: () => _open(p))),
-            const SizedBox(width: 10),
-            Expanded(
-                child: SecondaryAction(
-                    key: Key('credit-product-delete-${p.id}'), label: 'Delete', icon: LucideIcons.trash2, danger: true, onPressed: () => _delete(p))),
-          ]),
+          if (!_readOnly) ...[
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(child: SecondaryAction(key: Key('credit-product-edit-${p.id}'), label: 'Edit', icon: LucideIcons.pencil, onPressed: () => _open(p))),
+              const SizedBox(width: 10),
+              Expanded(
+                  child: SecondaryAction(
+                      key: Key('credit-product-delete-${p.id}'), label: 'Delete', icon: LucideIcons.trash2, danger: true, onPressed: () => _delete(p))),
+            ]),
+          ],
         ],
       ),
     );
@@ -278,6 +284,7 @@ class _CreditProductFormScreenState extends ConsumerState<CreditProductFormScree
 
   @override
   Widget build(BuildContext context) {
+    final readOnly = ref.watch(membershipReadOnlyProvider);
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
       appBar: AppBar(
@@ -334,7 +341,7 @@ class _CreditProductFormScreenState extends ConsumerState<CreditProductFormScree
         children: [
           if (_error != null) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: InlineError(_error!)),
           BottomActionBar(children: [
-            PrimaryAction(key: const Key('cp-save'), label: _p == null ? 'Add the product' : 'Save', loading: _saving, onPressed: _save),
+            PrimaryAction(key: const Key('cp-save'), label: _p == null ? 'Add the product' : 'Save', loading: _saving, onPressed: readOnly ? null : _save),
           ]),
         ],
       ),

@@ -8,6 +8,7 @@ import '../../../core/models/building_model.dart' show enumLabel;
 import '../../../core/models/property_model.dart';
 import '../../../core/models/property_workspace_model.dart';
 import '../../../core/network/api_config.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/providers/property_workspace_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/action_buttons.dart';
@@ -37,6 +38,9 @@ class _MyPropertiesScreenState extends ConsumerState<MyPropertiesScreen> {
   String? _notice;
   String _filter = 'ALL';
   final _search = TextEditingController();
+
+  /// Waiting for the company admin's approval: shown, nothing can be changed.
+  bool get _readOnly => ref.watch(membershipReadOnlyProvider);
 
   @override
   void initState() {
@@ -99,7 +103,7 @@ class _MyPropertiesScreenState extends ConsumerState<MyPropertiesScreen> {
       body: rows == null
           ? (_error != null ? LoadErrorView(message: _error, onRetry: _load) : const Center(child: CircularProgressIndicator()))
           : RefreshIndicator(onRefresh: _load, child: _body(rows)),
-      bottomNavigationBar: rows == null
+      bottomNavigationBar: rows == null || _readOnly
           ? null
           : BottomActionBar(children: [
               PrimaryAction(
@@ -197,12 +201,13 @@ class _MyPropertiesScreenState extends ConsumerState<MyPropertiesScreen> {
                   ]),
                 ]),
               ),
-              IconButton(
-                key: Key('property-delete-${p.id}'),
-                tooltip: trn('Delete'),
-                onPressed: () => _delete(p),
-                icon: const Icon(LucideIcons.trash2, color: AppTheme.error),
-              ),
+              if (!_readOnly)
+                IconButton(
+                  key: Key('property-delete-${p.id}'),
+                  tooltip: trn('Delete'),
+                  onPressed: () => _delete(p),
+                  icon: const Icon(LucideIcons.trash2, color: AppTheme.error),
+                ),
             ]),
           ),
         ),

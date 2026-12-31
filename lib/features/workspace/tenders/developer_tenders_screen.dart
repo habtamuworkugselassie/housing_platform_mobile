@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/models/developer_tender_model.dart';
 import '../../../core/providers/developer_tender_provider.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/action_buttons.dart';
 import '../../../core/widgets/browse_widgets.dart';
@@ -65,6 +66,7 @@ class _DeveloperTendersScreenState extends ConsumerState<DeveloperTendersScreen>
   @override
   Widget build(BuildContext context) {
     final rows = _rows;
+    final readOnly = ref.watch(membershipReadOnlyProvider);
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
       appBar: AppBar(
@@ -88,13 +90,15 @@ class _DeveloperTendersScreenState extends ConsumerState<DeveloperTendersScreen>
                       const SizedBox(height: 12),
                       // The rows stay when they cannot be read again; the reader is told they may be out of date.
                       if (_loadError != null) ...[InlineError(_loadError!), const SizedBox(height: 12)],
-                      PrimaryAction(
-                        key: const Key('tender-new'),
-                        label: 'Post a tender',
-                        icon: LucideIcons.plus,
-                        onPressed: () => _open(const DeveloperTenderFormScreen()),
-                      ),
-                      const SizedBox(height: 14),
+                      if (!readOnly) ...[
+                        PrimaryAction(
+                          key: const Key('tender-new'),
+                          label: 'Post a tender',
+                          icon: LucideIcons.plus,
+                          onPressed: () => _open(const DeveloperTenderFormScreen()),
+                        ),
+                        const SizedBox(height: 14),
+                      ],
                       if (rows.isEmpty)
                         const Padding(
                           padding: EdgeInsets.only(top: 24),

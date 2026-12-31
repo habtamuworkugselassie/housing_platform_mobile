@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/models/developer_tender_model.dart';
 import '../../../core/models/market_model.dart';
 import '../../../core/providers/developer_tender_provider.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/services/seller_service.dart' show UploadFile;
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/action_buttons.dart';
@@ -316,6 +317,9 @@ class _DeveloperTenderFormScreenState extends ConsumerState<DeveloperTenderFormS
         }
       });
 
+  /// Waiting for the company admin's approval: shown, nothing can be changed.
+  bool get _readOnly => ref.watch(membershipReadOnlyProvider);
+
   @override
   Widget build(BuildContext context) {
     final ready = !_loading && _groups != null;
@@ -340,10 +344,10 @@ class _DeveloperTenderFormScreenState extends ConsumerState<DeveloperTenderFormS
                 if (_notice != null) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: InlineNotice(_notice!)),
                 BottomActionBar(children: [
                   if (_canPublish) ...[
-                    SecondaryAction(key: const Key('tender-save-draft'), label: 'Save draft', onPressed: _saving ? null : () => _save(false)),
-                    PrimaryAction(key: const Key('tender-publish'), label: 'Publish', loading: _saving, onPressed: () => _save(true)),
+                    SecondaryAction(key: const Key('tender-save-draft'), label: 'Save draft', onPressed: _saving || _readOnly ? null : () => _save(false)),
+                    PrimaryAction(key: const Key('tender-publish'), label: 'Publish', loading: _saving, onPressed: _readOnly ? null : () => _save(true)),
                   ] else
-                    PrimaryAction(key: const Key('tender-save'), label: 'Save changes', loading: _saving, onPressed: () => _save(false)),
+                    PrimaryAction(key: const Key('tender-save'), label: 'Save changes', loading: _saving, onPressed: _readOnly ? null : () => _save(false)),
                 ]),
               ],
             )
@@ -530,7 +534,7 @@ class _DeveloperTenderFormScreenState extends ConsumerState<DeveloperTenderFormS
               const Icon(LucideIcons.fileText, size: 16, color: AppTheme.textSecondary),
               const SizedBox(width: 8),
               Expanded(child: Text(d.label, overflow: TextOverflow.ellipsis)),
-              if (t.editable)
+              if (t.editable && !_readOnly)
                 TextButton(
                   key: Key('tender-doc-remove-${d.id}'),
                   style: TextButton.styleFrom(foregroundColor: AppTheme.error),
@@ -538,7 +542,7 @@ class _DeveloperTenderFormScreenState extends ConsumerState<DeveloperTenderFormS
                   child: const Text('Remove'),
                 ),
             ]),
-        if (t.editable) ...[
+        if (t.editable && !_readOnly) ...[
           const SizedBox(height: 8),
           SecondaryAction(
             key: const Key('tender-add-docs'),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:housing_platform_mobile/core/models/seller_model.dart';
 import 'package:housing_platform_mobile/core/network/api_exceptions.dart';
+import 'package:housing_platform_mobile/core/services/join_request_service.dart';
 import 'package:housing_platform_mobile/core/widgets/account_button.dart';
 import 'package:housing_platform_mobile/features/workspace/screens/seller_listing_form_screen.dart';
 import 'package:housing_platform_mobile/features/workspace/screens/seller_listings_screen.dart';
@@ -253,6 +254,27 @@ void main() {
       await tapKey(tester, 'returns-save');
       expect(seller.bodies.single, {'type': 'FINITE_WINDOW', 'windowDays': 14, 'fees': 'CUSTOMER_PAYS', 'notes': null});
       expect(find.text('Returns accepted within 14 days, the buyer pays return shipping'), findsOneWidget);
+    });
+
+    testWidgets('waiting for approval to join the company: the listings show, nothing can be changed', (tester) async {
+      final seller = FakeSellerService()..listingRows = [sellerListing(), sellerListing(id: 'l2', status: 'PUBLISHED', title: 'Rebar')];
+      tester.view.physicalSize = const Size(1080, 6400);
+      tester.view.devicePixelRatio = 2.5;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          ...sellerOverrides(seller, pendingJoin: const JoinRequest(id: 'j1', organizationId: 'o1', status: 'PENDING')),
+        ],
+        child: const MaterialApp(home: SellerListingsScreen()),
+      ));
+      await settle(tester);
+      expect(find.byKey(const Key('listing-l1')), findsOneWidget);
+      expect(find.text('Rebar'), findsOneWidget);
+      expect(find.text('No returns accepted'), findsOneWidget);
+      for (final key in ['listing-new', 'listing-publish-l1', 'listing-pause-l2', 'listing-archive-l1', 'listing-archive-l2', 'return-policy-edit']) {
+        expect(find.byKey(Key(key)), findsNothing, reason: key);
+      }
+      expect(find.text('Edit'), findsNothing);
     });
   });
 

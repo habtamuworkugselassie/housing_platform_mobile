@@ -42,7 +42,11 @@ class WorkspaceAccess {
   /// The organization's type, or null when there is none or it is unknown.
   final String? orgType;
 
-  WorkspaceAccess({Iterable<String> roles = const [], bool isAdmin = false, this.hasOrganization = false, this.orgType})
+  /// Waiting for a company admin to approve the account's join request: read-only, so no screen
+  /// that only creates is offered.
+  final bool pending;
+
+  WorkspaceAccess({Iterable<String> roles = const [], bool isAdmin = false, this.hasOrganization = false, this.orgType, this.pending = false})
       : roles = roles.map((r) => r.toUpperCase()).toSet(),
         isAdmin = isAdmin || roles.any((r) => const {'ADMIN', 'SUPER_ADMIN'}.contains(r.toUpperCase()));
 

@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/models/property_workspace_model.dart';
 import '../../../core/providers/auth_provider.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/providers/property_workspace_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/browse_widgets.dart';
@@ -184,6 +185,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     final me = ref.watch(authProvider).user?.userId;
     final messages = _messages;
     final c = widget.conversation;
+    final readOnly = ref.watch(membershipReadOnlyProvider);
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
       appBar: AppBar(
@@ -217,41 +219,42 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                   ),
                 ),
         ),
-        SafeArea(
-          top: false,
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-            decoration: const BoxDecoration(color: AppTheme.surfaceColor, border: Border(top: BorderSide(color: AppTheme.borderColor))),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              if (_sendError != null) ...[InlineError(_sendError!), const SizedBox(height: 8)],
-              Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Expanded(
-                  child: TextField(
-                    key: const Key('message-draft'),
-                    controller: _draft,
-                    minLines: 1,
-                    maxLines: 5,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(
-                      hintText: trn('Write a reply'),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppTheme.radiusInput)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        if (!readOnly)
+          SafeArea(
+            top: false,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+              decoration: const BoxDecoration(color: AppTheme.surfaceColor, border: Border(top: BorderSide(color: AppTheme.borderColor))),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                if (_sendError != null) ...[InlineError(_sendError!), const SizedBox(height: 8)],
+                Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Expanded(
+                    child: TextField(
+                      key: const Key('message-draft'),
+                      controller: _draft,
+                      minLines: 1,
+                      maxLines: 5,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: InputDecoration(
+                        hintText: trn('Write a reply'),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppTheme.radiusInput)),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                IconButton.filled(
-                  key: const Key('message-send'),
-                  onPressed: _sending ? null : _send,
-                  icon: _sending
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(LucideIcons.send, size: 18),
-                  tooltip: trn('Send'),
-                ),
+                  const SizedBox(width: 8),
+                  IconButton.filled(
+                    key: const Key('message-send'),
+                    onPressed: _sending ? null : _send,
+                    icon: _sending
+                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(LucideIcons.send, size: 18),
+                    tooltip: trn('Send'),
+                  ),
+                ]),
               ]),
-            ]),
+            ),
           ),
-        ),
       ]),
     );
   }

@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/models/banking_model.dart';
 import '../../../core/models/order_model.dart' show orderMoney;
 import '../../../core/providers/banking_provider.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/action_buttons.dart';
 import '../../../core/widgets/browse_widgets.dart';
@@ -222,6 +223,8 @@ class _LoanApplicationDetailScreenState extends ConsumerState<LoanApplicationDet
   @override
   Widget build(BuildContext context) {
     final a = _a;
+    // Waiting for the company admin's approval: shown, nothing can be changed.
+    final readOnly = ref.watch(membershipReadOnlyProvider);
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
       appBar: AppBar(
@@ -263,11 +266,11 @@ class _LoanApplicationDetailScreenState extends ConsumerState<LoanApplicationDet
             Text(a.rejectionReason!, style: const TextStyle(color: AppTheme.textPrimary, height: 1.4)),
           ],
           if (_notice != null) ...[const SizedBox(height: 12), InlineNotice(_notice!)],
-          if (a.status == 'SUBMITTED') ...[
+          if (!readOnly && a.status == 'SUBMITTED') ...[
             const SizedBox(height: 20),
             PrimaryAction(key: const Key('loan-start-review'), label: 'Start the review', icon: LucideIcons.search, onPressed: _startReview),
           ],
-          if (a.status == 'UNDER_REVIEW') ...[
+          if (!readOnly && a.status == 'UNDER_REVIEW') ...[
             const SizedBox(height: 20),
             PrimaryAction(key: const Key('loan-approve'), label: 'Approve', icon: LucideIcons.check, onPressed: _approve),
             const SizedBox(height: 10),

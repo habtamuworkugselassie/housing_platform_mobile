@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/models/building_model.dart';
 import '../../../core/models/property_model.dart' show PropertyMediaModel;
 import '../../../core/models/property_workspace_model.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/providers/property_workspace_provider.dart';
 import '../../../core/services/seller_service.dart' show UploadFile;
 import '../../../core/theme/theme.dart';
@@ -35,6 +36,9 @@ class _CompanyBuildingsScreenState extends ConsumerState<CompanyBuildingsScreen>
   String? _loadError;
   String? _error;
   String? _notice;
+
+  /// Waiting for the company admin's approval: shown, nothing can be changed.
+  bool get _readOnly => ref.watch(membershipReadOnlyProvider);
 
   @override
   void initState() {
@@ -134,7 +138,7 @@ class _CompanyBuildingsScreenState extends ConsumerState<CompanyBuildingsScreen>
                 ],
               ),
             ),
-      bottomNavigationBar: rows == null
+      bottomNavigationBar: rows == null || _readOnly
           ? null
           : BottomActionBar(children: [
               PrimaryAction(key: const Key('building-add'), label: 'Add a building', icon: LucideIcons.plus, onPressed: () => _form()),
@@ -164,32 +168,34 @@ class _CompanyBuildingsScreenState extends ConsumerState<CompanyBuildingsScreen>
           ].join(' · '),
           style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
         ),
-        const SizedBox(height: 10),
-        Row(children: [
-          Expanded(
-            child: SecondaryAction(key: Key('building-edit-${b.id}'), label: 'Edit', icon: LucideIcons.pencil, onPressed: () => _form(b)),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: SecondaryAction(
-              key: Key('building-add-unit-${b.id}'),
-              label: 'Add unit',
-              icon: LucideIcons.plus,
-              // A unit added there changes the building's unit counts.
-              onPressed: () async {
-                await Navigator.push(context, MaterialPageRoute(builder: (_) => PropertyFormScreen(buildingId: b.id)));
-                if (mounted) _load();
-              },
+        if (!_readOnly) ...[
+          const SizedBox(height: 10),
+          Row(children: [
+            Expanded(
+              child: SecondaryAction(key: Key('building-edit-${b.id}'), label: 'Edit', icon: LucideIcons.pencil, onPressed: () => _form(b)),
             ),
-          ),
-          const SizedBox(width: 8),
-          IconButton(
-            key: Key('building-delete-${b.id}'),
-            tooltip: trn('Delete'),
-            onPressed: () => _delete(b),
-            icon: const Icon(LucideIcons.trash2, color: AppTheme.error),
-          ),
-        ]),
+            const SizedBox(width: 8),
+            Expanded(
+              child: SecondaryAction(
+                key: Key('building-add-unit-${b.id}'),
+                label: 'Add unit',
+                icon: LucideIcons.plus,
+                // A unit added there changes the building's unit counts.
+                onPressed: () async {
+                  await Navigator.push(context, MaterialPageRoute(builder: (_) => PropertyFormScreen(buildingId: b.id)));
+                  if (mounted) _load();
+                },
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButton(
+              key: Key('building-delete-${b.id}'),
+              tooltip: trn('Delete'),
+              onPressed: () => _delete(b),
+              icon: const Icon(LucideIcons.trash2, color: AppTheme.error),
+            ),
+          ]),
+        ],
       ]),
     );
   }

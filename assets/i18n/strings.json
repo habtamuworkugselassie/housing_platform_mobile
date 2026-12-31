@@ -214,12 +214,6 @@
   ]
  },
  {
-  "text": "Account type *",
-  "files": [
-   "lib/features/auth/screens/auth_screen.dart"
-  ]
- },
- {
   "text": "Active",
   "files": [
    "lib/core/models/company_profile_model.dart",
@@ -493,6 +487,12 @@
   "text": "Along the walls",
   "files": [
    "lib/features/exhibition/widgets/booth_picker.dart"
+  ]
+ },
+ {
+  "text": "Already have an account? Login",
+  "files": [
+   "lib/features/auth/screens/auth_screen.dart"
   ]
  },
  {
@@ -921,6 +921,12 @@
   ]
  },
  {
+  "text": "Back to login",
+  "files": [
+   "lib/features/auth/screens/forgot_password_screen.dart"
+  ]
+ },
+ {
   "text": "Balance",
   "files": [
    "lib/core/models/reservation_model.dart",
@@ -1027,8 +1033,13 @@
  {
   "text": "Banker",
   "files": [
-   "lib/features/auth/screens/auth_screen.dart",
    "lib/features/workspace/company/company_members_screen.dart"
+  ]
+ },
+ {
+  "text": "Banker - Loan provider",
+  "files": [
+   "lib/features/auth/screens/auth_screen.dart"
   ]
  },
  {
@@ -1361,10 +1372,15 @@
   "files": [
    "lib/core/models/order_model.dart",
    "lib/core/models/property_workspace_model.dart",
-   "lib/features/auth/screens/auth_screen.dart",
    "lib/features/workspace/properties/received_purchase_order_detail_screen.dart",
    "lib/features/workspace/screens/seller_order_detail_screen.dart",
    "lib/features/workspace/screens/seller_quotes_screen.dart"
+  ]
+ },
+ {
+  "text": "Buyer - Looking for properties",
+  "files": [
+   "lib/features/auth/screens/auth_screen.dart"
   ]
  },
  {
@@ -1895,7 +1911,7 @@
  {
   "text": "Company",
   "files": [
-   "lib/features/auth/screens/onboarding_role_screen.dart",
+   "lib/features/auth/widgets/company_choice.dart",
    "lib/features/workspace/properties/received_purchase_order_detail_screen.dart",
    "lib/features/workspace/workspace_groups.dart"
   ]
@@ -2558,12 +2574,6 @@
   ]
  },
  {
-  "text": "Create account",
-  "files": [
-   "lib/features/auth/screens/auth_screen.dart"
-  ]
- },
- {
   "text": "Create account & continue",
   "files": [
    "lib/features/purchase/widgets/purchase_account_step.dart"
@@ -3081,6 +3091,7 @@
  {
   "text": "Don't have an account?",
   "files": [
+   "lib/features/auth/screens/auth_screen.dart",
    "lib/features/auth/screens/login_screen.dart"
   ]
  },
@@ -3268,7 +3279,6 @@
  {
   "text": "Email *",
   "files": [
-   "lib/features/auth/screens/auth_screen.dart",
    "lib/features/exhibition/widgets/exhibition_interest_form.dart"
   ]
  },
@@ -3276,6 +3286,13 @@
   "text": "Email Address",
   "files": [
    "lib/features/auth/screens/register_screen.dart"
+  ]
+ },
+ {
+  "text": "Email address",
+  "files": [
+   "lib/features/auth/screens/auth_screen.dart",
+   "lib/features/auth/screens/forgot_password_screen.dart"
   ]
  },
  {
@@ -3525,6 +3542,12 @@
   "text": "Enter your current password, then choose a new one.",
   "files": [
    "lib/features/profile/screens/password_screen.dart"
+  ]
+ },
+ {
+  "text": "Enter your email and we'll send you a link to reset your password.",
+  "files": [
+   "lib/features/auth/screens/forgot_password_screen.dart"
   ]
  },
  {
@@ -3997,6 +4020,7 @@
  {
   "text": "First Name",
   "files": [
+   "lib/features/auth/screens/auth_screen.dart",
    "lib/features/auth/screens/register_screen.dart"
   ]
  },
@@ -4010,12 +4034,6 @@
   "text": "First name",
   "files": [
    "lib/features/profile/screens/edit_profile_screen.dart"
-  ]
- },
- {
-  "text": "First name *",
-  "files": [
-   "lib/features/auth/screens/auth_screen.dart"
   ]
  },
  {
@@ -4090,6 +4108,18 @@
   "text": "For sponsors and exhibitors: reserve, check the status, pay",
   "files": [
    "lib/features/marketplace/screens/home_screen.dart"
+  ]
+ },
+ {
+  "text": "Forgot Password?",
+  "files": [
+   "lib/features/auth/screens/auth_screen.dart"
+  ]
+ },
+ {
+  "text": "Forgot password",
+  "files": [
+   "lib/features/auth/screens/forgot_password_screen.dart"
   ]
  },
  {
@@ -4401,6 +4431,12 @@
   ]
  },
  {
+  "text": "If an account exists for that email, we've sent a password reset link. Check your inbox and spam folder.",
+  "files": [
+   "lib/features/auth/screens/forgot_password_screen.dart"
+  ]
+ },
+ {
   "text": "In review",
   "files": [
    "lib/features/workspace/screens/seller_listings_screen.dart",
@@ -4617,6 +4653,12 @@
   ]
  },
  {
+  "text": "Join the platform",
+  "files": [
+   "lib/features/auth/screens/auth_screen.dart"
+  ]
+ },
+ {
   "text": "Jump to the end",
   "files": [
    "lib/features/purchase/widgets/agreement_review_panel.dart"
@@ -4674,6 +4716,7 @@
  {
   "text": "Last Name",
   "files": [
+   "lib/features/auth/screens/auth_screen.dart",
    "lib/features/auth/screens/register_screen.dart"
   ]
  },
@@ -4681,12 +4724,6 @@
   "text": "Last name",
   "files": [
    "lib/features/profile/screens/edit_profile_screen.dart"
-  ]
- },
- {
-  "text": "Last name *",
-  "files": [
-   "lib/features/auth/screens/auth_screen.dart"
   ]
  },
  {
@@ -4828,7 +4865,7 @@
  {
   "text": "Loading companies…",
   "files": [
-   "lib/features/auth/screens/onboarding_role_screen.dart"
+   "lib/features/auth/widgets/company_choice.dart"
   ]
  },
  {
@@ -5508,7 +5545,7 @@
  {
   "text": "No company of this kind is on the platform yet. Choose \"Register a new company\".",
   "files": [
-   "lib/features/auth/screens/onboarding_role_screen.dart"
+   "lib/features/auth/widgets/company_choice.dart"
   ]
  },
  {
@@ -6509,7 +6546,7 @@
   ]
  },
  {
-  "text": "Password * (min 8 characters)",
+  "text": "Password (min 8 chars, 1 uppercase, 1 number)",
   "files": [
    "lib/features/auth/screens/auth_screen.dart"
   ]
@@ -6522,6 +6559,12 @@
  },
  {
   "text": "Password must be at least 8 characters",
+  "files": [
+   "lib/features/auth/screens/auth_screen.dart"
+  ]
+ },
+ {
+  "text": "Password must contain at least one uppercase letter, one lowercase letter, and one number",
   "files": [
    "lib/features/auth/screens/auth_screen.dart"
   ]
@@ -6870,7 +6913,6 @@
   "text": "Phone (optional)",
   "files": [
    "lib/core/widgets/enquiry_sheet.dart",
-   "lib/features/auth/screens/auth_screen.dart",
    "lib/features/exhibition/screens/reserve_package_screen.dart",
    "lib/features/exhibition/screens/visitor_badge_screen.dart",
    "lib/features/exhibition/widgets/exhibition_interest_form.dart",
@@ -6887,6 +6929,12 @@
   "text": "Phone Number (e.g., +251...)",
   "files": [
    "lib/features/auth/screens/login_screen.dart"
+  ]
+ },
+ {
+  "text": "Phone Number (optional)",
+  "files": [
+   "lib/features/auth/screens/auth_screen.dart"
   ]
  },
  {
@@ -7039,6 +7087,7 @@
  {
   "text": "Please choose your company.",
   "files": [
+   "lib/features/auth/screens/auth_screen.dart",
    "lib/features/auth/screens/onboarding_role_screen.dart"
   ]
  },
@@ -7684,7 +7733,6 @@
  {
   "text": "Real Estate Agent",
   "files": [
-   "lib/features/auth/screens/auth_screen.dart",
    "lib/features/auth/screens/register_screen.dart"
   ]
  },
@@ -7716,6 +7764,12 @@
   "text": "Real-estate developers",
   "files": [
    "lib/core/data/directory_categories.dart"
+  ]
+ },
+ {
+  "text": "Realtor - Real estate agent",
+  "files": [
+   "lib/features/auth/screens/auth_screen.dart"
   ]
  },
  {
@@ -7921,6 +7975,12 @@
   ]
  },
  {
+  "text": "Register",
+  "files": [
+   "lib/features/auth/screens/auth_screen.dart"
+  ]
+ },
+ {
   "text": "Register a company to sell, bid on tenders or post tenders. Buying and ordering works with any account.",
   "files": [
    "lib/features/workspace/screens/workspace_screen.dart"
@@ -7929,7 +7989,7 @@
  {
   "text": "Register a new company",
   "files": [
-   "lib/features/auth/screens/onboarding_role_screen.dart"
+   "lib/features/auth/widgets/company_choice.dart"
   ]
  },
  {
@@ -8807,6 +8867,18 @@
   ]
  },
  {
+  "text": "Select your role",
+  "files": [
+   "lib/features/auth/screens/auth_screen.dart"
+  ]
+ },
+ {
+  "text": "Select your role to get started",
+  "files": [
+   "lib/features/auth/screens/auth_screen.dart"
+  ]
+ },
+ {
   "text": "Sell",
   "files": [
    "lib/features/workspace/workspace_access.dart"
@@ -8893,6 +8965,12 @@
   ]
  },
  {
+  "text": "Send reset link",
+  "files": [
+   "lib/features/auth/screens/forgot_password_screen.dart"
+  ]
+ },
+ {
   "text": "Send the quote",
   "files": [
    "lib/features/workspace/screens/seller_quotes_screen.dart"
@@ -8921,6 +8999,12 @@
   "text": "Sending",
   "files": [
    "lib/features/bids/widgets/bid_widgets.dart"
+  ]
+ },
+ {
+  "text": "Sending…",
+  "files": [
+   "lib/features/auth/screens/forgot_password_screen.dart"
   ]
  },
  {
@@ -9476,11 +9560,16 @@
   "text": "Supplier",
   "files": [
    "lib/core/models/expo_model.dart",
-   "lib/features/auth/screens/auth_screen.dart",
    "lib/features/exhibition/widgets/exhibition_interest_form.dart",
    "lib/features/workspace/company/company_members_screen.dart",
    "lib/features/workspace/company/company_profile_screen.dart",
    "lib/features/workspace/construction/material_orders_screen.dart"
+  ]
+ },
+ {
+  "text": "Supplier - Construction materials",
+  "files": [
+   "lib/features/auth/screens/auth_screen.dart"
   ]
  },
  {
@@ -9855,7 +9944,7 @@
  {
   "text": "The company's admin approves your request. Until then your access is read-only.",
   "files": [
-   "lib/features/auth/screens/onboarding_role_screen.dart"
+   "lib/features/auth/widgets/company_choice.dart"
   ]
  },
  {
@@ -10581,7 +10670,8 @@
  {
   "text": "Valid email is required",
   "files": [
-   "lib/features/auth/screens/auth_screen.dart"
+   "lib/features/auth/screens/auth_screen.dart",
+   "lib/features/auth/screens/forgot_password_screen.dart"
   ]
  },
  {
@@ -11309,7 +11399,7 @@
  {
   "text": "You get full access right away and your company is reviewed by an administrator before it appears in the directory.",
   "files": [
-   "lib/features/auth/screens/onboarding_role_screen.dart"
+   "lib/features/auth/widgets/company_choice.dart"
   ]
  },
  {
@@ -11407,7 +11497,7 @@
  {
   "text": "Your account",
   "files": [
-   "lib/features/auth/screens/auth_screen.dart",
+   "lib/features/auth/screens/forgot_password_screen.dart",
    "lib/features/auth/screens/onboarding_role_screen.dart"
   ]
  },
@@ -11464,7 +11554,7 @@
   "text": "Your company",
   "files": [
    "lib/core/services/construction_service.dart",
-   "lib/features/auth/screens/onboarding_role_screen.dart"
+   "lib/features/auth/widgets/company_choice.dart"
   ]
  },
  {

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/models/developer_tender_model.dart';
 import '../../../core/models/market_model.dart';
 import '../../../core/providers/developer_tender_provider.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/action_buttons.dart';
 import '../../../core/widgets/browse_widgets.dart';
@@ -82,6 +83,7 @@ class _TenderAlertsScreenState extends ConsumerState<TenderAlertsScreen> {
   @override
   Widget build(BuildContext context) {
     final categories = _categories;
+    final readOnly = ref.watch(membershipReadOnlyProvider);
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
       appBar: AppBar(
@@ -128,7 +130,7 @@ class _TenderAlertsScreenState extends ConsumerState<TenderAlertsScreen> {
           : Column(mainAxisSize: MainAxisSize.min, children: [
               if (_error != null) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: InlineError(_error!)),
               if (_notice != null) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: InlineNotice(_notice!)),
-              BottomActionBar(children: [PrimaryAction(key: const Key('alerts-save'), label: 'Save', loading: _saving, onPressed: _save)]),
+              BottomActionBar(children: [PrimaryAction(key: const Key('alerts-save'), label: 'Save', loading: _saving, onPressed: readOnly ? null : _save)]),
             ]),
     );
   }

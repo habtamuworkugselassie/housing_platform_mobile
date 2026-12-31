@@ -9,6 +9,7 @@ import 'package:housing_platform_mobile/core/models/order_model.dart';
 import 'package:housing_platform_mobile/core/network/api_client.dart';
 import 'package:housing_platform_mobile/core/network/api_exceptions.dart';
 import 'package:housing_platform_mobile/core/providers/auth_provider.dart';
+import 'package:housing_platform_mobile/core/providers/join_request_provider.dart';
 import 'package:housing_platform_mobile/core/providers/market_provider.dart';
 import 'package:housing_platform_mobile/core/services/auth_service.dart';
 import 'package:housing_platform_mobile/core/services/order_service.dart';
@@ -199,6 +200,8 @@ Future<void> pump(WidgetTester tester, Widget screen, FakeOrders orders, {FakeMa
       orderServiceProvider.overrideWithValue(orders),
       marketServiceProvider.overrideWithValue(market ?? FakeMarketService()),
       if (signedIn) authProvider.overrideWith((ref) => AuthNotifier(_SignedIn(), _Me())),
+      // The screens ask whether the account is waiting to join a company; it is not.
+      myJoinRequestProvider.overrideWith((ref) async => null),
     ],
     child: MaterialApp(home: screen),
   ));

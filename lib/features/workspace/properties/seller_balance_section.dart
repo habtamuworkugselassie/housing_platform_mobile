@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/models/purchase_model.dart';
+import '../../../core/providers/join_request_provider.dart';
 import '../../../core/providers/property_workspace_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/action_buttons.dart';
@@ -39,6 +40,9 @@ class _SellerBalanceSectionState extends ConsumerState<SellerBalanceSection> {
   String? _error;
   String? _notice;
   String? _openingSlip;
+
+  /// Waiting for the company admin's approval: shown, nothing can be changed.
+  bool get _readOnly => ref.watch(membershipReadOnlyProvider);
 
   @override
   void initState() {
@@ -186,19 +190,20 @@ class _SellerBalanceSectionState extends ConsumerState<SellerBalanceSection> {
                 ),
                 const SizedBox(height: 8),
               ],
-              Row(children: [
-                Expanded(
-                  child: PrimaryAction(key: Key('balance-approve-${p.id}'), label: 'Confirm received', onPressed: () => _review(p, true)),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: SecondaryAction(key: Key('balance-reject-${p.id}'), label: 'Reject', danger: true, onPressed: () => _review(p, false)),
-                ),
-              ]),
+              if (!_readOnly)
+                Row(children: [
+                  Expanded(
+                    child: PrimaryAction(key: Key('balance-approve-${p.id}'), label: 'Confirm received', onPressed: () => _review(p, true)),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: SecondaryAction(key: Key('balance-reject-${p.id}'), label: 'Reject', danger: true, onPressed: () => _review(p, false)),
+                  ),
+                ]),
             ]),
           ),
       ],
-      if (!b.fullyPaid && !widget.closed) ...[
+      if (!b.fullyPaid && !widget.closed && !_readOnly) ...[
         const SizedBox(height: 10),
         SecondaryAction(
           key: const Key('balance-record'),

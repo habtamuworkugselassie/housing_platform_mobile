@@ -48,6 +48,14 @@ void main() {
       expect(itemsOf(a, 'company'), {'companyProfile', 'members', 'enquiries', 'reviews'});
     });
 
+    test('an account waiting for approval is not offered Submit a property', () {
+      final a = WorkspaceAccess(roles: ['REALTOR'], hasOrganization: true, orgType: 'REAL_ESTATE_COMPANY');
+      final waiting = WorkspaceAccess(roles: ['REALTOR'], hasOrganization: true, orgType: 'REAL_ESTATE_COMPANY', pending: true);
+      expect(itemsOf(a, 'properties'), contains('submitProperty'));
+      expect(itemsOf(waiting, 'properties'), isNot(contains('submitProperty')));
+      expect(itemsOf(waiting, 'properties'), contains('propertiesHome'));
+    });
+
     test('a contractor bids but posts no tenders', () {
       final a = WorkspaceAccess(roles: ['SUPPLIER'], hasOrganization: true, orgType: 'CONTRACTOR');
       expect(itemsOf(a, 'tenders'), {'myBids', 'tenderAlerts'});
@@ -335,6 +343,30 @@ void main() {
       await tap(tester, 'answer-send-qa');
       expect(tenders.calls, ['answer:qa:Yes, a tower crane']);
       expect(find.text('Yes, a tower crane (published)'), findsOneWidget);
+    });
+
+    testWidgets('an account waiting for approval sees the tender, its bids, invitations and questions, and nothing that changes them',
+        (tester) async {
+      await pumpWorkspaceScreen(tester, const DeveloperTenderDetailScreen(tenderId: 't1'),
+          tenders: FakeDeveloperTenderService(), pendingJoin: const JoinRequest(id: 'j1', organizationId: 'o1', status: 'PENDING'));
+      expect(find.text('Block B structural works'), findsOneWidget);
+      expect(find.text('ETB 12,000,000'), findsOneWidget);
+      expect(find.byKey(const Key('bid-details-b1')), findsOneWidget);
+      for (final key in ['tender-edit', 'tender-close', 'tender-cancel', 'bid-score-b1', 'bid-award-b1', 'bid-shortlist-b1', 'bid-reject-b2']) {
+        expect(find.byKey(Key(key)), findsNothing, reason: key);
+      }
+
+      await tester.tap(find.text('Invitations'));
+      await settle(tester);
+      expect(find.byKey(const Key('invitation-i1')), findsOneWidget);
+      expect(find.byKey(const Key('invite-search')), findsNothing);
+
+      await tester.tap(find.text('Questions'));
+      await settle(tester);
+      expect(find.text('Monday at 10 (published)'), findsOneWidget);
+      expect(find.byKey(const Key('question-qa')), findsOneWidget);
+      expect(find.byKey(const Key('answer-qa')), findsNothing);
+      expect(find.byKey(const Key('answer-send-qa')), findsNothing);
     });
   });
 
