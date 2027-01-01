@@ -153,7 +153,7 @@ void main() {
   testWidgets('documents: every version, a photo uploaded with its kind, a failed open shown, one deleted', (tester) async {
     final c = FakeConstructionService();
     await pumpConstruction(
-        tester, ProjectDocumentsScreen(project: sampleProject(), pickFile: () async => XFile.fromData(Uint8List.fromList([1, 2, 3]), name: 'site.jpg')), c);
+        tester, ProjectDocumentsScreen(project: sampleProject(), pickFile: () async => XFile.fromData(Uint8List.fromList([1, 2, 3]), name: 'site.jpg', path: 'site.jpg')), c);
     expect(find.byKey(const Key('document-d2')), findsOneWidget);
     expect(find.byKey(const Key('document-old-d1')), findsOneWidget);
     expect(find.byKey(const Key('document-old-d2')), findsNothing);

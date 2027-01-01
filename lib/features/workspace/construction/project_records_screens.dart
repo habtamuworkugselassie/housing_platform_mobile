@@ -47,7 +47,7 @@ Widget _dateField(BuildContext context, String key, String label, DateTime? valu
   );
 }
 
-DateTime? _day(String? iso) => iso == null ? null : DateTime.tryParse(iso);
+DateTime? _day(String? isoDate) => isoDate == null ? null : DateTime.tryParse(isoDate);
 String? _text(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
 
 Widget _choice(String key, String label, String? value, List<String> values, bool enabled, ValueChanged<String?> set) {
