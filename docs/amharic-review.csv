@@ -2043,3 +2043,6 @@ Offer mortgages and financing to home buyers.,ለቤት ገዢዎች ብድር�
 "Send reset link","የማስተካከያ አገናኝ ላክ","Copied from the website","The website's Amharic, reused so both say the same","features/auth/screens","",""
 "Sending…","በመላክ ላይ…","Copied from the website","The website's Amharic, reused so both say the same","features/auth/screens","",""
 "Supplier - Construction materials","አቅራቢ - የግንባታ ቁሳቁሶች","Copied from the website","The website's Amharic, reused so both say the same","features/auth/screens","",""
+"Check your email inbox. If {{email}} has an account, a password reset link is on its way. Look in the spam folder too.","የኢሜይል ሳጥንዎን ይመልከቱ። {{email}} አካውንት ካለው የይለፍ ቃል ማስተካከያ አገናኝ ተልኳል። ስፓም ፎልደሩንም ይመልከቱ።","new: translated for the app","{{email}} is the address typed; keep it","features/auth/screens","",""
+"Type your email address above, then tap Forgot Password? again.","ከላይ የኢሜይል አድራሻዎን ይጻፉ፣ ከዚያ «የይለፍ ቃል ረሳኽሁ?» የሚለውን እንደገና ይጫኑ።","new: translated for the app","","features/auth/screens","",""
+"Send a password reset link to {{email}}? Check that this is your email address.","የይለፍ ቃል ማስተካከያ አገናኝ ወደ {{email}} ይላክ? ይህ የእርስዎ ኢሜይል አድራሻ መሆኑን ያረጋግጡ።","new: translated for the app","{{email}} is the address typed; keep it","features/auth/screens","",""

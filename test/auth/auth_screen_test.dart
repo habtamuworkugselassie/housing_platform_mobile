@@ -123,15 +123,40 @@ void main() {
     expect(find.text('Password must contain at least one uppercase letter, one lowercase letter, and one number'), findsOneWidget);
   });
 
-  testWidgets('forgot password sends the reset link', (tester) async {
+  testWidgets('forgot password emails the link to the address typed above', (tester) async {
+    final auth = _Auth();
+    await _open(tester, auth);
+    await tester.enterText(find.widgetWithText(TextFormField, 'Email address'), ' abel@example.com ');
+    await tester.tap(find.byKey(const Key('forgot-password')));
+    await tester.pumpAndSettle();
+    // Asks first, naming the address, and sends only once confirmed.
+    expect(auth.resetFor, isNull);
+    expect(find.descendant(of: find.byType(AlertDialog), matching: find.textContaining('abel@example.com')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('reset-confirm-send')));
+    await tester.pumpAndSettle();
+    expect(auth.resetFor, 'abel@example.com');
+    expect(find.textContaining('Check your email inbox'), findsOneWidget);
+    expect(find.textContaining('abel@example.com'), findsWidgets);
+  });
+
+  testWidgets('forgot password sends nothing when the address is not confirmed', (tester) async {
+    final auth = _Auth();
+    await _open(tester, auth);
+    await tester.enterText(find.widgetWithText(TextFormField, 'Email address'), 'aebl@example.com');
+    await tester.tap(find.byKey(const Key('forgot-password')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Cancel')));
+    await tester.pumpAndSettle();
+    expect(auth.resetFor, isNull);
+    expect(find.byKey(const Key('reset-sent')), findsNothing);
+  });
+
+  testWidgets('forgot password asks for the email first when the box is empty', (tester) async {
     final auth = _Auth();
     await _open(tester, auth);
     await tester.tap(find.byKey(const Key('forgot-password')));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('forgot-email')), 'abel@example.com');
-    await tester.tap(find.byKey(const Key('forgot-send')));
-    await tester.pumpAndSettle();
-    expect(auth.resetFor, 'abel@example.com');
-    expect(find.byKey(const Key('forgot-sent')), findsOneWidget);
+    await tester.pump();
+    expect(auth.resetFor, isNull);
+    expect(find.text('Type your email address above, then tap Forgot Password? again.'), findsOneWidget);
   });
 }

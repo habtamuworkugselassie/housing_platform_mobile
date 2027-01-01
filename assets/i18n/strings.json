@@ -921,12 +921,6 @@
   ]
  },
  {
-  "text": "Back to login",
-  "files": [
-   "lib/features/auth/screens/forgot_password_screen.dart"
-  ]
- },
- {
   "text": "Balance",
   "files": [
    "lib/core/models/reservation_model.dart",
@@ -1502,6 +1496,7 @@
  {
   "text": "Cancel",
   "files": [
+   "lib/features/auth/screens/auth_screen.dart",
    "lib/features/exhibition/screens/go_live_screen.dart",
    "lib/features/profile/screens/profile_screen.dart",
    "lib/features/purchase/screens/purchase_order_detail_screen.dart",
@@ -1712,6 +1707,12 @@
   "text": "Check on eTrade",
   "files": [
    "lib/features/workspace/company/company_registration_sections.dart"
+  ]
+ },
+ {
+  "text": "Check your email inbox. If {{email}} has an account, a password reset link is on its way. Look in the spam folder too.",
+  "files": [
+   "lib/features/auth/screens/auth_screen.dart"
   ]
  },
  {
@@ -3291,8 +3292,7 @@
  {
   "text": "Email address",
   "files": [
-   "lib/features/auth/screens/auth_screen.dart",
-   "lib/features/auth/screens/forgot_password_screen.dart"
+   "lib/features/auth/screens/auth_screen.dart"
   ]
  },
  {
@@ -3542,12 +3542,6 @@
   "text": "Enter your current password, then choose a new one.",
   "files": [
    "lib/features/profile/screens/password_screen.dart"
-  ]
- },
- {
-  "text": "Enter your email and we'll send you a link to reset your password.",
-  "files": [
-   "lib/features/auth/screens/forgot_password_screen.dart"
   ]
  },
  {
@@ -4117,12 +4111,6 @@
   ]
  },
  {
-  "text": "Forgot password",
-  "files": [
-   "lib/features/auth/screens/forgot_password_screen.dart"
-  ]
- },
- {
   "text": "Free",
   "files": [
    "lib/features/marketplace/screens/listing_detail_screen.dart",
@@ -4428,12 +4416,6 @@
   "text": "I'm new here",
   "files": [
    "lib/features/purchase/widgets/purchase_account_step.dart"
-  ]
- },
- {
-  "text": "If an account exists for that email, we've sent a password reset link. Check your inbox and spam folder.",
-  "files": [
-   "lib/features/auth/screens/forgot_password_screen.dart"
   ]
  },
  {
@@ -8900,6 +8882,7 @@
   "text": "Send",
   "files": [
    "lib/features/agent/agent_chat_screen.dart",
+   "lib/features/auth/screens/auth_screen.dart",
    "lib/features/workspace/properties/agent_messages_screen.dart"
   ]
  },
@@ -8919,6 +8902,12 @@
   "text": "Send a new receipt",
   "files": [
    "lib/features/orders/screens/product_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Send a password reset link to {{email}}? Check that this is your email address.",
+  "files": [
+   "lib/features/auth/screens/auth_screen.dart"
   ]
  },
  {
@@ -8965,12 +8954,6 @@
   ]
  },
  {
-  "text": "Send reset link",
-  "files": [
-   "lib/features/auth/screens/forgot_password_screen.dart"
-  ]
- },
- {
   "text": "Send the quote",
   "files": [
    "lib/features/workspace/screens/seller_quotes_screen.dart"
@@ -9004,7 +8987,7 @@
  {
   "text": "Sending…",
   "files": [
-   "lib/features/auth/screens/forgot_password_screen.dart"
+   "lib/features/auth/screens/auth_screen.dart"
   ]
  },
  {
@@ -10421,6 +10404,12 @@
   ]
  },
  {
+  "text": "Type your email address above, then tap Forgot Password? again.",
+  "files": [
+   "lib/features/auth/screens/auth_screen.dart"
+  ]
+ },
+ {
   "text": "Typing your name is your electronic signature.",
   "files": [
    "lib/features/purchase/widgets/agreement_review_panel.dart"
@@ -10670,8 +10659,7 @@
  {
   "text": "Valid email is required",
   "files": [
-   "lib/features/auth/screens/auth_screen.dart",
-   "lib/features/auth/screens/forgot_password_screen.dart"
+   "lib/features/auth/screens/auth_screen.dart"
   ]
  },
  {
@@ -11497,7 +11485,6 @@
  {
   "text": "Your account",
   "files": [
-   "lib/features/auth/screens/forgot_password_screen.dart",
    "lib/features/auth/screens/onboarding_role_screen.dart"
   ]
  },
