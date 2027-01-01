@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:housing_platform_mobile/core/network/api_client.dart';
 import 'package:housing_platform_mobile/core/services/notification_service.dart';
+import 'package:housing_platform_mobile/features/workspace/construction/project_detail_screen.dart';
 import 'package:housing_platform_mobile/features/notifications/notifications_screen.dart';
 import 'package:housing_platform_mobile/features/orders/screens/my_quotes_screen.dart';
 import 'package:housing_platform_mobile/features/orders/screens/product_order_detail_screen.dart';
@@ -38,6 +39,7 @@ void main() {
     expect(screenForNotification('/workspace/purchases/o1'), isA<PurchaseOrderDetailScreen>());
     expect(screenForNotification('/workspace/marketplace/my-orders/m1'), isA<ProductOrderDetailScreen>());
     expect(screenForNotification('/workspace/marketplace/orders/m2'), isA<SellerOrderDetailScreen>());
+    expect(screenForNotification('/workspace/construction/projects/pr1'), isA<ProjectDetailScreen>());
     expect(screenForNotification('/workspace/marketplace/my-quotes/q1'), isA<MyQuotesScreen>());
     // An older notification keeps the address it was written with.
     expect(screenForNotification('/my/orders/m1'), isA<ProductOrderDetailScreen>());

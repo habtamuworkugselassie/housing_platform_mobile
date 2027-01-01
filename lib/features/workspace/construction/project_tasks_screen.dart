@@ -28,7 +28,7 @@ class ProjectTasksScreen extends ConsumerStatefulWidget {
 class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen> {
   List<ProjectTask>? _tasks;
   List<TeamMember> _team = const [];
-  TaskChoices _choices = const TaskChoices();
+  WorkChoices _choices = const WorkChoices();
   String _filter = ''; // '', 'open', 'overdue'
   String? _error;
   String? _notice;
@@ -46,12 +46,12 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen> {
     setState(() => _error = null);
     try {
       final s = ref.read(constructionServiceProvider);
-      final r = await Future.wait([s.tasks(_projectId), s.team(_projectId), s.taskChoices(_projectId)]);
+      final r = await Future.wait([s.tasks(_projectId), s.team(_projectId), s.workChoices(_projectId)]);
       if (mounted) {
         setState(() {
           _tasks = r[0] as List<ProjectTask>;
           _team = r[1] as List<TeamMember>;
-          _choices = r[2] as TaskChoices;
+          _choices = r[2] as WorkChoices;
         });
       }
     } catch (e) {
@@ -78,7 +78,7 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen> {
   Future<void> _form([ProjectTask? task]) async {
     final saved = await Navigator.push<String>(
       context,
-      MaterialPageRoute(builder: (_) => TaskFormScreen(project: widget.project, team: _team, choices: _choices, task: task)),
+      MaterialPageRoute(builder: (_) => TaskFormScreen(project: widget.project, team: _team, choices: _choices, tasks: _tasks ?? const [], task: task)),
     );
     if (saved != null && mounted) {
       setState(() => _notice = saved);
@@ -131,7 +131,8 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen> {
                       if (shown.isEmpty)
                         const Padding(padding: EdgeInsets.symmetric(vertical: 24), child: Text('No tasks here.', textAlign: TextAlign.center, style: TextStyle(color: AppTheme.textSecondary)))
                       else
-                        for (final t in shown) _card(t, readOnly),
+                        for (final t in shown)
+                          TaskCard(task: t, readOnly: readOnly, busy: _busy, onTap: () => _form(t), onStatus: (st) => _setStatus(t, st)),
                     ]),
                   ),
                 ],
@@ -151,11 +152,27 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen> {
             ]),
     );
   }
+}
 
-  Widget _card(ProjectTask t, bool readOnly) {
+/// One task: its phase (or project), who has it, when it is due and how far it is; Start work and
+/// Mark done while it is open. Shared by a project's tasks and the person's own tasks.
+class TaskCard extends StatelessWidget {
+  final ProjectTask task;
+  final bool readOnly;
+  final bool busy;
+  final VoidCallback? onTap;
+  final ValueChanged<String> onStatus;
+
+  /// My tasks come from every project: they say which.
+  final bool showProject;
+  const TaskCard({super.key, required this.task, required this.readOnly, required this.busy, this.onTap, required this.onStatus, this.showProject = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = task;
     return InkWell(
       key: Key('task-${t.id}'),
-      onTap: readOnly ? null : () => _form(t),
+      onTap: readOnly ? null : onTap,
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
@@ -166,11 +183,16 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen> {
             const SizedBox(width: 8),
             ConstructionStatusChip(t.status),
           ]),
+          if (t.parentTaskName != null) ...[
+            const SizedBox(height: 2),
+            Text(tr('Part of {1}').replaceAll('{1}', t.parentTaskName!), key: Key('task-parent-${t.id}'), style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+          ],
           const SizedBox(height: 4),
           Text(
             [
+              if (showProject && t.projectName != null) t.projectName!,
               if (t.phaseName != null) t.phaseName!,
-              t.assigneeName ?? tr('Unassigned'),
+              if (!showProject) t.assigneeName ?? tr('Unassigned'),
               if (t.dueDate != null) tr('Due {1}').replaceAll('{1}', dayText(t.dueDate)),
               tr(enumLabel(t.priority)),
             ].join(' · '),
@@ -187,13 +209,11 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen> {
             Row(children: [
               if (t.status == 'TODO' || t.status == 'BLOCKED') ...[
                 Expanded(
-                    child: SecondaryAction(
-                        key: Key('task-start-${t.id}'), label: 'Start work', icon: LucideIcons.play, onPressed: _busy ? null : () => _setStatus(t, 'IN_PROGRESS'))),
+                    child: SecondaryAction(key: Key('task-start-${t.id}'), label: 'Start work', icon: LucideIcons.play, onPressed: busy ? null : () => onStatus('IN_PROGRESS'))),
                 const SizedBox(width: 10),
               ],
               Expanded(
-                  child: PrimaryAction(
-                      key: Key('task-done-${t.id}'), label: 'Mark done', icon: LucideIcons.check, onPressed: _busy ? null : () => _setStatus(t, 'COMPLETED'))),
+                  child: PrimaryAction(key: Key('task-done-${t.id}'), label: 'Mark done', icon: LucideIcons.check, onPressed: busy ? null : () => onStatus('COMPLETED'))),
             ]),
           ],
         ]),
@@ -207,9 +227,12 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen> {
 class TaskFormScreen extends ConsumerStatefulWidget {
   final ConstructionProject project;
   final List<TeamMember> team;
-  final TaskChoices choices;
+  final WorkChoices choices;
+
+  /// The project's tasks, for the "Part of" choice.
+  final List<ProjectTask> tasks;
   final ProjectTask? task;
-  const TaskFormScreen({super.key, required this.project, required this.team, required this.choices, this.task});
+  const TaskFormScreen({super.key, required this.project, required this.team, required this.choices, this.tasks = const [], this.task});
 
   @override
   ConsumerState<TaskFormScreen> createState() => _TaskFormScreenState();
@@ -224,6 +247,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
   late final _actual = TextEditingController(text: _t?.actualHours == null ? '' : _num(_t!.actualHours!));
   late String? _phaseId = _t?.phaseId ?? (widget.project.phases.length == 1 ? widget.project.phases.first.id : null);
   late String? _assignee = _t?.assignedTo;
+  late String? _parent = _t?.parentTaskId;
   late String _priority = _t?.priority ?? 'MEDIUM';
   late String _status = _t?.status ?? 'TODO';
   late double _done = (_t?.completionPercentage ?? 0).clamp(0, 100).toDouble();
@@ -233,6 +257,9 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
   String? _error;
   String? _nameError;
   String? _phaseError;
+
+  /// The tasks this one can be part of: top-level ones other than itself.
+  List<ProjectTask> get _mains => [for (final x in widget.tasks) if (x.parentTaskId == null && x.id != _t?.id) x];
 
   static String _num(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
@@ -263,6 +290,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
       'startDate': _start == null ? null : isoDay(_start!),
       'dueDate': _due == null ? null : isoDay(_due!),
       'estimatedHours': estimated,
+      'parentTaskId': _parent,
       if (_t != null) ...{'status': _status, 'completionPercentage': _done.round(), 'actualHours': actual, 'notes': text(_notes)},
     };
     setState(() => _saving = true);
@@ -282,7 +310,10 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
       context,
       key: const Key('task-delete-sheet'),
       title: 'Delete this task?',
-      help: tr('"{1}" is deleted. This cannot be undone.').replaceAll('{1}', t.name),
+      help: (widget.tasks.any((x) => x.parentTaskId == t.id)
+              ? tr('"{1}" and its sub-tasks are deleted. This cannot be undone.')
+              : tr('"{1}" is deleted. This cannot be undone.'))
+          .replaceAll('{1}', t.name),
       submitLabel: 'Delete the task',
       danger: true,
       submit: (_) async {
@@ -340,6 +371,21 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
             items: [for (final p in widget.project.phases) DropdownMenuItem(value: p.id, child: Text('${p.sequence}. ${p.name}'))],
             onChanged: _saving ? null : (v) => setState(() => _phaseId = v),
           ),
+          // One level of sub-tasks: a main task is a top-level one, and a task with sub-tasks stays one.
+          if (_mains.isNotEmpty && !widget.tasks.any((x) => _t != null && x.parentTaskId == _t!.id)) ...[
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String?>(
+              key: const Key('task-parent'),
+              initialValue: _mains.any((m) => m.id == _parent) ? _parent : null,
+              isExpanded: true,
+              decoration: orderField('Part of'),
+              items: [
+                const DropdownMenuItem<String?>(value: null, child: Text('A main task')),
+                for (final m in _mains) DropdownMenuItem<String?>(value: m.id, child: Text(m.name)),
+              ],
+              onChanged: _saving ? null : (v) => setState(() => _parent = v),
+            ),
+          ],
           const SizedBox(height: 12),
           DropdownButtonFormField<String?>(
             key: const Key('task-assignee'),
@@ -374,10 +420,10 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
               Expanded(
                 child: DropdownButtonFormField<String>(
                   key: const Key('task-status'),
-                  initialValue: widget.choices.statuses.contains(_status) ? _status : null,
+                  initialValue: widget.choices.taskStatuses.contains(_status) ? _status : null,
                   isExpanded: true,
                   decoration: orderField('Status'),
-                  items: [for (final v in widget.choices.statuses) DropdownMenuItem(value: v, child: Text(enumLabel(v)))],
+                  items: [for (final v in widget.choices.taskStatuses) DropdownMenuItem(value: v, child: Text(enumLabel(v)))],
                   onChanged: _saving ? null : (v) => setState(() => _status = v ?? _status),
                 ),
               ),
@@ -451,7 +497,7 @@ class ProjectTeamScreen extends ConsumerStatefulWidget {
 class _ProjectTeamScreenState extends ConsumerState<ProjectTeamScreen> {
   List<TeamMember>? _team;
   List<TeamCandidate> _candidates = const [];
-  TaskChoices _choices = const TaskChoices();
+  WorkChoices _choices = const WorkChoices();
   String? _error;
   String? _notice;
 
@@ -467,12 +513,12 @@ class _ProjectTeamScreenState extends ConsumerState<ProjectTeamScreen> {
     setState(() => _error = null);
     try {
       final s = ref.read(constructionServiceProvider);
-      final r = await Future.wait([s.team(_projectId), s.teamCandidates(_projectId), s.taskChoices(_projectId)]);
+      final r = await Future.wait([s.team(_projectId), s.teamCandidates(_projectId), s.workChoices(_projectId)]);
       if (mounted) {
         setState(() {
           _team = r[0] as List<TeamMember>;
           _candidates = r[1] as List<TeamCandidate>;
-          _choices = r[2] as TaskChoices;
+          _choices = r[2] as WorkChoices;
         });
       }
     } catch (e) {

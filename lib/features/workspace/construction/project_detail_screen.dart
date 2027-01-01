@@ -18,6 +18,7 @@ import '../../orders/widgets/order_widgets.dart';
 import '../widgets/workspace_widgets.dart';
 import 'construction_widgets.dart';
 import 'project_orders_screen.dart';
+import 'project_records_screens.dart';
 import 'project_tasks_screen.dart';
 
 /// One project: its facts, status and phases. Phases are added and edited on their own page;
@@ -106,6 +107,11 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     }
   }
 
+  Future<void> _open(Widget screen, {bool reload = false}) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+    if (reload && mounted) _load();
+  }
+
   /// Waiting for the company admin's approval: shown, nothing can be changed.
   bool get _readOnly => ref.watch(membershipReadOnlyProvider);
 
@@ -178,7 +184,8 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
               key: const Key('project-tasks'),
               label: 'Tasks',
               icon: LucideIcons.listChecks,
-              onPressed: _full ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectTasksScreen(project: p))) : null,
+              // The phases take their progress from their tasks: read them again on the way back.
+              onPressed: _full ? () => _open(ProjectTasksScreen(project: p), reload: true) : null,
             ),
           ),
           const SizedBox(width: 10),
@@ -187,7 +194,36 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
               key: const Key('project-team'),
               label: 'Team',
               icon: LucideIcons.users,
-              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectTeamScreen(project: p))),
+              onPressed: () => _open(ProjectTeamScreen(project: p)),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 10),
+        Row(children: [
+          Expanded(
+            child: SecondaryAction(
+              key: const Key('project-milestones'),
+              label: 'Milestones',
+              icon: LucideIcons.flag,
+              onPressed: _full ? () => _open(ProjectMilestonesScreen(project: p)) : null,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: SecondaryAction(
+              key: const Key('project-issues'),
+              label: 'Issues',
+              icon: LucideIcons.triangleAlert,
+              onPressed: _full ? () => _open(ProjectIssuesScreen(project: p)) : null,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: SecondaryAction(
+              key: const Key('project-documents'),
+              label: 'Documents',
+              icon: LucideIcons.fileText,
+              onPressed: _full ? () => _open(ProjectDocumentsScreen(project: p)) : null,
             ),
           ),
         ]),

@@ -9,6 +9,7 @@ import '../../core/widgets/custom_back_button.dart';
 import '../orders/screens/my_quotes_screen.dart';
 import '../orders/screens/product_order_detail_screen.dart';
 import '../purchase/screens/purchase_order_detail_screen.dart';
+import '../workspace/construction/project_detail_screen.dart';
 import '../workspace/screens/seller_order_detail_screen.dart';
 import '../workspace/screens/seller_quotes_screen.dart';
 
@@ -37,6 +38,9 @@ Widget? screenForNotification(String? actionUrl) {
   if (sellerOrder != null) return SellerOrderDetailScreen(orderId: sellerOrder);
   if (after(['workspace', 'marketplace', 'my-quotes']) != null) return const MyQuotesScreen();
   if (path == '/workspace/marketplace/quotes') return const SellerQuotesScreen();
+  // A construction task or issue given to the person.
+  final project = after(['workspace', 'construction', 'projects']);
+  if (project != null) return ProjectDetailScreen(projectId: project);
   return null;
 }
 

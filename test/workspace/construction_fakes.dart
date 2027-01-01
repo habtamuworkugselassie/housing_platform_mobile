@@ -6,10 +6,12 @@ import 'package:housing_platform_mobile/core/models/construction_model.dart';
 import 'package:housing_platform_mobile/core/models/order_model.dart';
 import 'package:housing_platform_mobile/core/models/seller_model.dart';
 import 'package:housing_platform_mobile/core/network/api_client.dart';
+import 'package:housing_platform_mobile/core/network/api_exceptions.dart';
 import 'package:housing_platform_mobile/core/providers/construction_provider.dart';
 import 'package:housing_platform_mobile/core/providers/seller_provider.dart';
 import 'package:housing_platform_mobile/core/services/construction_service.dart';
 import 'package:housing_platform_mobile/core/services/join_request_service.dart';
+import 'package:housing_platform_mobile/core/services/seller_service.dart' show UploadFile;
 import 'package:housing_platform_mobile/features/workspace/workspace_providers.dart';
 
 import 'seller_fakes.dart';
@@ -82,8 +84,14 @@ class FakeConstructionService extends ConstructionService {
     return (rows: [for (final p in projectRows) if (status == null || p.status == status) p], totalPages: 1);
   }
 
+  /// How often a project was read: the project page reads it again after its tasks change.
+  int projectReads = 0;
+
   @override
-  Future<ConstructionProject> project(String id) async => projectRows.firstWhere((p) => p.id == id);
+  Future<ConstructionProject> project(String id) async {
+    projectReads++;
+    return projectRows.firstWhere((p) => p.id == id);
+  }
 
   @override
   Future<ConstructionProject> createProject(ProjectRequest body) async {
@@ -139,8 +147,16 @@ class FakeConstructionService extends ConstructionService {
   Future<List<TeamCandidate>> teamCandidates(String projectId) async => [...candidateRows];
 
   @override
-  Future<TaskChoices> taskChoices(String projectId) async => const TaskChoices(
-      statuses: ['TODO', 'IN_PROGRESS', 'COMPLETED', 'BLOCKED'], priorities: ['LOW', 'MEDIUM', 'HIGH'], teamRoles: ['FOREMAN', 'TEAM_MEMBER']);
+  Future<WorkChoices> workChoices(String projectId) async => const WorkChoices(
+        taskStatuses: ['TODO', 'IN_PROGRESS', 'COMPLETED', 'BLOCKED'],
+        priorities: ['LOW', 'MEDIUM', 'HIGH'],
+        teamRoles: ['FOREMAN', 'TEAM_MEMBER'],
+        milestoneStatuses: ['PENDING', 'ACHIEVED'],
+        issueTypes: ['ISSUE', 'RISK'],
+        issueSeverities: ['LOW', 'MEDIUM', 'HIGH'],
+        issueStatuses: ['OPEN', 'RESOLVED'],
+        documentTypes: ['PERMIT', 'PHOTO', 'OTHER'],
+      );
 
   @override
   Future<void> saveTask(String projectId, String? taskId, Map<String, dynamic> body) async {
@@ -159,6 +175,80 @@ class FakeConstructionService extends ConstructionService {
   Future<void> deleteTask(String projectId, String taskId) async {
     _guard();
     calls.add('deleteTask:$taskId');
+  }
+
+  List<ProjectTask> myTaskRows = [
+    ProjectTask.fromJson({'id': 'mt1', 'projectId': 'pr1', 'projectName': 'Bole Heights', 'phaseId': 'ph2', 'phaseName': 'Framing', 'name': 'Raise the columns', 'status': 'TODO', 'dueDate': '2026-12-20', 'overdue': true}),
+    ProjectTask.fromJson({'id': 'mt2', 'projectId': 'pr1', 'projectName': 'Bole Heights', 'phaseId': 'ph1', 'name': 'Pour the slab', 'status': 'COMPLETED', 'completionPercentage': 100}),
+  ];
+  List<ProjectMilestone> milestoneRows = [
+    ProjectMilestone.fromJson({'id': 'ms1', 'name': 'Foundation done', 'targetDate': '2026-12-01', 'status': 'PENDING', 'critical': true, 'overdue': true}),
+  ];
+  List<ProjectIssue> issueRows = [
+    ProjectIssue.fromJson({'id': 'is1', 'title': 'Cement late', 'description': 'The supplier moved the date', 'type': 'RISK', 'severity': 'HIGH', 'status': 'OPEN', 'assignedTo': 'u1', 'assigneeName': 'Abebe Kebede', 'overdue': true}),
+    ProjectIssue.fromJson({'id': 'is2', 'title': 'Crack in wall', 'description': 'Fixed', 'status': 'RESOLVED'}),
+  ];
+  List<ProjectDocument> documentRows = [
+    ProjectDocument.fromJson({'id': 'd2', 'name': 'Building permit', 'documentType': 'PERMIT', 'fileName': 'permit-v2.jpg', 'contentType': 'image/jpeg', 'versionNumber': 2, 'latest': true}),
+    ProjectDocument.fromJson({'id': 'd1', 'name': 'Building permit', 'documentType': 'PERMIT', 'fileName': 'permit.jpg', 'contentType': 'image/jpeg', 'versionNumber': 1, 'latest': false}),
+  ];
+  final List<Map<String, dynamic>> uploads = [];
+
+  @override
+  Future<List<ProjectTask>> myTasks() async => [...myTaskRows];
+
+  @override
+  Future<List<ProjectMilestone>> milestones(String projectId) async => [...milestoneRows];
+
+  @override
+  Future<void> saveMilestone(String projectId, String? id, Map<String, dynamic> body) async {
+    _guard();
+    calls.add('saveMilestone:${id ?? 'new'}');
+    bodies.add(body);
+  }
+
+  @override
+  Future<void> deleteMilestone(String projectId, String id) async {
+    _guard();
+    calls.add('deleteMilestone:$id');
+  }
+
+  @override
+  Future<List<ProjectIssue>> issues(String projectId) async => [...issueRows];
+
+  @override
+  Future<void> saveIssue(String projectId, String? id, Map<String, dynamic> body) async {
+    _guard();
+    calls.add('saveIssue:${id ?? 'new'}');
+    bodies.add(body);
+  }
+
+  @override
+  Future<void> deleteIssue(String projectId, String id) async {
+    _guard();
+    calls.add('deleteIssue:$id');
+  }
+
+  @override
+  Future<List<ProjectDocument>> documents(String projectId) async => [...documentRows];
+
+  @override
+  Future<void> uploadDocument(String projectId, UploadFile file, {required String name, required String documentType, String? phaseId, String? description}) async {
+    _guard();
+    calls.add('uploadDocument');
+    uploads.add({'file': file.name, 'name': name, 'documentType': documentType, 'phaseId': phaseId});
+  }
+
+  @override
+  Future<List<int>> documentFile(String projectId, String id) async {
+    calls.add('documentFile:$id');
+    throw const ValidationException('The file is not there');
+  }
+
+  @override
+  Future<void> deleteDocument(String projectId, String id) async {
+    _guard();
+    calls.add('deleteDocument:$id');
   }
 
   @override

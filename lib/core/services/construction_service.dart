@@ -1,6 +1,10 @@
+import 'package:dio/dio.dart' show FormData;
+
 import '../models/construction_model.dart';
 import '../models/order_model.dart';
 import '../network/api_client.dart';
+import '../network/upload_part.dart';
+import 'seller_service.dart' show UploadFile;
 
 Map<String, dynamic> _json(dynamic v) => v is Map<String, dynamic> ? v : Map<String, dynamic>.from(v as Map);
 List<T> _list<T>(dynamic data, T Function(Map<String, dynamic>) parse) {
@@ -72,7 +76,11 @@ class ConstructionService {
 
   Future<List<ProjectTask>> tasks(String projectId) async => _list((await _api.get('/construction-projects/$projectId/tasks')).data, ProjectTask.fromJson);
 
-  Future<TaskChoices> taskChoices(String projectId) async => TaskChoices.fromJson(_json((await _api.get('/construction-projects/$projectId/tasks/choices')).data));
+  /// Every status, type and role the project's forms offer, from the server's enums.
+  Future<WorkChoices> workChoices(String projectId) async => WorkChoices.fromJson(_json((await _api.get('/construction-projects/$projectId/choices')).data));
+
+  /// The signed-in person's own tasks in every project: unfinished first, by due date.
+  Future<List<ProjectTask>> myTasks() async => _list((await _api.get('/construction-tasks/mine')).data, ProjectTask.fromJson);
 
   /// Adds a task ([taskId] null) or saves one. An empty value is sent as null.
   Future<void> saveTask(String projectId, String? taskId, Map<String, dynamic> body) async => taskId == null
@@ -83,6 +91,46 @@ class ConstructionService {
       _api.put(_withQuery('/construction-projects/$projectId/tasks/$taskId/status', {'status': status}));
 
   Future<void> deleteTask(String projectId, String taskId) async => _api.delete('/construction-projects/$projectId/tasks/$taskId');
+
+  // ---------------------------------------------------------------- milestones, issues, documents
+
+  Future<List<ProjectMilestone>> milestones(String projectId) async =>
+      _list((await _api.get('/construction-projects/$projectId/milestones')).data, ProjectMilestone.fromJson);
+
+  /// Adds a milestone ([id] null) or saves one.
+  Future<void> saveMilestone(String projectId, String? id, Map<String, dynamic> body) async => id == null
+      ? _api.post('/construction-projects/$projectId/milestones', data: body)
+      : _api.put('/construction-projects/$projectId/milestones/$id', data: body);
+
+  Future<void> deleteMilestone(String projectId, String id) async => _api.delete('/construction-projects/$projectId/milestones/$id');
+
+  Future<List<ProjectIssue>> issues(String projectId) async => _list((await _api.get('/construction-projects/$projectId/issues')).data, ProjectIssue.fromJson);
+
+  /// Reports an issue ([id] null) or saves one.
+  Future<void> saveIssue(String projectId, String? id, Map<String, dynamic> body) async => id == null
+      ? _api.post('/construction-projects/$projectId/issues', data: body)
+      : _api.put('/construction-projects/$projectId/issues/$id', data: body);
+
+  Future<void> deleteIssue(String projectId, String id) async => _api.delete('/construction-projects/$projectId/issues/$id');
+
+  Future<List<ProjectDocument>> documents(String projectId) async =>
+      _list((await _api.get('/construction-projects/$projectId/documents')).data, ProjectDocument.fromJson);
+
+  /// Uploads a document; one with the name of an earlier one becomes its next version.
+  Future<void> uploadDocument(String projectId, UploadFile file, {required String name, required String documentType, String? phaseId, String? description}) async {
+    final form = FormData();
+    form.files.add(MapEntry('file', uploadPart(file.bytes, file.name)));
+    form.fields.add(MapEntry('name', name));
+    form.fields.add(MapEntry('documentType', documentType));
+    if (phaseId != null) form.fields.add(MapEntry('phaseId', phaseId));
+    if (description != null && description.isNotEmpty) form.fields.add(MapEntry('description', description));
+    await _api.postForm('/construction-projects/$projectId/documents', data: form);
+  }
+
+  /// The document's file, read with the signed-in person's token (project documents are private).
+  Future<List<int>> documentFile(String projectId, String id) => _api.getBytes('/construction-projects/$projectId/documents/$id/file');
+
+  Future<void> deleteDocument(String projectId, String id) async => _api.delete('/construction-projects/$projectId/documents/$id');
 
   // ---------------------------------------------------------------- inventory
 

@@ -28,7 +28,7 @@ void main() {
     testWidgets('a developer gets Construction with projects, material orders and inventory', (tester) async {
       await pumpConstruction(tester, const WorkspaceScreen(), FakeConstructionService());
       expect(find.text('Construction'), findsOneWidget);
-      for (final id in ['projects', 'materialOrders', 'inventory']) {
+      for (final id in ['projects', 'myTasks', 'materialOrders', 'inventory']) {
         expect(find.byKey(Key('ws-$id')), findsOneWidget, reason: id);
       }
       expect(find.byKey(const Key('ws-supplier')), findsNothing);
@@ -38,6 +38,7 @@ void main() {
       await pumpConstruction(tester, const WorkspaceScreen(), FakeConstructionService(),
           roles: ['BUYER'], organization: const MyOrganization(id: 'o', name: 'Selam Builders', type: 'CONTRACTOR', status: 'APPROVED'));
       expect(find.byKey(const Key('ws-projects')), findsOneWidget);
+      expect(find.byKey(const Key('ws-myTasks')), findsOneWidget);
       expect(find.byKey(const Key('ws-materialOrders')), findsNothing);
     });
 

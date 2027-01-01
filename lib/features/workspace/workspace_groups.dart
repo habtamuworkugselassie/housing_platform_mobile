@@ -11,6 +11,7 @@ import 'company/company_members_screen.dart';
 import 'company/company_profile_screen.dart';
 import 'construction/inventory_screen.dart';
 import 'construction/material_orders_screen.dart';
+import 'construction/my_tasks_screen.dart';
 import 'construction/projects_screen.dart';
 import 'properties/agent_messages_screen.dart';
 import 'properties/company_buildings_screen.dart';
@@ -192,6 +193,13 @@ final List<WorkspaceGroup> workspaceGroups = [
         description: 'Construction projects, their phases and progress.',
         icon: LucideIcons.hardHat,
         builder: (_) => const ConstructionProjectsScreen(),
+      ),
+      WorkspaceItem(
+        id: 'myTasks',
+        title: 'My tasks',
+        description: 'The tasks given to you in every project.',
+        icon: LucideIcons.listChecks,
+        builder: (_) => const MyTasksScreen(),
       ),
       WorkspaceItem(
         id: 'materialOrders',

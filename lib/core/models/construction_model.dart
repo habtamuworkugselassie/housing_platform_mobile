@@ -407,6 +407,8 @@ class TeamCandidate {
 /// A task of one of a project's phases (`ProjectTaskResponse`).
 class ProjectTask {
   final String id;
+  final String? projectId;
+  final String? projectName;
   final String phaseId;
   final String? phaseName;
   final String name;
@@ -422,11 +424,17 @@ class ProjectTask {
   final double? actualHours;
   final String? notes;
 
+  /// The main task this one is part of (one level: a sub-task has no sub-tasks).
+  final String? parentTaskId;
+  final String? parentTaskName;
+
   /// Decided by the server: past its due date and neither completed nor cancelled.
   final bool overdue;
 
   const ProjectTask({
     required this.id,
+    this.projectId,
+    this.projectName,
     required this.phaseId,
     this.phaseName,
     required this.name,
@@ -441,6 +449,8 @@ class ProjectTask {
     this.estimatedHours,
     this.actualHours,
     this.notes,
+    this.parentTaskId,
+    this.parentTaskName,
     this.overdue = false,
   });
 
@@ -448,6 +458,8 @@ class ProjectTask {
 
   factory ProjectTask.fromJson(Map<String, dynamic> j) => ProjectTask(
         id: j['id'].toString(),
+        projectId: _s(j['projectId']),
+        projectName: _s(j['projectName']),
         phaseId: j['phaseId'].toString(),
         phaseName: _s(j['phaseName']),
         name: _s(j['name']) ?? 'Task',
@@ -462,19 +474,206 @@ class ProjectTask {
         estimatedHours: _d(j['estimatedHours']),
         actualHours: _d(j['actualHours']),
         notes: _s(j['notes']),
+        parentTaskId: _s(j['parentTaskId']),
+        parentTaskName: _s(j['parentTaskName']),
         overdue: j['overdue'] == true,
       );
 }
 
-/// The values a task's and a team member's fields take, from the server's enums.
-class TaskChoices {
-  final List<String> statuses;
+/// The values the fields of a project's tasks, team, milestones, issues and documents take, from
+/// the server's enums (`GET /construction-projects/{id}/choices`).
+class WorkChoices {
+  final List<String> taskStatuses;
   final List<String> priorities;
   final List<String> teamRoles;
-  const TaskChoices({this.statuses = const [], this.priorities = const [], this.teamRoles = const []});
+  final List<String> milestoneStatuses;
+  final List<String> issueTypes;
+  final List<String> issueSeverities;
+  final List<String> issueStatuses;
+  final List<String> documentTypes;
+  const WorkChoices({
+    this.taskStatuses = const [],
+    this.priorities = const [],
+    this.teamRoles = const [],
+    this.milestoneStatuses = const [],
+    this.issueTypes = const [],
+    this.issueSeverities = const [],
+    this.issueStatuses = const [],
+    this.documentTypes = const [],
+  });
 
-  factory TaskChoices.fromJson(Map<String, dynamic> j) {
-    List<String> l(dynamic v) => v is List ? v.map((e) => e.toString()).toList() : const [];
-    return TaskChoices(statuses: l(j['statuses']), priorities: l(j['priorities']), teamRoles: l(j['teamRoles']));
+  factory WorkChoices.fromJson(Map<String, dynamic> j) {
+    List<String> l(String k) => j[k] is List ? (j[k] as List).map((e) => e.toString()).toList() : const [];
+    return WorkChoices(
+      taskStatuses: l('taskStatuses'),
+      priorities: l('priorities'),
+      teamRoles: l('teamRoles'),
+      milestoneStatuses: l('milestoneStatuses'),
+      issueTypes: l('issueTypes'),
+      issueSeverities: l('issueSeverities'),
+      issueStatuses: l('issueStatuses'),
+      documentTypes: l('documentTypes'),
+    );
   }
+}
+
+/// A key date of a project (`ProjectMilestoneResponse`).
+class ProjectMilestone {
+  final String id;
+  final String name;
+  final String? description;
+  final String targetDate;
+  final String? actualDate;
+  final String status;
+  final String? phaseId;
+  final String? phaseName;
+  final bool critical;
+  final int completionPercentage;
+  final String? notes;
+
+  /// Decided by the server: its date has passed and it is neither achieved nor cancelled.
+  final bool overdue;
+
+  const ProjectMilestone({
+    required this.id,
+    required this.name,
+    this.description,
+    required this.targetDate,
+    this.actualDate,
+    this.status = 'PENDING',
+    this.phaseId,
+    this.phaseName,
+    this.critical = false,
+    this.completionPercentage = 0,
+    this.notes,
+    this.overdue = false,
+  });
+
+  factory ProjectMilestone.fromJson(Map<String, dynamic> j) => ProjectMilestone(
+        id: j['id'].toString(),
+        name: _s(j['name']) ?? 'Milestone',
+        description: _s(j['description']),
+        targetDate: _s(j['targetDate']) ?? '',
+        actualDate: _s(j['actualDate']),
+        status: _s(j['status']) ?? 'PENDING',
+        phaseId: _s(j['phaseId']),
+        phaseName: _s(j['phaseName']),
+        critical: j['critical'] == true,
+        completionPercentage: _i(j['completionPercentage']) ?? 0,
+        notes: _s(j['notes']),
+        overdue: j['overdue'] == true,
+      );
+}
+
+/// An issue, risk, blocker or change request of a project (`ProjectIssueResponse`).
+class ProjectIssue {
+  final String id;
+  final String title;
+  final String description;
+  final String type;
+  final String severity;
+  final String status;
+  final String priority;
+  final String? phaseId;
+  final String? phaseName;
+  final String? reporterName;
+  final String? assignedTo;
+  final String? assigneeName;
+  final String? dueDate;
+  final String? resolvedDate;
+  final String? resolution;
+  final String? impact;
+  final String? mitigationPlan;
+
+  /// Decided by the server: past its due date and still open.
+  final bool overdue;
+
+  const ProjectIssue({
+    required this.id,
+    required this.title,
+    required this.description,
+    this.type = 'ISSUE',
+    this.severity = 'MEDIUM',
+    this.status = 'OPEN',
+    this.priority = 'MEDIUM',
+    this.phaseId,
+    this.phaseName,
+    this.reporterName,
+    this.assignedTo,
+    this.assigneeName,
+    this.dueDate,
+    this.resolvedDate,
+    this.resolution,
+    this.impact,
+    this.mitigationPlan,
+    this.overdue = false,
+  });
+
+  factory ProjectIssue.fromJson(Map<String, dynamic> j) => ProjectIssue(
+        id: j['id'].toString(),
+        title: _s(j['title']) ?? 'Issue',
+        description: _s(j['description']) ?? '',
+        type: _s(j['type']) ?? 'ISSUE',
+        severity: _s(j['severity']) ?? 'MEDIUM',
+        status: _s(j['status']) ?? 'OPEN',
+        priority: _s(j['priority']) ?? 'MEDIUM',
+        phaseId: _s(j['phaseId']),
+        phaseName: _s(j['phaseName']),
+        reporterName: _s(j['reporterName']),
+        assignedTo: _s(j['assignedTo']),
+        assigneeName: _s(j['assigneeName']),
+        dueDate: _s(j['dueDate']),
+        resolvedDate: _s(j['resolvedDate']),
+        resolution: _s(j['resolution']),
+        impact: _s(j['impact']),
+        mitigationPlan: _s(j['mitigationPlan']),
+        overdue: j['overdue'] == true,
+      );
+}
+
+/// A project document, one version of it (`ProjectDocumentResponse`). Its file is private: read
+/// it with `ConstructionService.documentFile`.
+class ProjectDocument {
+  final String id;
+  final String name;
+  final String? description;
+  final String documentType;
+  final String fileName;
+  final String? contentType;
+  final int? fileSize;
+  final int versionNumber;
+  final bool latest;
+  final String? phaseName;
+  final String? uploaderName;
+  final DateTime? uploadedAt;
+
+  const ProjectDocument({
+    required this.id,
+    required this.name,
+    this.description,
+    this.documentType = 'OTHER',
+    required this.fileName,
+    this.contentType,
+    this.fileSize,
+    this.versionNumber = 1,
+    this.latest = true,
+    this.phaseName,
+    this.uploaderName,
+    this.uploadedAt,
+  });
+
+  factory ProjectDocument.fromJson(Map<String, dynamic> j) => ProjectDocument(
+        id: j['id'].toString(),
+        name: _s(j['name']) ?? 'Document',
+        description: _s(j['description']),
+        documentType: _s(j['documentType']) ?? 'OTHER',
+        fileName: _s(j['fileName']) ?? 'document',
+        contentType: _s(j['contentType']),
+        fileSize: _i(j['fileSize']),
+        versionNumber: _i(j['versionNumber']) ?? 1,
+        latest: j['latest'] != false,
+        phaseName: _s(j['phaseName']),
+        uploaderName: _s(j['uploaderName']),
+        uploadedAt: _t(j['uploadedAt']),
+      );
 }
