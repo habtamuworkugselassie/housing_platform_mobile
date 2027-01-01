@@ -13,7 +13,6 @@ import '../widgets/country_code_phone_input.dart';
 import '../widgets/google_sign_in_button.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../widgets/company_choice.dart';
-import 'forgot_password_screen.dart';
 import 'onboarding_role_screen.dart';
 import '../../marketplace/screens/root_screen.dart';
 import '../../../core/widgets/brand.dart';
@@ -41,6 +40,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
   final _loginPhoneController = TextEditingController();
   final _loginEmailController = TextEditingController();
   final _loginPasswordController = TextEditingController();
+  bool _resetSending = false;
+  String? _resetSentTo; // the address the reset link went to
   // Register
   final _regFirstNameController = TextEditingController();
   final _regLastNameController = TextEditingController();
@@ -130,6 +131,35 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
         await ref.read(authProvider.notifier).login(username, password);
     if (success && mounted) {
       _enterApp();
+    }
+  }
+
+  /// Emails a reset link to the address typed above, as on the website: no separate page to fill in.
+  Future<void> _sendResetLink() async {
+    final email = _loginWithEmail ? _loginEmailController.text.trim() : '';
+    final messenger = ScaffoldMessenger.of(context);
+    if (!RegExp(r'^\S+@\S+\.\S+$').hasMatch(email)) {
+      setState(() {
+        _loginWithEmail = true;
+        _resetSentTo = null;
+      });
+      messenger.showSnackBar(const SnackBar(
+          content: Text('Type your email address above, then tap Forgot Password? again.'),
+          backgroundColor: AppTheme.error));
+      return;
+    }
+    setState(() {
+      _resetSending = true;
+      _resetSentTo = null;
+    });
+    try {
+      await ref.read(authServiceProvider).forgotPassword(email);
+      if (mounted) setState(() => _resetSentTo = email);
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(
+          content: Text(e.toString().replaceFirst('Exception: ', '')), backgroundColor: AppTheme.error));
+    } finally {
+      if (mounted) setState(() => _resetSending = false);
     }
   }
 
@@ -343,9 +373,17 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
           const SizedBox(height: 8),
           TextButton(
             key: const Key('forgot-password'),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ForgotPasswordScreen())),
-            child: const Text('Forgot Password?'),
+            onPressed: _resetSending ? null : _sendResetLink,
+            child: Text(_resetSending ? 'Sending…' : 'Forgot Password?'),
           ),
+          if (_resetSentTo != null)
+            Text(
+              tr('Check your email inbox. If {{email}} has an account, a password reset link is on its way. Look in the spam folder too.')
+                  .replaceAll('{{email}}', _resetSentTo!),
+              key: const Key('reset-sent'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Color(0xFF047857), height: 1.4),
+            ),
           TextButton(
             key: const Key('go-register'),
             onPressed: () => _tabController.animateTo(1),
