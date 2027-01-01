@@ -129,9 +129,26 @@ void main() {
     await tester.enterText(find.widgetWithText(TextFormField, 'Email address'), ' abel@example.com ');
     await tester.tap(find.byKey(const Key('forgot-password')));
     await tester.pumpAndSettle();
+    // Asks first, naming the address, and sends only once confirmed.
+    expect(auth.resetFor, isNull);
+    expect(find.descendant(of: find.byType(AlertDialog), matching: find.textContaining('abel@example.com')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('reset-confirm-send')));
+    await tester.pumpAndSettle();
     expect(auth.resetFor, 'abel@example.com');
     expect(find.textContaining('Check your email inbox'), findsOneWidget);
     expect(find.textContaining('abel@example.com'), findsWidgets);
+  });
+
+  testWidgets('forgot password sends nothing when the address is not confirmed', (tester) async {
+    final auth = _Auth();
+    await _open(tester, auth);
+    await tester.enterText(find.widgetWithText(TextFormField, 'Email address'), 'aebl@example.com');
+    await tester.tap(find.byKey(const Key('forgot-password')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Cancel')));
+    await tester.pumpAndSettle();
+    expect(auth.resetFor, isNull);
+    expect(find.byKey(const Key('reset-sent')), findsNothing);
   });
 
   testWidgets('forgot password asks for the email first when the box is empty', (tester) async {

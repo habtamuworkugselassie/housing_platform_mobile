@@ -1496,6 +1496,7 @@
  {
   "text": "Cancel",
   "files": [
+   "lib/features/auth/screens/auth_screen.dart",
    "lib/features/exhibition/screens/go_live_screen.dart",
    "lib/features/profile/screens/profile_screen.dart",
    "lib/features/purchase/screens/purchase_order_detail_screen.dart",
@@ -8881,6 +8882,7 @@
   "text": "Send",
   "files": [
    "lib/features/agent/agent_chat_screen.dart",
+   "lib/features/auth/screens/auth_screen.dart",
    "lib/features/workspace/properties/agent_messages_screen.dart"
   ]
  },
@@ -8900,6 +8902,12 @@
   "text": "Send a new receipt",
   "files": [
    "lib/features/orders/screens/product_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Send a password reset link to {{email}}? Check that this is your email address.",
+  "files": [
+   "lib/features/auth/screens/auth_screen.dart"
   ]
  },
  {

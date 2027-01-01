@@ -148,6 +148,24 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
           backgroundColor: AppTheme.error));
       return;
     }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: Text(
+          tr('Send a password reset link to {{email}}? Check that this is your email address.')
+              .replaceAll('{{email}}', email),
+          key: const Key('reset-confirm'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(
+              key: const Key('reset-confirm-send'),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Send')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
     setState(() {
       _resetSending = true;
       _resetSentTo = null;
