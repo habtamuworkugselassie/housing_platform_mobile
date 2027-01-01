@@ -1,5 +1,17 @@
 [
  {
+  "text": "\"{1}\" is deleted. This cannot be undone.",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
+  "text": "\"{1}\" is now {2}.",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
   "text": "(until {1})",
   "files": [
    "lib/core/models/order_model.dart"
@@ -227,6 +239,12 @@
   ]
  },
  {
+  "text": "Actual hours",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
   "text": "Add",
   "files": [
    "lib/features/workspace/construction/inventory_screen.dart"
@@ -269,9 +287,27 @@
   ]
  },
  {
+  "text": "Add a person",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
+  "text": "Add a person to the team",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
   "text": "Add a phase",
   "files": [
    "lib/features/workspace/construction/project_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Add a phase first: every task belongs to a phase.",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {
@@ -293,6 +329,12 @@
   ]
  },
  {
+  "text": "Add a task",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
   "text": "Add an offer",
   "files": [
    "lib/features/workspace/banking/financing_offers_screen.dart"
@@ -308,6 +350,12 @@
   "text": "Add line",
   "files": [
    "lib/features/bids/screens/bid_form_screen.dart"
+  ]
+ },
+ {
+  "text": "Add people to the project's team to give them tasks.",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {
@@ -356,10 +404,22 @@
   ]
  },
  {
+  "text": "Add the task",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
   "text": "Add to compare",
   "files": [
    "lib/features/marketplace/screens/listing_detail_screen.dart",
    "lib/features/marketplace/widgets/compare_tray.dart"
+  ]
+ },
+ {
+  "text": "Add to the team",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {
@@ -378,6 +438,12 @@
   "text": "Add {1} offers",
   "files": [
    "lib/features/workspace/banking/financing_offers_screen.dart"
+  ]
+ },
+ {
+  "text": "Added to the team.",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {
@@ -456,6 +522,7 @@
    "lib/features/marketplace/screens/tenders_browse.dart",
    "lib/features/workspace/banking/loan_applications_screen.dart",
    "lib/features/workspace/construction/material_orders_screen.dart",
+   "lib/features/workspace/construction/project_tasks_screen.dart",
    "lib/features/workspace/construction/projects_screen.dart"
   ]
  },
@@ -779,6 +846,12 @@
   "text": "Ask to return",
   "files": [
    "lib/features/orders/widgets/order_aftercare.dart"
+  ]
+ },
+ {
+  "text": "Assigned to",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {
@@ -1649,6 +1722,12 @@
   ]
  },
  {
+  "text": "Change role",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
   "text": "Change status",
   "files": [
    "lib/features/workspace/construction/project_detail_screen.dart"
@@ -1670,6 +1749,12 @@
   "text": "Change the refund account",
   "files": [
    "lib/features/orders/widgets/order_aftercare.dart"
+  ]
+ },
+ {
+  "text": "Change the role",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {
@@ -1737,6 +1822,7 @@
   "text": "Choose a date",
   "files": [
    "lib/features/workspace/construction/project_detail_screen.dart",
+   "lib/features/workspace/construction/project_tasks_screen.dart",
    "lib/features/workspace/construction/projects_screen.dart",
    "lib/features/workspace/screens/seller_quotes_screen.dart"
   ]
@@ -1763,6 +1849,12 @@
   "text": "Choose a package with booths above, then pick your stands on the hall plan here.",
   "files": [
    "lib/features/exhibition/screens/reserve_package_screen.dart"
+  ]
+ },
+ {
+  "text": "Choose a phase.",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {
@@ -2775,6 +2867,7 @@
    "lib/features/profile/screens/profile_screen.dart",
    "lib/features/workspace/banking/credit_products_screen.dart",
    "lib/features/workspace/banking/financing_offers_screen.dart",
+   "lib/features/workspace/construction/project_tasks_screen.dart",
    "lib/features/workspace/properties/company_buildings_screen.dart",
    "lib/features/workspace/properties/my_properties_screen.dart",
    "lib/features/workspace/properties/property_tour_editor.dart"
@@ -2853,6 +2946,12 @@
   ]
  },
  {
+  "text": "Delete the task",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
   "text": "Delete this photo?",
   "files": [
    "lib/features/workspace/properties/company_buildings_screen.dart"
@@ -2868,6 +2967,12 @@
   "text": "Delete this scene?",
   "files": [
    "lib/features/workspace/properties/property_tour_editor.dart"
+  ]
+ },
+ {
+  "text": "Delete this task?",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {
@@ -2971,6 +3076,7 @@
   "files": [
    "lib/features/marketplace/screens/listing_detail_screen.dart",
    "lib/features/workspace/construction/project_detail_screen.dart",
+   "lib/features/workspace/construction/project_tasks_screen.dart",
    "lib/features/workspace/construction/projects_screen.dart",
    "lib/features/workspace/properties/property_form_screen.dart"
   ]
@@ -3173,7 +3279,8 @@
  {
   "text": "Due {1}",
   "files": [
-   "lib/features/purchase/widgets/balance_section.dart"
+   "lib/features/purchase/widgets/balance_section.dart",
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {
@@ -3241,6 +3348,12 @@
   "text": "Edit property",
   "files": [
    "lib/features/workspace/properties/property_form_screen.dart"
+  ]
+ },
+ {
+  "text": "Edit task",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {
@@ -3380,6 +3493,7 @@
   "files": [
    "lib/features/workspace/banking/credit_products_screen.dart",
    "lib/features/workspace/construction/project_detail_screen.dart",
+   "lib/features/workspace/construction/project_tasks_screen.dart",
    "lib/features/workspace/construction/projects_screen.dart"
   ]
  },
@@ -3582,6 +3696,12 @@
   ]
  },
  {
+  "text": "Estimated hours",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
   "text": "Estimated monthly payment",
   "files": [
    "lib/features/property/widgets/mortgage_estimator.dart",
@@ -3667,6 +3787,12 @@
   "text": "Evaluator notes: {1}",
   "files": [
    "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Everyone in your company is already on the team.",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {
@@ -5044,6 +5170,12 @@
   ]
  },
  {
+  "text": "Mark done",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
   "text": "Marked as dispatched.",
   "files": [
    "lib/features/workspace/screens/seller_order_detail_screen.dart"
@@ -5424,6 +5556,12 @@
   ]
  },
  {
+  "text": "New task",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
   "text": "Newest",
   "files": [
    "lib/features/marketplace/screens/listings_browse.dart"
@@ -5671,6 +5809,12 @@
   ]
  },
  {
+  "text": "No one is on the team yet.",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
   "text": "No one is waiting to join right now.",
   "files": [
    "lib/features/workspace/company/company_members_screen.dart"
@@ -5817,6 +5961,12 @@
   "files": [
    "lib/core/widgets/record_sections.dart",
    "lib/features/workspace/screens/enquiries_screen.dart"
+  ]
+ },
+ {
+  "text": "No tasks here.",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {
@@ -6013,7 +6163,8 @@
   "files": [
    "lib/features/workspace/banking/loan_applications_screen.dart",
    "lib/features/workspace/construction/material_orders_screen.dart",
-   "lib/features/workspace/construction/project_detail_screen.dart"
+   "lib/features/workspace/construction/project_detail_screen.dart",
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {
@@ -6185,6 +6336,7 @@
    "lib/core/models/market_model.dart",
    "lib/features/marketplace/screens/tenders_browse.dart",
    "lib/features/purchase/widgets/balance_section.dart",
+   "lib/features/workspace/construction/project_tasks_screen.dart",
    "lib/features/workspace/screens/seller_quotes_screen.dart"
   ]
  },
@@ -6396,6 +6548,7 @@
   "text": "Overdue",
   "files": [
    "lib/features/purchase/widgets/balance_section.dart",
+   "lib/features/workspace/construction/project_tasks_screen.dart",
    "lib/features/workspace/properties/seller_balance_section.dart"
   ]
  },
@@ -6843,15 +6996,33 @@
   ]
  },
  {
+  "text": "People of your company working on this project. Tasks are given to them.",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
   "text": "Per unit",
   "files": [
    "lib/features/workspace/screens/seller_listing_form_screen.dart"
   ]
  },
  {
+  "text": "Person *",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
   "text": "Phase",
   "files": [
    "lib/core/models/construction_model.dart"
+  ]
+ },
+ {
+  "text": "Phase *",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {
@@ -7057,6 +7228,7 @@
   "files": [
    "lib/features/workspace/banking/credit_products_screen.dart",
    "lib/features/workspace/construction/project_detail_screen.dart",
+   "lib/features/workspace/construction/project_tasks_screen.dart",
    "lib/features/workspace/construction/projects_screen.dart"
   ]
  },
@@ -7272,6 +7444,12 @@
   "text": "Pricing",
   "files": [
    "lib/features/workspace/screens/seller_listing_form_screen.dart"
+  ]
+ },
+ {
+  "text": "Priority",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {
@@ -8084,6 +8262,7 @@
    "lib/features/bids/screens/bid_form_screen.dart",
    "lib/features/marketplace/screens/compare_screen.dart",
    "lib/features/workspace/company/company_profile_screen.dart",
+   "lib/features/workspace/construction/project_tasks_screen.dart",
    "lib/features/workspace/tenders/developer_tender_form_screen.dart"
   ]
  },
@@ -8511,6 +8690,18 @@
   ]
  },
  {
+  "text": "Role",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
+  "text": "Role changed.",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
   "text": "Sale completed. The property is marked as sold.",
   "files": [
    "lib/features/workspace/properties/received_purchase_order_detail_screen.dart"
@@ -8536,6 +8727,7 @@
    "lib/features/workspace/company/company_registration_sections.dart",
    "lib/features/workspace/construction/inventory_screen.dart",
    "lib/features/workspace/construction/project_detail_screen.dart",
+   "lib/features/workspace/construction/project_tasks_screen.dart",
    "lib/features/workspace/screens/seller_listings_screen.dart",
    "lib/features/workspace/tenders/tender_alerts_screen.dart"
   ]
@@ -8603,6 +8795,12 @@
   "text": "Save the progress",
   "files": [
    "lib/features/workspace/construction/project_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Save the role",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {
@@ -9417,11 +9615,18 @@
   ]
  },
  {
+  "text": "Start work",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
   "text": "Status",
   "files": [
    "lib/features/orders/screens/product_order_detail_screen.dart",
    "lib/features/purchase/screens/purchase_order_detail_screen.dart",
    "lib/features/workspace/banking/banking_dashboard_screen.dart",
+   "lib/features/workspace/construction/project_tasks_screen.dart",
    "lib/features/workspace/properties/received_purchase_order_detail_screen.dart",
    "lib/features/workspace/screens/seller_order_detail_screen.dart"
   ]
@@ -9611,9 +9816,52 @@
   ]
  },
  {
+  "text": "Take this person off the team?",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
   "text": "Talks & deals",
   "files": [
    "lib/features/exhibition/widgets/exhibition_info_section.dart"
+  ]
+ },
+ {
+  "text": "Task",
+  "files": [
+   "lib/core/models/construction_model.dart"
+  ]
+ },
+ {
+  "text": "Task *",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
+  "text": "Task added.",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
+  "text": "Task deleted.",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
+  "text": "Task saved.",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
+  "text": "Tasks",
+  "files": [
+   "lib/features/workspace/construction/project_detail_screen.dart",
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {
@@ -9632,6 +9880,8 @@
   "text": "Team",
   "files": [
    "lib/features/bids/screens/bid_form_screen.dart",
+   "lib/features/workspace/construction/project_detail_screen.dart",
+   "lib/features/workspace/construction/project_tasks_screen.dart",
    "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
   ]
  },
@@ -10431,6 +10681,12 @@
   "text": "Unable to load profile",
   "files": [
    "lib/features/profile/screens/profile_screen.dart"
+  ]
+ },
+ {
+  "text": "Unassigned",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {
@@ -12061,6 +12317,12 @@
   ]
  },
  {
+  "text": "{1} is no longer on the team.",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
   "text": "{1} is off the shortlist.",
   "files": [
    "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
@@ -12070,6 +12332,12 @@
   "text": "{1} is shortlisted.",
   "files": [
    "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} leaves the team. Their unfinished tasks become unassigned.",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {
@@ -12125,6 +12393,12 @@
   "text": "{1} on the way",
   "files": [
    "lib/features/workspace/screens/workspace_screen.dart"
+  ]
+ },
+ {
+  "text": "{1} open · {2} overdue · {3} done",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {

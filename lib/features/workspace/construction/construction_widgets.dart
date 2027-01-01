@@ -6,7 +6,7 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/browse_widgets.dart';
 import '../widgets/workspace_widgets.dart' show shortDay;
 
-/// A project, phase or material-order status in the website's colours.
+/// A project, phase, task or material-order status in the website's colours.
 class ConstructionStatusChip extends StatelessWidget {
   final String status;
   const ConstructionStatusChip(this.status, {super.key});
@@ -16,7 +16,7 @@ class ConstructionStatusChip extends StatelessWidget {
     final (Color bg, Color fg) = switch (status) {
       'COMPLETED' || 'DELIVERED' => (const Color(0xFFD1FAE5), const Color(0xFF047857)),
       'IN_PROGRESS' || 'CONFIRMED' || 'SHIPPED' || 'PROCESSING' => (const Color(0xFFDBEAFE), const Color(0xFF1D4ED8)),
-      'ON_HOLD' || 'PENDING' => (const Color(0xFFFEF3C7), AppTheme.goldText),
+      'ON_HOLD' || 'PENDING' || 'BLOCKED' => (const Color(0xFFFEF3C7), AppTheme.goldText),
       'CANCELLED' || 'RETURNED' => (const Color(0xFFFEF2F2), AppTheme.error),
       _ => (const Color(0xFFE5E7EB), const Color(0xFF374151)),
     };

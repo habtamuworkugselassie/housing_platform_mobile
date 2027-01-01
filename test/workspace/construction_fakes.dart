@@ -122,6 +122,63 @@ class FakeConstructionService extends ConstructionService {
   @override
   Future<List<ProductOrder>> projectOrders(String projectId) async => projectOrderRows;
 
+  List<ProjectTask> taskRows = [
+    ProjectTask.fromJson({'id': 't1', 'phaseId': 'ph2', 'phaseName': 'Framing', 'name': 'Raise the columns', 'status': 'TODO', 'priority': 'HIGH', 'assignedTo': 'u1', 'assigneeName': 'Abebe Kebede', 'dueDate': '2026-12-20', 'overdue': true}),
+    ProjectTask.fromJson({'id': 't2', 'phaseId': 'ph1', 'phaseName': 'Foundation', 'name': 'Pour the slab', 'status': 'COMPLETED', 'priority': 'MEDIUM', 'completionPercentage': 100}),
+  ];
+  List<TeamMember> teamRows = [TeamMember.fromJson({'id': 'm1', 'userId': 'u1', 'name': 'Abebe Kebede', 'email': 'abebe@example.com', 'role': 'FOREMAN'})];
+  List<TeamCandidate> candidateRows = [TeamCandidate.fromJson({'userId': 'u2', 'name': 'Sara Bekele', 'email': 'sara@example.com'})];
+
+  @override
+  Future<List<ProjectTask>> tasks(String projectId) async => [...taskRows];
+
+  @override
+  Future<List<TeamMember>> team(String projectId) async => [...teamRows];
+
+  @override
+  Future<List<TeamCandidate>> teamCandidates(String projectId) async => [...candidateRows];
+
+  @override
+  Future<TaskChoices> taskChoices(String projectId) async => const TaskChoices(
+      statuses: ['TODO', 'IN_PROGRESS', 'COMPLETED', 'BLOCKED'], priorities: ['LOW', 'MEDIUM', 'HIGH'], teamRoles: ['FOREMAN', 'TEAM_MEMBER']);
+
+  @override
+  Future<void> saveTask(String projectId, String? taskId, Map<String, dynamic> body) async {
+    _guard();
+    calls.add('saveTask:$projectId:${taskId ?? 'new'}');
+    bodies.add(body);
+  }
+
+  @override
+  Future<void> setTaskStatus(String projectId, String taskId, String status) async {
+    _guard();
+    calls.add('taskStatus:$taskId:$status');
+  }
+
+  @override
+  Future<void> deleteTask(String projectId, String taskId) async {
+    _guard();
+    calls.add('deleteTask:$taskId');
+  }
+
+  @override
+  Future<void> addTeamMember(String projectId, {required String userId, required String role}) async {
+    _guard();
+    calls.add('addMember:$userId:$role');
+  }
+
+  @override
+  Future<void> changeTeamMember(String projectId, TeamMember member, {required String role}) async {
+    _guard();
+    calls.add('changeMember:${member.id}:$role');
+  }
+
+  @override
+  Future<void> removeTeamMember(String projectId, String memberId) async {
+    _guard();
+    calls.add('removeMember:$memberId');
+  }
+
   @override
   Future<List<InventoryItem>> inventory() async => [...stockRows];
 

@@ -369,3 +369,112 @@ class MaterialOrder {
 extension _Let<T> on T {
   R let<R>(R Function(T) f) => f(this);
 }
+
+/// A person on a project's team (`ProjectTeamMemberResponse`): someone of the project's company.
+class TeamMember {
+  final String id;
+  final String userId;
+  final String name;
+  final String? email;
+  final String role;
+  final String? assignedDate;
+  final String? notes;
+
+  const TeamMember({required this.id, required this.userId, required this.name, this.email, required this.role, this.assignedDate, this.notes});
+
+  factory TeamMember.fromJson(Map<String, dynamic> j) => TeamMember(
+        id: j['id'].toString(),
+        userId: j['userId'].toString(),
+        name: _s(j['name']) ?? _s(j['email']) ?? '—',
+        email: _s(j['email']),
+        role: _s(j['role']) ?? 'TEAM_MEMBER',
+        assignedDate: _s(j['assignedDate']),
+        notes: _s(j['notes']),
+      );
+}
+
+/// Someone of the project's company who can be added to its team.
+class TeamCandidate {
+  final String userId;
+  final String name;
+  final String? email;
+  const TeamCandidate({required this.userId, required this.name, this.email});
+
+  factory TeamCandidate.fromJson(Map<String, dynamic> j) =>
+      TeamCandidate(userId: j['userId'].toString(), name: _s(j['name']) ?? _s(j['email']) ?? '—', email: _s(j['email']));
+}
+
+/// A task of one of a project's phases (`ProjectTaskResponse`).
+class ProjectTask {
+  final String id;
+  final String phaseId;
+  final String? phaseName;
+  final String name;
+  final String? description;
+  final String status;
+  final String priority;
+  final String? assignedTo;
+  final String? assigneeName;
+  final String? startDate;
+  final String? dueDate;
+  final int completionPercentage;
+  final double? estimatedHours;
+  final double? actualHours;
+  final String? notes;
+
+  /// Decided by the server: past its due date and neither completed nor cancelled.
+  final bool overdue;
+
+  const ProjectTask({
+    required this.id,
+    required this.phaseId,
+    this.phaseName,
+    required this.name,
+    this.description,
+    this.status = 'TODO',
+    this.priority = 'MEDIUM',
+    this.assignedTo,
+    this.assigneeName,
+    this.startDate,
+    this.dueDate,
+    this.completionPercentage = 0,
+    this.estimatedHours,
+    this.actualHours,
+    this.notes,
+    this.overdue = false,
+  });
+
+  bool get open => status != 'COMPLETED' && status != 'CANCELLED';
+
+  factory ProjectTask.fromJson(Map<String, dynamic> j) => ProjectTask(
+        id: j['id'].toString(),
+        phaseId: j['phaseId'].toString(),
+        phaseName: _s(j['phaseName']),
+        name: _s(j['name']) ?? 'Task',
+        description: _s(j['description']),
+        status: _s(j['status']) ?? 'TODO',
+        priority: _s(j['priority']) ?? 'MEDIUM',
+        assignedTo: _s(j['assignedTo']),
+        assigneeName: _s(j['assigneeName']),
+        startDate: _s(j['startDate']),
+        dueDate: _s(j['dueDate']),
+        completionPercentage: _i(j['completionPercentage']) ?? 0,
+        estimatedHours: _d(j['estimatedHours']),
+        actualHours: _d(j['actualHours']),
+        notes: _s(j['notes']),
+        overdue: j['overdue'] == true,
+      );
+}
+
+/// The values a task's and a team member's fields take, from the server's enums.
+class TaskChoices {
+  final List<String> statuses;
+  final List<String> priorities;
+  final List<String> teamRoles;
+  const TaskChoices({this.statuses = const [], this.priorities = const [], this.teamRoles = const []});
+
+  factory TaskChoices.fromJson(Map<String, dynamic> j) {
+    List<String> l(dynamic v) => v is List ? v.map((e) => e.toString()).toList() : const [];
+    return TaskChoices(statuses: l(j['statuses']), priorities: l(j['priorities']), teamRoles: l(j['teamRoles']));
+  }
+}

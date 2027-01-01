@@ -53,6 +53,37 @@ class ConstructionService {
   Future<List<ProductOrder>> projectOrders(String projectId) async =>
       _list((await _api.get('/market/orders/project/$projectId')).data, ProductOrder.fromJson);
 
+  // ---------------------------------------------------------------- team and tasks
+
+  Future<List<TeamMember>> team(String projectId) async => _list((await _api.get('/construction-projects/$projectId/team')).data, TeamMember.fromJson);
+
+  /// People of the project's company who are not on its team yet.
+  Future<List<TeamCandidate>> teamCandidates(String projectId) async =>
+      _list((await _api.get('/construction-projects/$projectId/team/candidates')).data, TeamCandidate.fromJson);
+
+  Future<void> addTeamMember(String projectId, {required String userId, required String role}) async =>
+      _api.post('/construction-projects/$projectId/team', data: {'userId': userId, 'role': role});
+
+  Future<void> changeTeamMember(String projectId, TeamMember member, {required String role}) async =>
+      _api.put('/construction-projects/$projectId/team/${member.id}', data: {'userId': member.userId, 'role': role, 'notes': member.notes});
+
+  /// Takes the person off the team; the server unassigns their unfinished tasks.
+  Future<void> removeTeamMember(String projectId, String memberId) async => _api.delete('/construction-projects/$projectId/team/$memberId');
+
+  Future<List<ProjectTask>> tasks(String projectId) async => _list((await _api.get('/construction-projects/$projectId/tasks')).data, ProjectTask.fromJson);
+
+  Future<TaskChoices> taskChoices(String projectId) async => TaskChoices.fromJson(_json((await _api.get('/construction-projects/$projectId/tasks/choices')).data));
+
+  /// Adds a task ([taskId] null) or saves one. An empty value is sent as null.
+  Future<void> saveTask(String projectId, String? taskId, Map<String, dynamic> body) async => taskId == null
+      ? _api.post('/construction-projects/$projectId/tasks', data: body)
+      : _api.put('/construction-projects/$projectId/tasks/$taskId', data: body);
+
+  Future<void> setTaskStatus(String projectId, String taskId, String status) async =>
+      _api.put(_withQuery('/construction-projects/$projectId/tasks/$taskId/status', {'status': status}));
+
+  Future<void> deleteTask(String projectId, String taskId) async => _api.delete('/construction-projects/$projectId/tasks/$taskId');
+
   // ---------------------------------------------------------------- inventory
 
   /// Every stock line the person can see. The server lists stock per project, so (as the website

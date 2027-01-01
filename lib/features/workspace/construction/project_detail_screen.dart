@@ -18,6 +18,7 @@ import '../../orders/widgets/order_widgets.dart';
 import '../widgets/workspace_widgets.dart';
 import 'construction_widgets.dart';
 import 'project_orders_screen.dart';
+import 'project_tasks_screen.dart';
 
 /// One project: its facts, status and phases. Phases are added and edited on their own page;
 /// progress and the project's status change in sheets.
@@ -166,6 +167,27 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                 await Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectOrdersScreen(projectId: p.id, projectName: p.name)));
                 if (mounted) _load();
               },
+            ),
+          ),
+        ]),
+        const SizedBox(height: 10),
+        // Who does what by when; the team the tasks go to.
+        Row(children: [
+          Expanded(
+            child: SecondaryAction(
+              key: const Key('project-tasks'),
+              label: 'Tasks',
+              icon: LucideIcons.listChecks,
+              onPressed: _full ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectTasksScreen(project: p))) : null,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: SecondaryAction(
+              key: const Key('project-team'),
+              label: 'Team',
+              icon: LucideIcons.users,
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectTeamScreen(project: p))),
             ),
           ),
         ]),
