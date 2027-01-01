@@ -227,6 +227,48 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
             ),
           ),
         ]),
+        const SizedBox(height: 10),
+        // When things happen, and what they cost.
+        Row(children: [
+          Expanded(
+            child: SecondaryAction(
+              key: const Key('project-schedule'),
+              label: 'Schedule',
+              icon: LucideIcons.calendarDays,
+              onPressed: _full ? () => _open(ProjectScheduleScreen(project: p)) : null,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: SecondaryAction(
+              key: const Key('project-budget'),
+              label: 'Budget',
+              icon: LucideIcons.wallet,
+              onPressed: () => _open(ProjectBudgetScreen(project: p)),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 10),
+        Row(children: [
+          Expanded(
+            child: SecondaryAction(
+              key: const Key('project-daily-log'),
+              label: 'Site log',
+              icon: LucideIcons.notebookPen,
+              onPressed: _full ? () => _open(ProjectDailyLogScreen(project: p)) : null,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: SecondaryAction(
+              key: const Key('project-change-orders'),
+              label: 'Change orders',
+              icon: LucideIcons.gitCompare,
+              // An approved change revises the budget: read the project again on the way back.
+              onPressed: _full ? () => _open(ProjectChangeOrdersScreen(project: p), reload: true) : null,
+            ),
+          ),
+        ]),
         SectionTitle('Phases (${p.phases.length})'),
         if (!_full)
           const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator()))

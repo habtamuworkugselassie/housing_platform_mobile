@@ -113,6 +113,33 @@ class ConstructionService {
 
   Future<void> deleteIssue(String projectId, String id) async => _api.delete('/construction-projects/$projectId/issues/$id');
 
+  // ---------------------------------------------------------------- site log, change orders, budget
+
+  Future<List<DailyLog>> dailyLogs(String projectId) async => _list((await _api.get('/construction-projects/$projectId/daily-logs')).data, DailyLog.fromJson);
+
+  /// Writes a day's site log ([id] null) or saves one. The server keeps one per day.
+  Future<void> saveDailyLog(String projectId, String? id, Map<String, dynamic> body) async => id == null
+      ? _api.post('/construction-projects/$projectId/daily-logs', data: body)
+      : _api.put('/construction-projects/$projectId/daily-logs/$id', data: body);
+
+  Future<void> deleteDailyLog(String projectId, String id) async => _api.delete('/construction-projects/$projectId/daily-logs/$id');
+
+  Future<List<ChangeOrder>> changeOrders(String projectId) async =>
+      _list((await _api.get('/construction-projects/$projectId/change-orders')).data, ChangeOrder.fromJson);
+
+  /// Proposes a change order ([id] null) or saves one while it is proposed.
+  Future<void> saveChangeOrder(String projectId, String? id, Map<String, dynamic> body) async => id == null
+      ? _api.post('/construction-projects/$projectId/change-orders', data: body)
+      : _api.put('/construction-projects/$projectId/change-orders/$id', data: body);
+
+  /// Approves or rejects; the server refuses the person who asked for it.
+  Future<void> decideChangeOrder(String projectId, String id, {required bool approve, String? note}) async =>
+      _api.post('/construction-projects/$projectId/change-orders/$id/decision', data: {'approve': approve, 'note': note});
+
+  Future<void> cancelChangeOrder(String projectId, String id) async => _api.post('/construction-projects/$projectId/change-orders/$id/cancel');
+
+  Future<ProjectBudget> budget(String projectId) async => ProjectBudget.fromJson(_json((await _api.get('/construction-projects/$projectId/budget')).data));
+
   Future<List<ProjectDocument>> documents(String projectId) async =>
       _list((await _api.get('/construction-projects/$projectId/documents')).data, ProjectDocument.fromJson);
 

@@ -56,6 +56,7 @@ class ConstructionPhase {
   final int completionPercentage;
   final double? budget;
   final double? actualCost;
+  final String? startDate;
   final String? plannedEndDate;
   final String? notes;
 
@@ -69,6 +70,7 @@ class ConstructionPhase {
     this.completionPercentage = 0,
     this.budget,
     this.actualCost,
+    this.startDate,
     this.plannedEndDate,
     this.notes,
   });
@@ -83,6 +85,7 @@ class ConstructionPhase {
         completionPercentage: _i(j['completionPercentage']) ?? 0,
         budget: _d(j['budget']),
         actualCost: _d(j['actualCost']),
+        startDate: _s(j['startDate']),
         plannedEndDate: _s(j['plannedEndDate']),
         notes: _s(j['notes']),
       );
@@ -491,6 +494,9 @@ class WorkChoices {
   final List<String> issueSeverities;
   final List<String> issueStatuses;
   final List<String> documentTypes;
+  final List<String> weatherConditions;
+  final List<String> changeOrderStatuses;
+  final List<String> changeOrderReasons;
   const WorkChoices({
     this.taskStatuses = const [],
     this.priorities = const [],
@@ -500,6 +506,9 @@ class WorkChoices {
     this.issueSeverities = const [],
     this.issueStatuses = const [],
     this.documentTypes = const [],
+    this.weatherConditions = const [],
+    this.changeOrderStatuses = const [],
+    this.changeOrderReasons = const [],
   });
 
   factory WorkChoices.fromJson(Map<String, dynamic> j) {
@@ -513,6 +522,9 @@ class WorkChoices {
       issueSeverities: l('issueSeverities'),
       issueStatuses: l('issueStatuses'),
       documentTypes: l('documentTypes'),
+      weatherConditions: l('weatherConditions'),
+      changeOrderStatuses: l('changeOrderStatuses'),
+      changeOrderReasons: l('changeOrderReasons'),
     );
   }
 }
@@ -675,5 +687,187 @@ class ProjectDocument {
         phaseName: _s(j['phaseName']),
         uploaderName: _s(j['uploaderName']),
         uploadedAt: _t(j['uploadedAt']),
+      );
+}
+
+/// One day of a project's site log (`DailyLogResponse`).
+class DailyLog {
+  final String id;
+  final String logDate;
+  final String? weather;
+  final int? workersOnSite;
+  final String workDone;
+  final String? delays;
+  final String? incidents;
+  final String? visitors;
+  final String? notes;
+  final String? authorName;
+
+  const DailyLog({
+    required this.id,
+    required this.logDate,
+    this.weather,
+    this.workersOnSite,
+    required this.workDone,
+    this.delays,
+    this.incidents,
+    this.visitors,
+    this.notes,
+    this.authorName,
+  });
+
+  factory DailyLog.fromJson(Map<String, dynamic> j) => DailyLog(
+        id: j['id'].toString(),
+        logDate: _s(j['logDate']) ?? '',
+        weather: _s(j['weather']),
+        workersOnSite: _i(j['workersOnSite']),
+        workDone: _s(j['workDone']) ?? '',
+        delays: _s(j['delays']),
+        incidents: _s(j['incidents']),
+        visitors: _s(j['visitors']),
+        notes: _s(j['notes']),
+        authorName: _s(j['authorName']),
+      );
+}
+
+/// A change to a project's scope and what it adds to the cost and time (`ChangeOrderResponse`).
+class ChangeOrder {
+  final String id;
+  final int number;
+  final String title;
+  final String description;
+  final String? reason;
+  final double costImpact;
+  final int timeImpactDays;
+  final String status; // PROPOSED APPROVED REJECTED CANCELLED
+  final String? phaseId;
+  final String? phaseName;
+  final String? requesterName;
+  final String? deciderName;
+  final DateTime? decidedAt;
+  final String? decisionNote;
+
+  /// The server says whether the signed-in person may approve or reject it.
+  final bool canDecide;
+
+  const ChangeOrder({
+    required this.id,
+    required this.number,
+    required this.title,
+    required this.description,
+    this.reason,
+    this.costImpact = 0,
+    this.timeImpactDays = 0,
+    this.status = 'PROPOSED',
+    this.phaseId,
+    this.phaseName,
+    this.requesterName,
+    this.deciderName,
+    this.decidedAt,
+    this.decisionNote,
+    this.canDecide = false,
+  });
+
+  bool get proposed => status == 'PROPOSED';
+
+  factory ChangeOrder.fromJson(Map<String, dynamic> j) => ChangeOrder(
+        id: j['id'].toString(),
+        number: _i(j['number']) ?? 0,
+        title: _s(j['title']) ?? '—',
+        description: _s(j['description']) ?? '',
+        reason: _s(j['reason']),
+        costImpact: _d(j['costImpact']) ?? 0,
+        timeImpactDays: _i(j['timeImpactDays']) ?? 0,
+        status: _s(j['status']) ?? 'PROPOSED',
+        phaseId: _s(j['phaseId']),
+        phaseName: _s(j['phaseName']),
+        requesterName: _s(j['requesterName']),
+        deciderName: _s(j['deciderName']),
+        decidedAt: _t(j['decidedAt']),
+        decisionNote: _s(j['decisionNote']),
+        canDecide: j['canDecide'] == true,
+      );
+}
+
+/// Planned against spent for a project, revised by its approved change orders (`ProjectBudgetSummary`).
+/// The money figures are null when the project has no budget.
+class ProjectBudget {
+  final String currency;
+  final double? originalBudget;
+  final double approvedChanges;
+  final double pendingChanges;
+  final double? revisedBudget;
+  final double spent;
+  final double committed;
+  final double? remaining;
+  final bool overBudget;
+  final String? plannedEndDate;
+  final int approvedDays;
+  final String? revisedEndDate;
+  final List<PhaseBudget> phases;
+
+  const ProjectBudget({
+    this.currency = 'ETB',
+    this.originalBudget,
+    this.approvedChanges = 0,
+    this.pendingChanges = 0,
+    this.revisedBudget,
+    this.spent = 0,
+    this.committed = 0,
+    this.remaining,
+    this.overBudget = false,
+    this.plannedEndDate,
+    this.approvedDays = 0,
+    this.revisedEndDate,
+    this.phases = const [],
+  });
+
+  factory ProjectBudget.fromJson(Map<String, dynamic> j) => ProjectBudget(
+        currency: _s(j['currency']) ?? 'ETB',
+        originalBudget: _d(j['originalBudget']),
+        approvedChanges: _d(j['approvedChanges']) ?? 0,
+        pendingChanges: _d(j['pendingChanges']) ?? 0,
+        revisedBudget: _d(j['revisedBudget']),
+        spent: _d(j['spent']) ?? 0,
+        committed: _d(j['committed']) ?? 0,
+        remaining: _d(j['remaining']),
+        overBudget: j['overBudget'] == true,
+        plannedEndDate: _s(j['plannedEndDate']),
+        approvedDays: _i(j['approvedDays']) ?? 0,
+        revisedEndDate: _s(j['revisedEndDate']),
+        phases: j['phases'] is List ? [for (final p in j['phases'] as List) PhaseBudget.fromJson(_m(p))] : const [],
+      );
+}
+
+class PhaseBudget {
+  final String phaseId;
+  final String name;
+  final double? budget;
+  final double approvedChanges;
+  final double? revisedBudget;
+  final double actualCost;
+  final double? variance;
+  final bool overBudget;
+
+  const PhaseBudget({
+    required this.phaseId,
+    required this.name,
+    this.budget,
+    this.approvedChanges = 0,
+    this.revisedBudget,
+    this.actualCost = 0,
+    this.variance,
+    this.overBudget = false,
+  });
+
+  factory PhaseBudget.fromJson(Map<String, dynamic> j) => PhaseBudget(
+        phaseId: j['phaseId'].toString(),
+        name: _s(j['name']) ?? 'Phase',
+        budget: _d(j['budget']),
+        approvedChanges: _d(j['approvedChanges']) ?? 0,
+        revisedBudget: _d(j['revisedBudget']),
+        actualCost: _d(j['actualCost']) ?? 0,
+        variance: _d(j['variance']),
+        overBudget: j['overBudget'] == true,
       );
 }

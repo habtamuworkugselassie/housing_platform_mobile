@@ -156,6 +156,9 @@ class FakeConstructionService extends ConstructionService {
         issueSeverities: ['LOW', 'MEDIUM', 'HIGH'],
         issueStatuses: ['OPEN', 'RESOLVED'],
         documentTypes: ['PERMIT', 'PHOTO', 'OTHER'],
+        weatherConditions: ['SUNNY', 'RAINY'],
+        changeOrderStatuses: ['PROPOSED', 'APPROVED', 'REJECTED', 'CANCELLED'],
+        changeOrderReasons: ['CLIENT_REQUEST', 'DESIGN_CHANGE'],
       );
 
   @override
@@ -196,6 +199,73 @@ class FakeConstructionService extends ConstructionService {
 
   @override
   Future<List<ProjectTask>> myTasks() async => [...myTaskRows];
+
+  List<DailyLog> logRows = [
+    DailyLog.fromJson({'id': 'l1', 'logDate': '2026-12-30', 'weather': 'RAINY', 'workersOnSite': 18, 'workDone': 'Poured the slab', 'incidents': 'A worker slipped', 'authorName': 'Abebe Kebede'}),
+  ];
+  List<ChangeOrder> changeOrderRows = [
+    ChangeOrder.fromJson({'id': 'co2', 'number': 2, 'title': 'Cheaper tiles', 'description': 'Local tiles', 'costImpact': -20000, 'status': 'PROPOSED', 'canDecide': false}),
+    ChangeOrder.fromJson({'id': 'co1', 'number': 1, 'title': 'Extra floor', 'description': 'Parking', 'costImpact': 250000, 'timeImpactDays': 30, 'status': 'PROPOSED', 'canDecide': true, 'requesterName': 'Sara Bekele'}),
+  ];
+  ProjectBudget budgetRow = ProjectBudget.fromJson({
+    'currency': 'ETB',
+    'originalBudget': 1000000,
+    'approvedChanges': 250000,
+    'pendingChanges': -20000,
+    'revisedBudget': 1250000,
+    'spent': 1300000,
+    'committed': 23000,
+    'remaining': -50000,
+    'overBudget': true,
+    'plannedEndDate': '2027-06-30',
+    'approvedDays': 30,
+    'revisedEndDate': '2027-07-30',
+    'phases': [
+      {'phaseId': 'ph1', 'name': 'Foundation', 'budget': 400000, 'approvedChanges': 250000, 'revisedBudget': 650000, 'actualCost': 700000, 'variance': -50000, 'overBudget': true},
+      {'phaseId': 'ph2', 'name': 'Framing', 'budget': 300000, 'revisedBudget': 300000, 'actualCost': 100000, 'variance': 200000},
+    ],
+  });
+
+  @override
+  Future<List<DailyLog>> dailyLogs(String projectId) async => [...logRows];
+
+  @override
+  Future<void> saveDailyLog(String projectId, String? id, Map<String, dynamic> body) async {
+    _guard();
+    calls.add('saveDailyLog:${id ?? 'new'}');
+    bodies.add(body);
+  }
+
+  @override
+  Future<void> deleteDailyLog(String projectId, String id) async {
+    _guard();
+    calls.add('deleteDailyLog:$id');
+  }
+
+  @override
+  Future<List<ChangeOrder>> changeOrders(String projectId) async => [...changeOrderRows];
+
+  @override
+  Future<void> saveChangeOrder(String projectId, String? id, Map<String, dynamic> body) async {
+    _guard();
+    calls.add('saveChangeOrder:${id ?? 'new'}');
+    bodies.add(body);
+  }
+
+  @override
+  Future<void> decideChangeOrder(String projectId, String id, {required bool approve, String? note}) async {
+    _guard();
+    calls.add('decideChangeOrder:$id:$approve:${note ?? ''}');
+  }
+
+  @override
+  Future<void> cancelChangeOrder(String projectId, String id) async {
+    _guard();
+    calls.add('cancelChangeOrder:$id');
+  }
+
+  @override
+  Future<ProjectBudget> budget(String projectId) async => budgetRow;
 
   @override
   Future<List<ProjectMilestone>> milestones(String projectId) async => [...milestoneRows];

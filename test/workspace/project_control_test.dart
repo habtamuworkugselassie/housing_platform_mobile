@@ -1,0 +1,131 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:housing_platform_mobile/core/services/join_request_service.dart';
+import 'package:housing_platform_mobile/features/workspace/construction/project_detail_screen.dart';
+import 'package:housing_platform_mobile/features/workspace/construction/project_records_screens.dart';
+import 'package:housing_platform_mobile/features/workspace/widgets/workspace_widgets.dart' show isoDay;
+
+import 'construction_fakes.dart';
+import 'seller_fakes.dart';
+
+Future<void> tapKey(WidgetTester tester, String key) async {
+  await tester.ensureVisible(find.byKey(Key(key)));
+  await tester.tap(find.byKey(Key(key)));
+  await settle(tester);
+}
+
+Future<void> pick(WidgetTester tester, String dropdownKey, String option) async {
+  await tapKey(tester, dropdownKey);
+  await tester.tap(find.text(option).last);
+  await settle(tester);
+}
+
+const _pending = JoinRequest(id: 'j1', organizationId: 'o1', status: 'PENDING');
+
+void main() {
+  testWidgets('the project page opens the schedule, budget, site log and change orders', (tester) async {
+    final c = FakeConstructionService();
+    await pumpConstruction(tester, const ProjectDetailScreen(projectId: 'pr1'), c);
+    for (final (button, screen) in [
+      ('project-schedule', ProjectScheduleScreen),
+      ('project-budget', ProjectBudgetScreen),
+      ('project-daily-log', ProjectDailyLogScreen),
+      ('project-change-orders', ProjectChangeOrdersScreen),
+    ]) {
+      await tapKey(tester, button);
+      expect(find.byType(screen), findsOneWidget, reason: button);
+      Navigator.of(tester.element(find.byType(screen))).pop();
+      await settle(tester);
+    }
+  });
+
+  testWidgets('site log: the days with their incidents; a new day needs the work done', (tester) async {
+    final c = FakeConstructionService();
+    await pumpConstruction(tester, ProjectDailyLogScreen(project: sampleProject()), c);
+    expect(find.text('Poured the slab'), findsOneWidget);
+    expect(find.byKey(const Key('log-incident-l1')), findsOneWidget);
+
+    await tapKey(tester, 'log-add');
+    await tapKey(tester, 'log-save');
+    expect(find.text('Write the work done.'), findsOneWidget);
+    expect(c.calls.where((x) => x.startsWith('saveDailyLog')), isEmpty);
+
+    await tester.enterText(find.byKey(const Key('log-work')), 'Set the rebar');
+    await tester.enterText(find.byKey(const Key('log-workers')), '12');
+    await pick(tester, 'log-weather', 'Sunny');
+    await tapKey(tester, 'log-save');
+    expect(c.calls.last, 'saveDailyLog:new');
+    expect(c.bodies.last['logDate'], isoDay(DateTime.now()));
+    expect(c.bodies.last['workersOnSite'], 12);
+    expect(c.bodies.last['weather'], 'SUNNY');
+    expect(c.bodies.last['delays'], isNull);
+    expect(find.text('Site log saved.'), findsOneWidget);
+  });
+
+  testWidgets('change orders: approved with a note by who may decide, withdrawn by who asked, and proposed', (tester) async {
+    final c = FakeConstructionService();
+    await pumpConstruction(tester, ProjectChangeOrdersScreen(project: sampleProject()), c);
+    expect(find.textContaining('−ETB 20,000'), findsOneWidget);
+    expect(find.textContaining('+ETB 250,000'), findsOneWidget);
+    // The server says who may decide: not the person who asked.
+    expect(find.byKey(const Key('co-approve-co2')), findsNothing);
+    expect(find.byKey(const Key('co-cancel-co1')), findsNothing);
+
+    await tapKey(tester, 'co-approve-co1');
+    await tester.enterText(find.byType(TextField).last, 'Agreed with the client');
+    await tester.tap(find.text('Approve').last);
+    await settle(tester);
+    expect(c.calls.last, 'decideChangeOrder:co1:true:Agreed with the client');
+    expect(find.text('Change order approved.'), findsOneWidget);
+
+    await tapKey(tester, 'co-cancel-co2');
+    await tester.tap(find.text('Withdraw').last);
+    await settle(tester);
+    expect(c.calls.last, 'cancelChangeOrder:co2');
+
+    await tapKey(tester, 'co-add');
+    await tester.enterText(find.byKey(const Key('co-title')), 'Lighter roof');
+    await tester.enterText(find.byKey(const Key('co-description')), 'Steel instead of concrete');
+    await tapKey(tester, 'co-save');
+    expect(find.text('Enter the cost change (0 for none).'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('co-cost')), '-5000');
+    await tester.enterText(find.byKey(const Key('co-days')), '3');
+    await tapKey(tester, 'co-save');
+    expect(c.calls.last, 'saveChangeOrder:new');
+    expect(c.bodies.last['costImpact'], -5000.0);
+    expect(c.bodies.last['timeImpactDays'], 3);
+    expect(find.text('Change order proposed.'), findsOneWidget);
+  });
+
+  testWidgets('budget: the revised figures, an over-budget warning, and each phase over or within', (tester) async {
+    await pumpConstruction(tester, ProjectBudgetScreen(project: sampleProject()), FakeConstructionService());
+    expect(find.byKey(const Key('budget-over')), findsOneWidget);
+    expect(find.text('ETB 1,250,000'), findsOneWidget);
+    expect(find.text('+ETB 250,000'), findsOneWidget);
+    expect(find.text('30 Jul 2027'), findsOneWidget);
+    expect(find.byKey(const Key('budget-over-ph1')), findsOneWidget);
+    expect(find.byKey(const Key('budget-over-ph2')), findsNothing);
+    expect(find.text('ETB 200,000 left'), findsOneWidget);
+  });
+
+  testWidgets('schedule: dated tasks and milestones on the time line; the rest counted', (tester) async {
+    await pumpConstruction(tester, ProjectScheduleScreen(project: sampleProject()), FakeConstructionService());
+    expect(find.byKey(const Key('schedule-task-t1')), findsOneWidget);
+    expect(find.byKey(const Key('schedule-milestone-ms1')), findsOneWidget);
+    // The sample phases and the second task have no dates.
+    expect(find.byKey(const Key('schedule-phase-ph1')), findsNothing);
+    expect(find.text('3 without dates are not shown.'), findsOneWidget);
+  });
+
+  testWidgets('waiting for the company admin: the site log and change orders show, nothing can be changed', (tester) async {
+    await pumpConstruction(tester, ProjectDailyLogScreen(project: sampleProject()), FakeConstructionService(), pendingJoin: _pending);
+    expect(find.text('Poured the slab'), findsOneWidget);
+    expect(find.byKey(const Key('log-add')), findsNothing);
+
+    await pumpConstruction(tester, ProjectChangeOrdersScreen(project: sampleProject()), FakeConstructionService(), pendingJoin: _pending);
+    expect(find.textContaining('Extra floor'), findsOneWidget);
+    for (final key in ['co-add', 'co-approve-co1', 'co-reject-co1', 'co-cancel-co2']) {
+      expect(find.byKey(Key(key)), findsNothing, reason: key);
+    }
+  });
+}

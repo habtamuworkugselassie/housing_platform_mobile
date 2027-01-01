@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/models/construction_model.dart';
+import '../../../core/models/order_model.dart' show orderMoney;
 import '../../../core/providers/construction_provider.dart';
 import '../../../core/providers/join_request_provider.dart';
 import '../../../core/services/seller_service.dart' show UploadFile;
@@ -13,12 +14,18 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/action_buttons.dart';
 import '../../../core/widgets/browse_widgets.dart';
 import '../../../core/widgets/custom_back_button.dart';
+import '../../../core/widgets/record_sections.dart' show SectionTitle;
+import '../../marketplace/screens/listing_detail_screen.dart' show FactRows;
+import '../../orders/screens/product_order_detail_screen.dart' show marketMoneyQty;
 import '../../orders/widgets/order_widgets.dart';
 import '../../purchase/widgets/purchase_payment_widgets.dart' show openFileBytes;
 import '../widgets/workspace_widgets.dart';
 import 'construction_widgets.dart';
 
-// A project's milestones, issues and documents, as on the website's project page. The values of
+part 'project_control_screens.dart';
+
+// A project's milestones, issues and documents (and, in project_control_screens.dart, its site
+// log, change orders, budget and schedule), as on the website's project page. The values of
 // their statuses, types and kinds come from the server (`WorkChoices`).
 
 const _overdueBg = Color(0xFFFEF2F2);
@@ -145,7 +152,7 @@ class _RecordList extends StatelessWidget {
 }
 
 /// A record's row: a title with its status, a line of facts, and tags.
-Widget _recordCard({required Key key, required String title, required String status, required String facts, List<Widget> tags = const [], bool highlighted = false, VoidCallback? onTap, Widget? footer}) {
+Widget _recordCard({required Key key, required String title, String? status, required String facts, List<Widget> tags = const [], bool highlighted = false, VoidCallback? onTap, Widget? footer}) {
   return InkWell(
     key: key,
     onTap: onTap,
@@ -156,8 +163,7 @@ Widget _recordCard({required Key key, required String title, required String sta
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, color: AppTheme.textPrimary))),
-          const SizedBox(width: 8),
-          ConstructionStatusChip(status),
+          if (status != null) ...[const SizedBox(width: 8), ConstructionStatusChip(status)],
         ]),
         const SizedBox(height: 4),
         Text(facts, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
