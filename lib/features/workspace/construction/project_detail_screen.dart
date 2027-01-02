@@ -112,8 +112,9 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     if (reload && mounted) _load();
   }
 
-  /// Waiting for the company admin's approval: shown, nothing can be changed.
-  bool get _readOnly => ref.watch(membershipReadOnlyProvider);
+  /// Waiting for the company admin's approval, or taking part from outside the company (the
+  /// server's answer): shown, nothing can be changed.
+  bool get _readOnly => ref.watch(membershipReadOnlyProvider) || _p?.viewerCanChange == false;
 
   @override
   Widget build(BuildContext context) {
@@ -150,15 +151,17 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
         if (p.overallCompletionPercentage != null) ...[ProgressLine(p.overallCompletionPercentage!), const SizedBox(height: 12)],
         FactRows({
           'Type': enumLabel(p.type),
-          'Budget': p.budget == null ? '—' : orderMoney(p.budget!, p.currency),
+          if (p.viewerCanSeeMoney) 'Budget': p.budget == null ? '—' : orderMoney(p.budget!, p.currency),
           if (p.totalCost != null) 'Cost so far': orderMoney(p.totalCost!, p.currency),
+          if (p.viewerOutsideRole != null) 'You take part as': enumLabel(p.viewerOutsideRole),
           'Start': dayText(p.startDate),
           'Planned end': dayText(p.plannedEndDate),
           'Location': [p.locationAddress, p.locationCity, p.locationCountry].whereType<String>().join(', ').let((s) => s.isEmpty ? '—' : s),
         }),
         if (_notice != null) ...[const SizedBox(height: 12), InlineNotice(_notice!)],
         const SizedBox(height: 14),
-        Row(children: [
+        // The company's own: status and orders are not for anyone from outside.
+        if (p.viewerOutsideRole == null) Row(children: [
           if (!_readOnly) ...[
             Expanded(child: SecondaryAction(key: const Key('project-status'), label: 'Change status', icon: LucideIcons.flag, onPressed: _changeStatus)),
             const SizedBox(width: 10),
@@ -229,6 +232,8 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
               onPressed: _full ? () => _open(ProjectDocumentsScreen(project: p)) : null,
             ),
           ),
+          // A bill is money: the project's own people and its client.
+          if (p.viewerCanSeeMoney) ...[
           const SizedBox(width: 10),
           Expanded(
             child: SecondaryAction(
@@ -239,6 +244,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
               onPressed: _full ? () => _open(ProjectBillsScreen(project: p), reload: true) : null,
             ),
           ),
+          ],
         ]),
         const SizedBox(height: 10),
         // When things happen, and what they cost.
@@ -251,15 +257,17 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
               onPressed: _full ? () => _open(ProjectScheduleScreen(project: p)) : null,
             ),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: SecondaryAction(
-              key: const Key('project-budget'),
-              label: 'Budget',
-              icon: LucideIcons.wallet,
-              onPressed: () => _open(ProjectBudgetScreen(project: p)),
+          if (p.viewerCanSeeMoney) ...[
+            const SizedBox(width: 10),
+            Expanded(
+              child: SecondaryAction(
+                key: const Key('project-budget'),
+                label: 'Budget',
+                icon: LucideIcons.wallet,
+                onPressed: () => _open(ProjectBudgetScreen(project: p)),
+              ),
             ),
-          ),
+          ],
         ]),
         const SizedBox(height: 10),
         Row(children: [
@@ -271,6 +279,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
               onPressed: _full ? () => _open(ProjectDailyLogScreen(project: p)) : null,
             ),
           ),
+          if (p.viewerCanSeeMoney) ...[
           const SizedBox(width: 10),
           Expanded(
             child: SecondaryAction(
@@ -281,6 +290,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
               onPressed: _full ? () => _open(ProjectChangeOrdersScreen(project: p), reload: true) : null,
             ),
           ),
+          ],
         ]),
         SectionTitle('Phases (${p.phases.length})'),
         if (!_full)

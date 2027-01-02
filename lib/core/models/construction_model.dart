@@ -120,6 +120,15 @@ class ConstructionProject {
   final int? overallCompletionPercentage;
   final List<ConstructionPhase> phases;
 
+  /// The viewer's role when they take part from outside the company; null for its own people.
+  final String? viewerOutsideRole;
+
+  /// The server's answer: the project's own people, who may change it.
+  final bool viewerCanChange;
+
+  /// The server's answer: may see the money (budget, bills, change orders).
+  final bool viewerCanSeeMoney;
+
   const ConstructionProject({
     required this.id,
     required this.name,
@@ -138,7 +147,13 @@ class ConstructionProject {
     this.completedPhases,
     this.overallCompletionPercentage,
     this.phases = const [],
+    this.viewerOutsideRole,
+    this.viewerCanChange = true,
+    this.viewerCanSeeMoney = true,
   });
+
+  /// A subcontractor or consultant reports issues and uploads documents; the client changes nothing.
+  bool get outsiderMayAdd => viewerOutsideRole != null && viewerOutsideRole != 'CLIENT';
 
   String get place => [locationCity, locationCountry].whereType<String>().join(', ');
 
@@ -163,6 +178,10 @@ class ConstructionProject {
       completedPhases: _i(j['completedPhases']),
       overallCompletionPercentage: _i(j['overallCompletionPercentage']),
       phases: phases,
+      viewerOutsideRole: _s(j['viewerOutsideRole']),
+      // An older server sends neither: its people are all the company's own.
+      viewerCanChange: j['viewerCanChange'] != false,
+      viewerCanSeeMoney: j['viewerCanSeeMoney'] != false,
     );
   }
 }
@@ -393,7 +412,27 @@ class TeamMember {
   final String? assignedDate;
   final String? notes;
 
-  const TeamMember({required this.id, required this.userId, required this.name, this.email, required this.role, this.assignedDate, this.notes});
+  /// ACTIVE, or INVITED while someone from outside has not answered.
+  final String status;
+
+  /// From outside the project's company.
+  final bool outside;
+  final String? organizationName;
+
+  const TeamMember({
+    required this.id,
+    required this.userId,
+    required this.name,
+    this.email,
+    required this.role,
+    this.assignedDate,
+    this.notes,
+    this.status = 'ACTIVE',
+    this.outside = false,
+    this.organizationName,
+  });
+
+  bool get invited => status == 'INVITED';
 
   factory TeamMember.fromJson(Map<String, dynamic> j) => TeamMember(
         id: j['id'].toString(),
@@ -403,6 +442,45 @@ class TeamMember {
         role: _s(j['role']) ?? 'TEAM_MEMBER',
         assignedDate: _s(j['assignedDate']),
         notes: _s(j['notes']),
+        status: _s(j['status']) ?? 'ACTIVE',
+        outside: j['outside'] == true,
+        organizationName: _s(j['organizationName']),
+      );
+}
+
+/// A project the signed-in person was invited to from outside its company
+/// (`GET /construction-invitations/mine`): INVITED while it waits, ACTIVE once accepted.
+class ProjectInvitation {
+  final String id;
+  final String projectId;
+  final String projectName;
+  final String? companyName;
+  final String role;
+  final String status;
+  final String? invitedByName;
+  final String? invitedOn;
+  const ProjectInvitation({
+    required this.id,
+    required this.projectId,
+    required this.projectName,
+    this.companyName,
+    required this.role,
+    required this.status,
+    this.invitedByName,
+    this.invitedOn,
+  });
+
+  bool get waiting => status == 'INVITED';
+
+  factory ProjectInvitation.fromJson(Map<String, dynamic> j) => ProjectInvitation(
+        id: j['id'].toString(),
+        projectId: j['projectId'].toString(),
+        projectName: _s(j['projectName']) ?? 'Project',
+        companyName: _s(j['companyName']),
+        role: _s(j['role']) ?? '',
+        status: _s(j['status']) ?? 'INVITED',
+        invitedByName: _s(j['invitedByName']),
+        invitedOn: _s(j['invitedOn']),
       );
 }
 
@@ -517,6 +595,9 @@ class WorkChoices {
   final List<String> changeOrderReasons;
   final List<String> issuePriorities;
 
+  /// The roles a person from outside the company is invited with.
+  final List<String> outsideTeamRoles;
+
   /// The value each list starts at in a new record (taskStatus, priority, teamRole, taskStartedStatus...).
   final Map<String, String> defaults;
   const WorkChoices({
@@ -532,6 +613,7 @@ class WorkChoices {
     this.changeOrderStatuses = const [],
     this.changeOrderReasons = const [],
     this.issuePriorities = const [],
+    this.outsideTeamRoles = const [],
     this.defaults = const {},
   });
 
@@ -550,6 +632,7 @@ class WorkChoices {
       changeOrderStatuses: l('changeOrderStatuses'),
       changeOrderReasons: l('changeOrderReasons'),
       issuePriorities: l('issuePriorities'),
+      outsideTeamRoles: l('outsideTeamRoles'),
       defaults: j['defaults'] is Map ? {for (final e in (j['defaults'] as Map).entries) e.key.toString(): e.value.toString()} : const {},
     );
   }

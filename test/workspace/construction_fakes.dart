@@ -18,7 +18,9 @@ import 'package:housing_platform_mobile/features/workspace/workspace_providers.d
 
 import 'seller_fakes.dart';
 
-ConstructionProject sampleProject({String id = 'pr1', String status = 'PLANNING', List<Map<String, dynamic>>? phases}) => ConstructionProject.fromJson({
+ConstructionProject sampleProject({String id = 'pr1', String status = 'PLANNING', List<Map<String, dynamic>>? phases, Map<String, dynamic> viewer = const {}}) =>
+    ConstructionProject.fromJson({
+      ...viewer,
       'id': id,
       'name': 'Bole Heights',
       'description': 'Twelve-floor apartments',
@@ -162,6 +164,7 @@ class FakeConstructionService extends ConstructionService {
         changeOrderStatuses: ['PROPOSED', 'APPROVED', 'REJECTED', 'CANCELLED'],
         changeOrderReasons: ['CLIENT_REQUEST', 'DESIGN_CHANGE'],
         issuePriorities: ['LOW', 'MEDIUM', 'URGENT'],
+        outsideTeamRoles: ['SUBCONTRACTOR', 'CONSULTANT', 'CLIENT'],
         defaults: {
           'taskStatus': 'TODO',
           'priority': 'MEDIUM',
@@ -393,6 +396,25 @@ class FakeConstructionService extends ConstructionService {
   Future<void> deleteDocument(String projectId, String id) async {
     _guard();
     calls.add('deleteDocument:$id');
+  }
+
+  List<ProjectInvitation> invitationRows = [
+    ProjectInvitation.fromJson({'id': 'iv1', 'projectId': 'pr1', 'projectName': 'Bole Heights', 'companyName': 'Builder PLC', 'role': 'SUBCONTRACTOR', 'status': 'INVITED'}),
+  ];
+
+  @override
+  Future<void> inviteToTeam(String projectId, {required String email, required String role, String? notes}) async {
+    _guard();
+    calls.add('invite:$email:$role');
+  }
+
+  @override
+  Future<List<ProjectInvitation>> myInvitations() async => [...invitationRows];
+
+  @override
+  Future<void> answerInvitation(String id, {required bool accept}) async {
+    _guard();
+    calls.add('answerInvitation:$id:$accept');
   }
 
   @override

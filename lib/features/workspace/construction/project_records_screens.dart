@@ -236,7 +236,7 @@ class _ProjectMilestonesScreenState extends ConsumerState<ProjectMilestonesScree
 
   @override
   Widget build(BuildContext context) {
-    final readOnly = ref.watch(membershipReadOnlyProvider);
+    final readOnly = (ref.watch(membershipReadOnlyProvider) || !widget.project.viewerCanChange);
     return _RecordList(
       title: 'Milestones',
       loaded: _rows != null,
@@ -340,7 +340,7 @@ class _MilestoneFormScreenState extends ConsumerState<MilestoneFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final readOnly = ref.watch(membershipReadOnlyProvider);
+    final readOnly = (ref.watch(membershipReadOnlyProvider) || !widget.project.viewerCanChange);
     final on = !_saving && !readOnly;
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
@@ -410,6 +410,8 @@ class ProjectIssuesScreen extends ConsumerStatefulWidget {
 }
 
 class _ProjectIssuesScreenState extends ConsumerState<ProjectIssuesScreen> {
+  bool get _outsiderMayAdd => !ref.watch(membershipReadOnlyProvider) && widget.project.outsiderMayAdd;
+
   List<ProjectIssue>? _rows;
   List<TeamMember> _team = const [];
   WorkChoices _choices = const WorkChoices();
@@ -453,7 +455,7 @@ class _ProjectIssuesScreenState extends ConsumerState<ProjectIssuesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final readOnly = ref.watch(membershipReadOnlyProvider);
+    final readOnly = (ref.watch(membershipReadOnlyProvider) || !widget.project.viewerCanChange);
     final rows = [for (final i in _rows ?? const <ProjectIssue>[]) if (!_openOnly || i.open) i];
     return _RecordList(
       title: 'Issues and risks',
@@ -488,7 +490,8 @@ class _ProjectIssuesScreenState extends ConsumerState<ProjectIssuesScreen> {
             onTap: () => _form(i),
           ),
       ],
-      addButton: readOnly ? null : PrimaryAction(key: const Key('issue-add'), label: 'Report an issue', icon: LucideIcons.plus, onPressed: () => _form()),
+      // Someone from outside (not the client) still reports an issue.
+      addButton: readOnly && !_outsiderMayAdd ? null : PrimaryAction(key: const Key('issue-add'), label: 'Report an issue', icon: LucideIcons.plus, onPressed: () => _form()),
     );
   }
 }
@@ -573,9 +576,11 @@ class _IssueFormScreenState extends ConsumerState<IssueFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final readOnly = ref.watch(membershipReadOnlyProvider);
+    // Someone from outside (not the client) reports a new issue and changes none already there.
+    final readOnly = ref.watch(membershipReadOnlyProvider) || (!widget.project.viewerCanChange && !(widget.project.outsiderMayAdd && _i == null));
     final on = !_saving && !readOnly;
-    final people = [for (final m in widget.team) (id: m.userId, name: m.name)];
+    // Work goes to people on the team, not to those still invited.
+    final people = [for (final m in widget.team) if (!m.invited) (id: m.userId, name: m.name)];
     // Someone who left the team stays on the issue they had.
     if (_i?.assignedTo != null && !people.any((p) => p.id == _i!.assignedTo)) people.add((id: _i!.assignedTo!, name: _i!.assigneeName ?? '—'));
     return Scaffold(
@@ -662,6 +667,8 @@ class ProjectDocumentsScreen extends ConsumerStatefulWidget {
 }
 
 class _ProjectDocumentsScreenState extends ConsumerState<ProjectDocumentsScreen> {
+  bool get _outsiderMayAdd => !ref.watch(membershipReadOnlyProvider) && widget.project.outsiderMayAdd;
+
   List<ProjectDocument>? _rows;
   WorkChoices _choices = const WorkChoices();
   String? _error;
@@ -774,7 +781,7 @@ class _ProjectDocumentsScreenState extends ConsumerState<ProjectDocumentsScreen>
 
   @override
   Widget build(BuildContext context) {
-    final readOnly = ref.watch(membershipReadOnlyProvider);
+    final readOnly = (ref.watch(membershipReadOnlyProvider) || !widget.project.viewerCanChange);
     return _RecordList(
       title: 'Documents',
       loaded: _rows != null,
@@ -808,7 +815,8 @@ class _ProjectDocumentsScreenState extends ConsumerState<ProjectDocumentsScreen>
             ]),
           ),
       ],
-      addButton: readOnly ? null : PrimaryAction(key: const Key('document-add'), label: 'Upload a photo', icon: LucideIcons.upload, onPressed: _picking ? null : _upload),
+      // Someone from outside (not the client) still uploads a document.
+      addButton: readOnly && !_outsiderMayAdd ? null : PrimaryAction(key: const Key('document-add'), label: 'Upload a photo', icon: LucideIcons.upload, onPressed: _picking ? null : _upload),
     );
   }
 }

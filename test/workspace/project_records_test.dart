@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:housing_platform_mobile/core/models/construction_model.dart';
 import 'package:housing_platform_mobile/core/services/join_request_service.dart';
 import 'package:housing_platform_mobile/core/widgets/custom_back_button.dart';
+import 'package:housing_platform_mobile/features/workspace/construction/my_invitations_screen.dart';
 import 'package:housing_platform_mobile/features/workspace/construction/my_tasks_screen.dart';
 import 'package:housing_platform_mobile/features/workspace/construction/project_detail_screen.dart';
 import 'package:housing_platform_mobile/features/workspace/construction/project_records_screens.dart';
@@ -203,5 +204,38 @@ void main() {
     for (final key in ['document-add', 'document-delete-d2']) {
       expect(find.byKey(Key(key)), findsNothing, reason: key);
     }
+  });
+
+  testWidgets('a subcontractor reports an issue and uploads, and changes nothing already there', (tester) async {
+    final c = FakeConstructionService();
+    final outside = sampleProject(viewer: {'viewerOutsideRole': 'SUBCONTRACTOR', 'viewerCanChange': false, 'viewerCanSeeMoney': false});
+    await pumpConstruction(tester, ProjectIssuesScreen(project: outside), c);
+    await tapKey(tester, 'issue-add');
+    await tester.enterText(find.byKey(const Key('issue-title')), 'Cable short');
+    await tester.enterText(find.byKey(const Key('issue-description')), 'Wrong size sent');
+    await tapKey(tester, 'issue-save');
+    expect(c.calls.last, 'saveIssue:new');
+
+    await pumpConstruction(tester, ProjectDocumentsScreen(project: outside), c);
+    expect(find.byKey(const Key('document-add')), findsOneWidget);
+    expect(find.byKey(const Key('document-delete-d1')), findsNothing);
+
+    // The client only reads.
+    final client = sampleProject(viewer: {'viewerOutsideRole': 'CLIENT', 'viewerCanChange': false});
+    await pumpConstruction(tester, ProjectIssuesScreen(project: client), c);
+    expect(find.byKey(const Key('issue-add')), findsNothing);
+  });
+
+  testWidgets('projects shared with me: an invitation accepted, one declined after asking', (tester) async {
+    final c = FakeConstructionService();
+    await pumpConstruction(tester, const MyInvitationsScreen(), c);
+    expect(find.text('Bole Heights'), findsOneWidget);
+    await tapKey(tester, 'invitation-accept-iv1');
+    expect(c.calls.last, 'answerInvitation:iv1:true');
+
+    await tapKey(tester, 'invitation-decline-iv1');
+    await tester.tap(find.text('Decline').last);
+    await settle(tester);
+    expect(c.calls.last, 'answerInvitation:iv1:false');
   });
 }
