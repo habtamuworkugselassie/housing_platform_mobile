@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,10 +8,12 @@ import 'package:housing_platform_mobile/core/models/construction_model.dart';
 import 'package:housing_platform_mobile/core/models/order_model.dart';
 import 'package:housing_platform_mobile/core/models/seller_model.dart';
 import 'package:housing_platform_mobile/core/network/api_client.dart';
+import 'package:housing_platform_mobile/core/network/api_exceptions.dart';
 import 'package:housing_platform_mobile/core/providers/construction_provider.dart';
 import 'package:housing_platform_mobile/core/providers/seller_provider.dart';
 import 'package:housing_platform_mobile/core/services/construction_service.dart';
 import 'package:housing_platform_mobile/core/services/join_request_service.dart';
+import 'package:housing_platform_mobile/core/services/seller_service.dart' show UploadFile;
 import 'package:housing_platform_mobile/features/workspace/workspace_providers.dart';
 
 import 'seller_fakes.dart';
@@ -82,8 +86,14 @@ class FakeConstructionService extends ConstructionService {
     return (rows: [for (final p in projectRows) if (status == null || p.status == status) p], totalPages: 1);
   }
 
+  /// How often a project was read: the project page reads it again after its tasks change.
+  int projectReads = 0;
+
   @override
-  Future<ConstructionProject> project(String id) async => projectRows.firstWhere((p) => p.id == id);
+  Future<ConstructionProject> project(String id) async {
+    projectReads++;
+    return projectRows.firstWhere((p) => p.id == id);
+  }
 
   @override
   Future<ConstructionProject> createProject(ProjectRequest body) async {
@@ -121,6 +131,287 @@ class FakeConstructionService extends ConstructionService {
 
   @override
   Future<List<ProductOrder>> projectOrders(String projectId) async => projectOrderRows;
+
+  List<ProjectTask> taskRows = [
+    ProjectTask.fromJson({'id': 't1', 'phaseId': 'ph2', 'phaseName': 'Framing', 'name': 'Raise the columns', 'status': 'TODO', 'priority': 'HIGH', 'assignedTo': 'u1', 'assigneeName': 'Abebe Kebede', 'dueDate': '2026-12-20', 'overdue': true, 'open': true, 'canStart': true}),
+    ProjectTask.fromJson({'id': 't2', 'phaseId': 'ph1', 'phaseName': 'Foundation', 'name': 'Pour the slab', 'status': 'COMPLETED', 'priority': 'MEDIUM', 'completionPercentage': 100, 'open': false}),
+  ];
+  List<TeamMember> teamRows = [TeamMember.fromJson({'id': 'm1', 'userId': 'u1', 'name': 'Abebe Kebede', 'email': 'abebe@example.com', 'role': 'FOREMAN'})];
+  List<TeamCandidate> candidateRows = [TeamCandidate.fromJson({'userId': 'u2', 'name': 'Sara Bekele', 'email': 'sara@example.com'})];
+
+  @override
+  Future<List<ProjectTask>> tasks(String projectId) async => [...taskRows];
+
+  @override
+  Future<List<TeamMember>> team(String projectId) async => [...teamRows];
+
+  @override
+  Future<List<TeamCandidate>> teamCandidates(String projectId) async => [...candidateRows];
+
+  @override
+  Future<WorkChoices> workChoices(String projectId) async => const WorkChoices(
+        taskStatuses: ['TODO', 'IN_PROGRESS', 'COMPLETED', 'BLOCKED'],
+        priorities: ['LOW', 'MEDIUM', 'HIGH'],
+        teamRoles: ['FOREMAN', 'TEAM_MEMBER'],
+        milestoneStatuses: ['PENDING', 'ACHIEVED'],
+        issueTypes: ['ISSUE', 'RISK'],
+        issueSeverities: ['LOW', 'MEDIUM', 'HIGH'],
+        issueStatuses: ['OPEN', 'RESOLVED'],
+        documentTypes: ['PLAN', 'DRAWING', 'MODEL', 'PERMIT', 'PHOTO', 'OTHER'],
+        weatherConditions: ['SUNNY', 'RAINY'],
+        changeOrderStatuses: ['PROPOSED', 'APPROVED', 'REJECTED', 'CANCELLED'],
+        changeOrderReasons: ['CLIENT_REQUEST', 'DESIGN_CHANGE'],
+        issuePriorities: ['LOW', 'MEDIUM', 'URGENT'],
+        defaults: {
+          'taskStatus': 'TODO',
+          'priority': 'MEDIUM',
+          'teamRole': 'TEAM_MEMBER',
+          'taskStartedStatus': 'IN_PROGRESS',
+          'taskDoneStatus': 'COMPLETED',
+          'issueType': 'ISSUE',
+          'issueSeverity': 'MEDIUM',
+          'issuePriority': 'MEDIUM',
+          'documentType': 'OTHER',
+          'photoDocumentType': 'PHOTO',
+        },
+      );
+
+  @override
+  Future<void> saveTask(String projectId, String? taskId, Map<String, dynamic> body) async {
+    _guard();
+    calls.add('saveTask:$projectId:${taskId ?? 'new'}');
+    bodies.add(body);
+  }
+
+  @override
+  Future<void> setTaskStatus(String projectId, String taskId, String status) async {
+    _guard();
+    calls.add('taskStatus:$taskId:$status');
+  }
+
+  @override
+  Future<void> deleteTask(String projectId, String taskId) async {
+    _guard();
+    calls.add('deleteTask:$taskId');
+  }
+
+  List<ProjectTask> myTaskRows = [
+    ProjectTask.fromJson({'id': 'mt1', 'projectId': 'pr1', 'projectName': 'Bole Heights', 'phaseId': 'ph2', 'phaseName': 'Framing', 'name': 'Raise the columns', 'status': 'TODO', 'dueDate': '2026-12-20', 'overdue': true, 'open': true, 'canStart': true}),
+    ProjectTask.fromJson({'id': 'mt2', 'projectId': 'pr1', 'projectName': 'Bole Heights', 'phaseId': 'ph1', 'name': 'Pour the slab', 'status': 'COMPLETED', 'completionPercentage': 100, 'open': false}),
+  ];
+  List<ProjectMilestone> milestoneRows = [
+    ProjectMilestone.fromJson({'id': 'ms1', 'name': 'Foundation done', 'targetDate': '2026-12-01', 'status': 'PENDING', 'critical': true, 'overdue': true}),
+  ];
+  List<ProjectIssue> issueRows = [
+    ProjectIssue.fromJson({'id': 'is1', 'title': 'Cement late', 'description': 'The supplier moved the date', 'type': 'RISK', 'severity': 'HIGH', 'status': 'OPEN', 'assignedTo': 'u1', 'assigneeName': 'Abebe Kebede', 'overdue': true, 'open': true}),
+    ProjectIssue.fromJson({'id': 'is2', 'title': 'Crack in wall', 'description': 'Fixed', 'status': 'RESOLVED'}),
+  ];
+  List<ProjectDocument> documentRows = [
+    ProjectDocument.fromJson({'id': 'd2', 'name': 'Building permit', 'documentType': 'PERMIT', 'fileName': 'permit-v2.jpg', 'contentType': 'image/jpeg', 'versionNumber': 2, 'latest': true}),
+    ProjectDocument.fromJson({'id': 'd1', 'name': 'Building permit', 'documentType': 'PERMIT', 'fileName': 'permit.jpg', 'contentType': 'image/jpeg', 'versionNumber': 1, 'latest': false}),
+  ];
+  final List<Map<String, dynamic>> uploads = [];
+
+  @override
+  Future<List<ProjectTask>> myTasks() async => [...myTaskRows];
+
+  List<DailyLog> logRows = [
+    DailyLog.fromJson({'id': 'l1', 'logDate': '2026-12-30', 'weather': 'RAINY', 'workersOnSite': 18, 'workDone': 'Poured the slab', 'incidents': 'A worker slipped', 'authorName': 'Abebe Kebede', 'canEdit': true}),
+  ];
+  List<ChangeOrder> changeOrderRows = [
+    ChangeOrder.fromJson({'id': 'co2', 'number': 2, 'title': 'Cheaper tiles', 'description': 'Local tiles', 'costImpact': -20000, 'status': 'PROPOSED', 'canDecide': false, 'canEdit': true}),
+    ChangeOrder.fromJson({'id': 'co1', 'number': 1, 'title': 'Extra floor', 'description': 'Parking', 'costImpact': 250000, 'timeImpactDays': 30, 'status': 'PROPOSED', 'canDecide': true, 'canEdit': false, 'requesterName': 'Sara Bekele'}),
+  ];
+  ProjectBudget budgetRow = ProjectBudget.fromJson({
+    'currency': 'ETB',
+    'originalBudget': 1000000,
+    'approvedChanges': 250000,
+    'pendingChanges': -20000,
+    'revisedBudget': 1250000,
+    'spent': 1300000,
+    'committed': 23000,
+    'remaining': -50000,
+    'overBudget': true,
+    'plannedEndDate': '2027-06-30',
+    'approvedDays': 30,
+    'revisedEndDate': '2027-07-30',
+    'phases': [
+      {'phaseId': 'ph1', 'name': 'Foundation', 'budget': 400000, 'approvedChanges': 250000, 'revisedBudget': 650000, 'actualCost': 700000, 'variance': -50000, 'overBudget': true},
+      {'phaseId': 'ph2', 'name': 'Framing', 'budget': 300000, 'revisedBudget': 300000, 'actualCost': 100000, 'variance': 200000},
+    ],
+  });
+
+  @override
+  Future<List<DailyLog>> dailyLogs(String projectId) async => [...logRows];
+
+  @override
+  Future<void> saveDailyLog(String projectId, String? id, Map<String, dynamic> body) async {
+    _guard();
+    calls.add('saveDailyLog:${id ?? 'new'}');
+    bodies.add(body);
+  }
+
+
+  @override
+  Future<List<ChangeOrder>> changeOrders(String projectId) async => [...changeOrderRows];
+
+  @override
+  Future<void> saveChangeOrder(String projectId, String? id, Map<String, dynamic> body) async {
+    _guard();
+    calls.add('saveChangeOrder:${id ?? 'new'}');
+    bodies.add(body);
+  }
+
+  @override
+  Future<void> decideChangeOrder(String projectId, String id, {required bool approve, String? note}) async {
+    _guard();
+    calls.add('decideChangeOrder:$id:$approve:${note ?? ''}');
+  }
+
+  @override
+  Future<void> cancelChangeOrder(String projectId, String id) async {
+    _guard();
+    calls.add('cancelChangeOrder:$id');
+  }
+
+  @override
+  Future<ProjectBudget> budget(String projectId) async => budgetRow;
+
+  List<BillOfQuantities> billRows = [
+    BillOfQuantities.fromJson({
+      'id': 'b1',
+      'name': 'Block C',
+      'status': 'DRAFT',
+      'canApprove': true,
+      'overheadPercent': 10,
+      'version': 4,
+      'preparedByName': 'Sara Bekele',
+      'designDocumentId': 'd1',
+      'designDocumentName': 'Ground floor plan',
+      'designDocumentVersion': 1,
+      'designDocumentLatest': false,
+      'summary': {
+        'measured': 75000, 'provisionalSums': 0, 'primeCost': 0, 'daywork': 0, 'lines': 75000,
+        'overhead': 7500, 'profit': 0, 'contingency': 0, 'total': 82500,
+        'bySection': [{'key': 'Substructure', 'label': 'Substructure', 'amount': 75000}],
+        'byPhase': [{'key': 'ph1', 'label': 'Foundation', 'amount': 75000}],
+        'byCost': [{'key': 'MATERIAL', 'amount': 70000}, {'key': 'LABOUR', 'amount': 5000}],
+      },
+      'items': [
+        {
+          'id': 'i1', 'itemNumber': '1.01', 'section': 'Substructure', 'itemName': 'Footing concrete', 'unit': 'm3',
+          'quantity': 10, 'unitPrice': 7500, 'totalPrice': 75000, 'kind': 'MEASURED', 'phaseName': 'Foundation',
+          'components': [
+            {'kind': 'MATERIAL', 'description': 'Cement', 'quantityPerUnit': 7, 'unit': 'bag', 'rate': 1000},
+            {'kind': 'LABOUR', 'description': 'Mason', 'quantityPerUnit': 2.5, 'unit': 'h', 'rate': 200},
+          ],
+        },
+      ],
+    }),
+  ];
+
+  @override
+  Future<List<BillOfQuantities>> bills(String projectId) async => billRows;
+
+  @override
+  Future<BillOfQuantities> bill(String id) async => billRows.firstWhere((b) => b.id == id);
+
+  @override
+  Future<BoqApprovalPreview> approvalPreview(String id) async => BoqApprovalPreview.fromJson({
+        'phases': [
+          {'phaseId': 'ph1', 'phaseName': 'Foundation', 'currentBudget': 5, 'newBudget': 82500},
+        ],
+        'unallocated': 0,
+      });
+
+  /// Set to make the server refuse the approval.
+  String? approveRefusal;
+
+  @override
+  Future<BillOfQuantities> approveBill(String id, {int? version}) async {
+    _guard();
+    calls.add('approveBill:$id:$version');
+    if (approveRefusal != null) throw ValidationException(approveRefusal!);
+    return billRows.first;
+  }
+
+  @override
+  Future<List<ProjectMilestone>> milestones(String projectId) async => [...milestoneRows];
+
+  @override
+  Future<void> saveMilestone(String projectId, String? id, Map<String, dynamic> body) async {
+    _guard();
+    calls.add('saveMilestone:${id ?? 'new'}');
+    bodies.add(body);
+  }
+
+  @override
+  Future<void> deleteMilestone(String projectId, String id) async {
+    _guard();
+    calls.add('deleteMilestone:$id');
+  }
+
+  @override
+  Future<List<ProjectIssue>> issues(String projectId) async => [...issueRows];
+
+  @override
+  Future<void> saveIssue(String projectId, String? id, Map<String, dynamic> body) async {
+    _guard();
+    calls.add('saveIssue:${id ?? 'new'}');
+    bodies.add(body);
+  }
+
+  @override
+  Future<void> deleteIssue(String projectId, String id) async {
+    _guard();
+    calls.add('deleteIssue:$id');
+  }
+
+  @override
+  Future<List<ProjectDocument>> documents(String projectId) async => [...documentRows];
+
+  @override
+  Future<void> uploadDocument(String projectId, UploadFile file, {required String name, required String documentType, String? phaseId, String? description}) async {
+    _guard();
+    calls.add('uploadDocument');
+    uploads.add({'file': file.name, 'name': name, 'documentType': documentType, 'phaseId': phaseId});
+  }
+
+  @override
+  Future<List<int>> documentFile(String projectId, String id) async {
+    calls.add('documentFile:$id');
+    throw const ValidationException('The file is not there');
+  }
+
+  @override
+  Future<File> documentToFile(String projectId, String id, String fileName) async {
+    calls.add('documentFile:$id');
+    throw const ValidationException('The file is not there');
+  }
+
+  @override
+  Future<void> deleteDocument(String projectId, String id) async {
+    _guard();
+    calls.add('deleteDocument:$id');
+  }
+
+  @override
+  Future<void> addTeamMember(String projectId, {required String userId, required String role}) async {
+    _guard();
+    calls.add('addMember:$userId:$role');
+  }
+
+  @override
+  Future<void> changeTeamMember(String projectId, TeamMember member, {required String role}) async {
+    _guard();
+    calls.add('changeMember:${member.id}:$role');
+  }
+
+  @override
+  Future<void> removeTeamMember(String projectId, String memberId) async {
+    _guard();
+    calls.add('removeMember:$memberId');
+  }
 
   @override
   Future<List<InventoryItem>> inventory() async => [...stockRows];

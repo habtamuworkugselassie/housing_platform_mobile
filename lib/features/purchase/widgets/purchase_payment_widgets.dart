@@ -333,3 +333,28 @@ Future<void> openFileBytes(BuildContext context, List<int> bytes, String fileNam
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('No app can open this file: ${result.message}')));
   }
 }
+
+/// Opens a file already on the phone: a picture in the app, anything else in the app that can show
+/// it. Unlike [openFileBytes], the file is never read whole into memory to be opened.
+Future<void> openFileAt(BuildContext context, File file, {bool isImage = false}) async {
+  if (isImage) {
+    await showDialog<void>(
+      context: context,
+      builder: (_) => Dialog(
+        insetPadding: const EdgeInsets.all(12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(child: InteractiveViewer(child: Image.file(file))),
+            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close')),
+          ],
+        ),
+      ),
+    );
+    return;
+  }
+  final result = await OpenFilex.open(file.path);
+  if (result.type != ResultType.done && context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('No app can open this file: ${result.message}')));
+  }
+}

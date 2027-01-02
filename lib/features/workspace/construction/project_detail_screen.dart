@@ -18,6 +18,8 @@ import '../../orders/widgets/order_widgets.dart';
 import '../widgets/workspace_widgets.dart';
 import 'construction_widgets.dart';
 import 'project_orders_screen.dart';
+import 'project_records_screens.dart';
+import 'project_tasks_screen.dart';
 
 /// One project: its facts, status and phases. Phases are added and edited on their own page;
 /// progress and the project's status change in sheets.
@@ -105,6 +107,11 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     }
   }
 
+  Future<void> _open(Widget screen, {bool reload = false}) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+    if (reload && mounted) _load();
+  }
+
   /// Waiting for the company admin's approval: shown, nothing can be changed.
   bool get _readOnly => ref.watch(membershipReadOnlyProvider);
 
@@ -169,6 +176,112 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
             ),
           ),
         ]),
+        const SizedBox(height: 10),
+        // Who does what by when; the team the tasks go to.
+        Row(children: [
+          Expanded(
+            child: SecondaryAction(
+              key: const Key('project-tasks'),
+              label: 'Tasks',
+              icon: LucideIcons.listChecks,
+              // The phases take their progress from their tasks: read them again on the way back.
+              onPressed: _full ? () => _open(ProjectTasksScreen(project: p), reload: true) : null,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: SecondaryAction(
+              key: const Key('project-team'),
+              label: 'Team',
+              icon: LucideIcons.users,
+              onPressed: () => _open(ProjectTeamScreen(project: p)),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 10),
+        Row(children: [
+          Expanded(
+            child: SecondaryAction(
+              key: const Key('project-milestones'),
+              label: 'Milestones',
+              icon: LucideIcons.flag,
+              onPressed: _full ? () => _open(ProjectMilestonesScreen(project: p)) : null,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: SecondaryAction(
+              key: const Key('project-issues'),
+              label: 'Issues',
+              icon: LucideIcons.triangleAlert,
+              onPressed: _full ? () => _open(ProjectIssuesScreen(project: p)) : null,
+            ),
+          ),
+        ]),
+        // Two buttons a row: three left each label too narrow on a small phone, in Amharic above all.
+        const SizedBox(height: 10),
+        Row(children: [
+          Expanded(
+            child: SecondaryAction(
+              key: const Key('project-documents'),
+              label: 'Documents',
+              icon: LucideIcons.fileText,
+              onPressed: _full ? () => _open(ProjectDocumentsScreen(project: p)) : null,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: SecondaryAction(
+              key: const Key('project-bills'),
+              label: 'Bill of quantities',
+              icon: LucideIcons.receiptText,
+              // An approved bill sets the phases' budgets: read the project again on the way back.
+              onPressed: _full ? () => _open(ProjectBillsScreen(project: p), reload: true) : null,
+            ),
+          ),
+        ]),
+        const SizedBox(height: 10),
+        // When things happen, and what they cost.
+        Row(children: [
+          Expanded(
+            child: SecondaryAction(
+              key: const Key('project-schedule'),
+              label: 'Schedule',
+              icon: LucideIcons.calendarDays,
+              onPressed: _full ? () => _open(ProjectScheduleScreen(project: p)) : null,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: SecondaryAction(
+              key: const Key('project-budget'),
+              label: 'Budget',
+              icon: LucideIcons.wallet,
+              onPressed: () => _open(ProjectBudgetScreen(project: p)),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 10),
+        Row(children: [
+          Expanded(
+            child: SecondaryAction(
+              key: const Key('project-daily-log'),
+              label: 'Site log',
+              icon: LucideIcons.notebookPen,
+              onPressed: _full ? () => _open(ProjectDailyLogScreen(project: p)) : null,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: SecondaryAction(
+              key: const Key('project-change-orders'),
+              label: 'Change orders',
+              icon: LucideIcons.gitCompare,
+              // An approved change revises the budget: read the project again on the way back.
+              onPressed: _full ? () => _open(ProjectChangeOrdersScreen(project: p), reload: true) : null,
+            ),
+          ),
+        ]),
         SectionTitle('Phases (${p.phases.length})'),
         if (!_full)
           const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator()))
@@ -218,11 +331,19 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
           if (!_readOnly) ...[
             const SizedBox(height: 10),
             Row(children: [
-              Expanded(
-                  child: SecondaryAction(key: Key('phase-progress-${ph.id}'), label: 'Progress', icon: LucideIcons.gauge, onPressed: () => _progress(ph))),
-              const SizedBox(width: 10),
+              // A phase with tasks takes its % from them: a typed one would be overwritten.
+              if (!ph.progressFromTasks) ...[
+                Expanded(
+                    child: SecondaryAction(key: Key('phase-progress-${ph.id}'), label: 'Progress', icon: LucideIcons.gauge, onPressed: () => _progress(ph))),
+                const SizedBox(width: 10),
+              ],
               Expanded(child: SecondaryAction(key: Key('phase-edit-${ph.id}'), label: 'Edit', icon: LucideIcons.pencil, onPressed: () => _phaseForm(ph))),
             ]),
+            if (ph.progressFromTasks)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text('Progress follows its tasks.', key: Key('phase-progress-tasks-${ph.id}'), style: const TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+              ),
           ],
         ],
       ),
