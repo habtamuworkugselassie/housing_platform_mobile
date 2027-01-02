@@ -769,6 +769,7 @@
   "files": [
    "lib/features/workspace/banking/loan_applications_screen.dart",
    "lib/features/workspace/company/company_members_screen.dart",
+   "lib/features/workspace/construction/project_boq_screens.dart",
    "lib/features/workspace/construction/project_control_screens.dart"
   ]
  },
@@ -788,6 +789,12 @@
   "text": "Approve the return",
   "files": [
    "lib/features/workspace/screens/seller_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Approve this bill of quantities?",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
   ]
  },
  {
@@ -822,6 +829,12 @@
   "text": "Approved changes",
   "files": [
    "lib/features/workspace/construction/project_control_screens.dart"
+  ]
+ },
+ {
+  "text": "Approved on {1}",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
   ]
  },
  {
@@ -1343,6 +1356,18 @@
   ]
  },
  {
+  "text": "Bill of quantities",
+  "files": [
+   "lib/features/workspace/construction/project_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Bills of quantities",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
+  ]
+ },
+ {
   "text": "Birr (ETB)",
   "files": [
    "lib/features/purchase/widgets/purchase_payment_widgets.dart"
@@ -1613,6 +1638,18 @@
   "files": [
    "lib/features/workspace/tenders/developer_tender_detail_screen.dart",
    "lib/features/workspace/tenders/developer_tender_form_screen.dart"
+  ]
+ },
+ {
+  "text": "By part of cost",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
+  ]
+ },
+ {
+  "text": "By phase",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
   ]
  },
  {
@@ -2418,6 +2455,12 @@
   ]
  },
  {
+  "text": "Contingency",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
+  ]
+ },
+ {
   "text": "Continue",
   "files": [
    "lib/features/auth/screens/onboarding_role_screen.dart",
@@ -2924,6 +2967,12 @@
   "text": "Days to return (1 to 90)",
   "files": [
    "lib/features/workspace/screens/seller_listings_screen.dart"
+  ]
+ },
+ {
+  "text": "Daywork",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
   ]
  },
  {
@@ -5030,6 +5079,12 @@
   ]
  },
  {
+  "text": "It can no longer be changed, and its lines set the budgets of their phases.",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
+  ]
+ },
+ {
   "text": "It disappears from the marketplace.",
   "files": [
    "lib/features/workspace/screens/seller_listings_screen.dart"
@@ -5228,9 +5283,21 @@
   ]
  },
  {
+  "text": "Lines",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
+  ]
+ },
+ {
   "text": "Lines total: {1}",
   "files": [
    "lib/features/bids/screens/bid_form_screen.dart"
+  ]
+ },
+ {
+  "text": "Lines: {1}",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
   ]
  },
  {
@@ -5597,6 +5664,12 @@
   "text": "Maximum financing",
   "files": [
    "lib/features/purchase/widgets/purchase_form_steps.dart"
+  ]
+ },
+ {
+  "text": "Measured work",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
   ]
  },
  {
@@ -6051,6 +6124,12 @@
   ]
  },
  {
+  "text": "No bills of quantities yet. They are written on the website.",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
+  ]
+ },
+ {
   "text": "No buildings yet. Add your first building.",
   "files": [
    "lib/features/workspace/properties/company_buildings_screen.dart"
@@ -6291,6 +6370,12 @@
   "text": "No payment is taken on this page. Full payment is due within 10 working days of signing the agreement. All prices exclude VAT.",
   "files": [
    "lib/features/exhibition/screens/reserve_package_screen.dart"
+  ]
+ },
+ {
+  "text": "No phase",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
   ]
  },
  {
@@ -7023,6 +7108,12 @@
    "lib/features/workspace/construction/project_records_screens.dart",
    "lib/features/workspace/construction/project_tasks_screen.dart",
    "lib/features/workspace/properties/seller_balance_section.dart"
+  ]
+ },
+ {
+  "text": "Overhead",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
   ]
  },
  {
@@ -7944,6 +8035,12 @@
   ]
  },
  {
+  "text": "Prime cost sums",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
+  ]
+ },
+ {
   "text": "Priority",
   "files": [
    "lib/features/workspace/construction/project_tasks_screen.dart"
@@ -8023,6 +8120,12 @@
   "text": "Profile under review",
   "files": [
    "lib/features/workspace/company/company_profile_screen.dart"
+  ]
+ },
+ {
+  "text": "Profit",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
   ]
  },
  {
@@ -8165,6 +8268,12 @@
   "text": "Propose the change",
   "files": [
    "lib/features/workspace/construction/project_control_screens.dart"
+  ]
+ },
+ {
+  "text": "Provisional sums",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
   ]
  },
  {
@@ -10702,6 +10811,12 @@
   ]
  },
  {
+  "text": "The bill of quantities is approved.",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
+  ]
+ },
+ {
   "text": "The budget and the end date are revised by it. This cannot be undone.",
   "files": [
    "lib/features/workspace/construction/project_control_screens.dart"
@@ -11192,6 +11307,7 @@
   "files": [
    "lib/features/orders/screens/product_order_detail_screen.dart",
    "lib/features/workspace/construction/material_orders_screen.dart",
+   "lib/features/workspace/construction/project_boq_screens.dart",
    "lib/features/workspace/screens/seller_order_detail_screen.dart"
   ]
  },
@@ -11809,6 +11925,12 @@
   "text": "Waiting for the buyer's payment. Confirm it here to complete the sale.",
   "files": [
    "lib/core/models/property_workspace_model.dart"
+  ]
+ },
+ {
+  "text": "Waiting for your approval",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
   ]
  },
  {

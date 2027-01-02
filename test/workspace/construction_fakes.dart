@@ -267,6 +267,42 @@ class FakeConstructionService extends ConstructionService {
   @override
   Future<ProjectBudget> budget(String projectId) async => budgetRow;
 
+  List<BillOfQuantities> billRows = [
+    BillOfQuantities.fromJson({
+      'id': 'b1',
+      'name': 'Block C',
+      'status': 'DRAFT',
+      'canApprove': true,
+      'overheadPercent': 10,
+      'summary': {
+        'measured': 75000, 'provisionalSums': 0, 'primeCost': 0, 'daywork': 0, 'lines': 75000,
+        'overhead': 7500, 'profit': 0, 'contingency': 0, 'total': 82500,
+        'byPhase': [{'key': 'ph1', 'label': 'Foundation', 'amount': 75000}],
+        'byCost': [{'key': 'MATERIAL', 'amount': 70000}, {'key': 'LABOUR', 'amount': 5000}],
+      },
+      'items': [
+        {
+          'id': 'i1', 'itemNumber': '1.01', 'section': 'Substructure', 'itemName': 'Footing concrete', 'unit': 'm3',
+          'quantity': 10, 'unitPrice': 7500, 'totalPrice': 75000, 'kind': 'MEASURED', 'phaseName': 'Foundation',
+          'components': [
+            {'kind': 'MATERIAL', 'description': 'Cement', 'quantityPerUnit': 7, 'unit': 'bag', 'rate': 1000},
+            {'kind': 'LABOUR', 'description': 'Mason', 'quantityPerUnit': 2.5, 'unit': 'h', 'rate': 200},
+          ],
+        },
+      ],
+    }),
+  ];
+
+  @override
+  Future<List<BillOfQuantities>> bills(String projectId) async => billRows;
+
+  @override
+  Future<BillOfQuantities> approveBill(String id) async {
+    _guard();
+    calls.add('approveBill:$id');
+    return billRows.first;
+  }
+
   @override
   Future<List<ProjectMilestone>> milestones(String projectId) async => [...milestoneRows];
 

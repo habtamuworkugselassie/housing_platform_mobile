@@ -23,6 +23,7 @@ import '../widgets/workspace_widgets.dart';
 import 'construction_widgets.dart';
 
 part 'project_control_screens.dart';
+part 'project_boq_screens.dart';
 
 // A project's milestones, issues and documents (and, in project_control_screens.dart, its site
 // log, change orders, budget and schedule), as on the website's project page. The values of

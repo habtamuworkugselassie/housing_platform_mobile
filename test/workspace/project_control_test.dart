@@ -31,6 +31,7 @@ void main() {
       ('project-budget', ProjectBudgetScreen),
       ('project-daily-log', ProjectDailyLogScreen),
       ('project-change-orders', ProjectChangeOrdersScreen),
+      ('project-bills', ProjectBillsScreen),
     ]) {
       await tapKey(tester, button);
       expect(find.byType(screen), findsOneWidget, reason: button);
@@ -106,6 +107,32 @@ void main() {
     expect(find.byKey(const Key('budget-over-ph1')), findsOneWidget);
     expect(find.byKey(const Key('budget-over-ph2')), findsNothing);
     expect(find.text('ETB 200,000 left'), findsOneWidget);
+  });
+
+  testWidgets('bill of quantities: the server\'s figures and lines by section; someone else approves it', (tester) async {
+    final c = FakeConstructionService();
+    await pumpConstruction(tester, ProjectBillsScreen(project: sampleProject()), c);
+    expect(find.byKey(const Key('bill-to-approve-b1')), findsOneWidget);
+
+    await tapKey(tester, 'bill-b1');
+    expect(find.byType(BillDetailScreen), findsOneWidget);
+    expect(find.text('ETB 82,500'), findsOneWidget);
+    expect(find.byKey(const Key('bill-by-phase')), findsOneWidget);
+    expect(find.text('Substructure'), findsOneWidget);
+    expect(find.textContaining('Cement'), findsOneWidget);
+
+    await tapKey(tester, 'bill-approve');
+    await tapKey(tester, 'action-sheet-submit');
+    expect(c.calls, contains('approveBill:b1'));
+    expect(find.byType(BillDetailScreen), findsNothing);
+    expect(find.text('The bill of quantities is approved.'), findsOneWidget);
+  });
+
+  testWidgets('bill of quantities while the join request waits: read, not approved', (tester) async {
+    await pumpConstruction(tester, BillDetailScreen(project: sampleProject(), bill: FakeConstructionService().billRows.first), FakeConstructionService(),
+        pendingJoin: _pending);
+    expect(find.textContaining('Footing concrete'), findsOneWidget);
+    expect(find.byKey(const Key('bill-approve')), findsNothing);
   });
 
   testWidgets('schedule: dated tasks and milestones on the time line; the rest counted', (tester) async {

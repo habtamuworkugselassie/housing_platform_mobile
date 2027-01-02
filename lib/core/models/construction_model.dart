@@ -871,3 +871,162 @@ class PhaseBudget {
         overBudget: j['overBudget'] == true,
       );
 }
+
+/// One part of what a unit of a bill line costs: so much of a material, labour, equipment or
+/// subcontract at its rate.
+class BoqRateComponent {
+  final String kind;
+  final String description;
+  final double quantityPerUnit;
+  final String? unit;
+  final double rate;
+  const BoqRateComponent({required this.kind, required this.description, required this.quantityPerUnit, this.unit, required this.rate});
+
+  factory BoqRateComponent.fromJson(Map<String, dynamic> j) => BoqRateComponent(
+        kind: _s(j['kind']) ?? '',
+        description: _s(j['description']) ?? '',
+        quantityPerUnit: _d(j['quantityPerUnit']) ?? 0,
+        unit: _s(j['unit']),
+        rate: _d(j['rate']) ?? 0,
+      );
+}
+
+/// A line of a bill of quantities.
+class BoqLine {
+  final String id;
+  final String? itemNumber;
+  final String? section;
+  final String itemName;
+  final String unit;
+  final double quantity;
+  final double unitPrice;
+  final double totalPrice;
+  final String kind;
+  final String? phaseName;
+  final List<BoqRateComponent> components;
+  const BoqLine({
+    required this.id,
+    this.itemNumber,
+    this.section,
+    required this.itemName,
+    required this.unit,
+    required this.quantity,
+    required this.unitPrice,
+    required this.totalPrice,
+    this.kind = 'MEASURED',
+    this.phaseName,
+    this.components = const [],
+  });
+
+  factory BoqLine.fromJson(Map<String, dynamic> j) => BoqLine(
+        id: _s(j['id']) ?? '',
+        itemNumber: _s(j['itemNumber']),
+        section: _s(j['section']),
+        itemName: _s(j['itemName']) ?? '',
+        unit: _s(j['unit']) ?? '',
+        quantity: _d(j['quantity']) ?? 0,
+        unitPrice: _d(j['unitPrice']) ?? 0,
+        totalPrice: _d(j['totalPrice']) ?? 0,
+        kind: _s(j['kind']) ?? 'MEASURED',
+        phaseName: _s(j['phaseName']),
+        components: j['components'] is List ? [for (final c in j['components'] as List) BoqRateComponent.fromJson(_m(c))] : const [],
+      );
+}
+
+/// A share of a bill's cost: by section, by phase (`label` is the phase's name) or by part of cost.
+class BoqCostPart {
+  final String? key;
+  final String? label;
+  final double amount;
+  const BoqCostPart({this.key, this.label, this.amount = 0});
+
+  factory BoqCostPart.fromJson(Map<String, dynamic> j) => BoqCostPart(key: _s(j['key']), label: _s(j['label']), amount: _d(j['amount']) ?? 0);
+}
+
+/// The server's figures for a bill: the app adds nothing up.
+class BoqSummary {
+  final double measured;
+  final double provisionalSums;
+  final double primeCost;
+  final double daywork;
+  final double lines;
+  final double overhead;
+  final double profit;
+  final double contingency;
+  final double total;
+  final List<BoqCostPart> byPhase;
+  final List<BoqCostPart> byCost;
+  const BoqSummary({
+    this.measured = 0,
+    this.provisionalSums = 0,
+    this.primeCost = 0,
+    this.daywork = 0,
+    this.lines = 0,
+    this.overhead = 0,
+    this.profit = 0,
+    this.contingency = 0,
+    this.total = 0,
+    this.byPhase = const [],
+    this.byCost = const [],
+  });
+
+  factory BoqSummary.fromJson(Map<String, dynamic> j) {
+    List<BoqCostPart> parts(String k) => j[k] is List ? [for (final p in j[k] as List) BoqCostPart.fromJson(_m(p))] : const [];
+    return BoqSummary(
+      measured: _d(j['measured']) ?? 0,
+      provisionalSums: _d(j['provisionalSums']) ?? 0,
+      primeCost: _d(j['primeCost']) ?? 0,
+      daywork: _d(j['daywork']) ?? 0,
+      lines: _d(j['lines']) ?? 0,
+      overhead: _d(j['overhead']) ?? 0,
+      profit: _d(j['profit']) ?? 0,
+      contingency: _d(j['contingency']) ?? 0,
+      total: _d(j['total']) ?? 0,
+      byPhase: parts('byPhase'),
+      byCost: parts('byCost'),
+    );
+  }
+}
+
+/// A project's bill of quantities, as the server sends it with its summary.
+class BillOfQuantities {
+  final String id;
+  final String name;
+  final String? description;
+  final String status;
+  final double? overheadPercent;
+  final double? profitPercent;
+  final double? contingencyPercent;
+  /// When it was approved, on the phone's clock.
+  final DateTime? approvedAt;
+  final bool canApprove;
+  final BoqSummary summary;
+  final List<BoqLine> items;
+  const BillOfQuantities({
+    required this.id,
+    required this.name,
+    this.description,
+    this.status = 'DRAFT',
+    this.overheadPercent,
+    this.profitPercent,
+    this.contingencyPercent,
+    this.approvedAt,
+    this.canApprove = false,
+    this.summary = const BoqSummary(),
+    this.items = const [],
+  });
+
+  factory BillOfQuantities.fromJson(Map<String, dynamic> j) => BillOfQuantities(
+        id: _s(j['id']) ?? '',
+        name: _s(j['name']) ?? '',
+        description: _s(j['description']),
+        status: _s(j['status']) ?? 'DRAFT',
+        overheadPercent: _d(j['overheadPercent']),
+        profitPercent: _d(j['profitPercent']),
+        contingencyPercent: _d(j['contingencyPercent']),
+        approvedAt: _t(j['approvedAt']),
+        canApprove: j['canApprove'] == true,
+        summary: j['summary'] is Map ? BoqSummary.fromJson(_m(j['summary'])) : const BoqSummary(),
+        items: j['items'] is List ? [for (final i in j['items'] as List) BoqLine.fromJson(_m(i))] : const [],
+      );
+}

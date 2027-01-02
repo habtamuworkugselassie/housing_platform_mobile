@@ -138,6 +138,13 @@ class ConstructionService {
 
   Future<void> cancelChangeOrder(String projectId, String id) async => _api.post('/construction-projects/$projectId/change-orders/$id/cancel');
 
+  /// The project's bills of quantities, each with the server's cost summary.
+  Future<List<BillOfQuantities>> bills(String projectId) async =>
+      _list((await _api.get('/bills-of-quantities', queryParameters: {'projectId': projectId})).data, BillOfQuantities.fromJson);
+
+  /// Someone other than who prepared the bill approves it; the server says who may (`canApprove`).
+  Future<BillOfQuantities> approveBill(String id) async => BillOfQuantities.fromJson(_json((await _api.post('/bills-of-quantities/$id/approve')).data));
+
   Future<ProjectBudget> budget(String projectId) async => ProjectBudget.fromJson(_json((await _api.get('/construction-projects/$projectId/budget')).data));
 
   Future<List<ProjectDocument>> documents(String projectId) async =>

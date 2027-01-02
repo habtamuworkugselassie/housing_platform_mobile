@@ -269,6 +269,14 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
             ),
           ),
         ]),
+        const SizedBox(height: 10),
+        SecondaryAction(
+          key: const Key('project-bills'),
+          label: 'Bill of quantities',
+          icon: LucideIcons.receiptText,
+          // An approved bill sets the phases' budgets: read the project again on the way back.
+          onPressed: _full ? () => _open(ProjectBillsScreen(project: p), reload: true) : null,
+        ),
         SectionTitle('Phases (${p.phases.length})'),
         if (!_full)
           const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator()))
