@@ -224,6 +224,23 @@ void main() {
       expect(find.text('Documents added.'), findsOneWidget);
     });
 
+    testWidgets('only as many files as the tender has room for are sent; the rest are named', (tester) async {
+      final tenders = FakeDeveloperTenderService()
+        ..rows = [
+          devTender(extra: {
+            'documents': [for (var i = 0; i < 19; i++) {'id': 'd$i', 'fileName': 'sheet$i.pdf', 'url': '/x/$i'}]
+          })
+        ];
+      await pumpWorkspaceScreen(
+        tester,
+        DeveloperTenderFormScreen(tenderId: 't1', pickFiles: () async => [(bytes: [1], name: 'a.pdf'), (bytes: [2], name: 'b.pdf')]),
+        tenders: tenders,
+      );
+      await tap(tester, 'tender-add-files');
+      expect(tenders.calls, ['docs:t1:a.pdf']);
+      expect(find.textContaining('b.pdf'), findsOneWidget);
+    });
+
     testWidgets('a picker that fails is shown, not thrown', (tester) async {
       final tenders = FakeDeveloperTenderService();
       await pumpWorkspaceScreen(

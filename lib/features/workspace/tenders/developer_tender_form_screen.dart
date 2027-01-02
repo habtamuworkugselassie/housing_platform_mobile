@@ -233,20 +233,28 @@ class _DeveloperTenderFormScreenState extends ConsumerState<DeveloperTenderFormS
   static const _maxBytes = 50 * 1024 * 1024;
   static const _maxDocuments = 20;
 
-  Future<_Picked> _pickPictures() async {
+  /// Reads at most [room] pictures: the rest are named, not read.
+  Future<_Picked> _pickPictures(int room) async {
     final picked = await (widget.pickImages ?? () => ImagePicker().pickMultiImage(imageQuality: 85, maxWidth: 2400))();
-    return (files: [for (final f in picked) (bytes: await f.readAsBytes(), name: f.name.isEmpty ? 'document.jpg' : f.name)], skipped: const <String>[]);
+    return (
+      files: [for (final f in picked.take(room)) (bytes: await f.readAsBytes(), name: f.name.isEmpty ? 'document.jpg' : f.name)],
+      skipped: [for (final f in picked.skip(room)) f.name],
+    );
   }
 
   /// The kinds the server keeps for a tender that a phone holds as files: the terms and the bill of quantities.
-  /// A file over the limit, or one the phone cannot hand over, is named instead of read.
-  Future<_Picked> _pickDocumentFiles() async {
-    if (widget.pickFiles != null) return (files: await widget.pickFiles!(), skipped: const <String>[]);
+  /// A file over the limit, one the phone cannot hand over, or one past the [room] the tender has
+  /// left, is named instead of read: nothing is held in memory only to be thrown away.
+  Future<_Picked> _pickDocumentFiles(int room) async {
+    if (widget.pickFiles != null) {
+      final given = await widget.pickFiles!();
+      return (files: given.take(room).toList(), skipped: [for (final f in given.skip(room)) f.name]);
+    }
     final picked = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['pdf', 'xls', 'xlsx'], allowMultiple: true);
     final files = <UploadFile>[];
     final skipped = <String>[];
     for (final f in picked?.files ?? const <PlatformFile>[]) {
-      if (f.size > _maxBytes || f.path == null) {
+      if (f.size > _maxBytes || f.path == null || files.length >= room) {
         skipped.add(f.name);
       } else {
         files.add((bytes: await File(f.path!).readAsBytes(), name: f.name));
@@ -255,7 +263,7 @@ class _DeveloperTenderFormScreenState extends ConsumerState<DeveloperTenderFormS
     return (files: files, skipped: skipped);
   }
 
-  Future<void> _addDocuments(Future<_Picked> Function() pick) async {
+  Future<void> _addDocuments(Future<_Picked> Function(int room) pick) async {
     if (_existing == null) return;
     // Busy from the moment the picker opens, so a second tap does not open another.
     setState(() {
@@ -264,10 +272,10 @@ class _DeveloperTenderFormScreenState extends ConsumerState<DeveloperTenderFormS
       _notice = null;
     });
     try {
-      final picked = await pick();
-      final room = _maxDocuments - _existing!.documents.length;
-      final files = picked.files.take(room < 0 ? 0 : room).toList();
-      final skipped = [...picked.skipped, ...picked.files.skip(files.length).map((f) => f.name)];
+      final left = _maxDocuments - _existing!.documents.length;
+      final picked = await pick(left < 0 ? 0 : left);
+      final files = picked.files;
+      final skipped = picked.skipped;
       final updated = files.isEmpty ? null : await ref.read(developerTenderServiceProvider).addDocuments(_existing!.id, files);
       if (mounted) {
         setState(() {
