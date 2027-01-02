@@ -891,7 +891,7 @@ Payment was due on {1}. Your place is confirmed as soon as it reaches us.,ክፍ
 Payments are processed by Chapa and open in your browser. All prices exclude VAT.,ክፍያዎች በChapa ይከናወናሉ፤ በአሳሽዎ ውስጥ ይከፈታሉ። ሁሉም ዋጋዎች ቫትን አያካትቱም።,new: translated for the app,,features/exhibition/screens/reservation_status_screen,,
 Payments are processed by Chapa. We never store card numbers or wallet PINs.,ክፍያዎች በChapa ይከናወናሉ። የካርድ ቁጥሮችን ወይም የቦርሳ ፒኖችን በፍጹም አናስቀምጥም።,new: translated for the app,,features/profile/screens/payment_preferences_screen,,
 Pays for,የሚከፍለው ለ,new: translated for the app,,features/workspace/properties/seller_balance_section,,
-"PDF, Office, drawing and ZIP files are added on the website.",PDF፣ Office፣ የንድፍ ሥዕል እና ZIP ፋይሎች በድረ-ገጹ ላይ ይታከላሉ።,new: translated for the app,,features/workspace/tenders/developer_tender_form_screen,,
+"Word, drawing and ZIP files are added on the website.",Word፣ የንድፍ ሥዕል እና ZIP ፋይሎች በድረ-ገጹ ላይ ይታከላሉ።,new: translated for the app,,features/workspace/tenders/developer_tender_form_screen,,
 Pending,በመጠባበቅ ላይ,new: translated for the app,,core/models/reservation_model,,
 Pending orders,በመጠባበቅ ላይ ያሉ ትዕዛዞች,new: translated for the app,,features/workspace/supply/supplier_dashboard_screen,,
 Per unit,በዩኒት,new: translated for the app,,features/workspace/screens/seller_listing_form_screen,,
@@ -1103,7 +1103,7 @@ Save link,ሊንኩን አስቀምጥ,new: translated for the app,,features/wor
 Save payment method,የክፍያ ዘዴ ያስቀምጡ,new: translated for the app,,features/profile/screens/payment_preferences_screen,,
 Save profile,መገለጫ አስቀምጥ,new: translated for the app,,features/workspace/company/company_profile_screen,,
 Save scores,ነጥቦችን አስቀምጥ,new: translated for the app,,features/workspace/tenders/developer_tender_detail_screen,,
-"Save the draft first, then attach pictures of drawings or terms.",መጀመሪያ ረቂቁን ያስቀምጡ፣ ከዚያ የንድፍ ሥዕሎችን ወይም የውሎችን ሥዕሎች ያያይዙ።,new: translated for the app,,features/workspace/tenders/developer_tender_form_screen,,
+"Save the draft first, then attach the terms, the bill of quantities or pictures of drawings.",መጀመሪያ ረቂቁን ያስቀምጡ፣ ከዚያ ውሎቹን፣ የሥራ መጠን ዝርዝሩን (BoQ) ወይም የንድፍ ሥዕሎችን ያያይዙ።,new: translated for the app,,features/workspace/tenders/developer_tender_form_screen,,
 "Save the listing first, then add pictures.",መጀመሪያ ዝርዝሩን ያስቀምጡ፣ ከዚያ ሥዕሎችን ያክሉ።,new: translated for the app,,features/workspace/screens/seller_listing_form_screen,,
 Save the progress,ሂደቱን አስቀምጥ,new: translated for the app,,features/workspace/construction/project_detail_screen,,
 Save the status,ሁኔታውን አስቀምጥ,new: translated for the app,,features/workspace/construction/project_detail_screen,,
@@ -2046,3 +2046,4 @@ Offer mortgages and financing to home buyers.,ለቤት ገዢዎች ብድር�
 "Check your email inbox. If {{email}} has an account, a password reset link is on its way. Look in the spam folder too.","የኢሜይል ሳጥንዎን ይመልከቱ። {{email}} አካውንት ካለው የይለፍ ቃል ማስተካከያ አገናኝ ተልኳል። ስፓም ፎልደሩንም ይመልከቱ።","new: translated for the app","{{email}} is the address typed; keep it","features/auth/screens","",""
 "Type your email address above, then tap Forgot Password? again.","ከላይ የኢሜይል አድራሻዎን ይጻፉ፣ ከዚያ «የይለፍ ቃል ረሳኽሁ?» የሚለውን እንደገና ይጫኑ።","new: translated for the app","","features/auth/screens","",""
 "Send a password reset link to {{email}}? Check that this is your email address.","የይለፍ ቃል ማስተካከያ አገናኝ ወደ {{email}} ይላክ? ይህ የእርስዎ ኢሜይል አድራሻ መሆኑን ያረጋግጡ።","new: translated for the app","{{email}} is the address typed; keep it","features/auth/screens","",""
+Add PDF or Excel,PDF ወይም Excel ጨምር,new: translated for the app,,features/workspace/tenders/developer_tender_form_screen,,

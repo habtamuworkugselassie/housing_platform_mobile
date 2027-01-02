@@ -29,7 +29,8 @@ These exist because work was built twice or built the wrong way. They come befor
 - **The bottom bar is not changed while a user is signed in.** Account entries are the floating
   buttons at the top right.
 - The colour theme is not changed (violet and gold; never black or green).
-- **No new package** without asking. `sign_in_with_apple` was approved once.
+- **No new package** without asking. `sign_in_with_apple` was approved once. `file_picker` (PDF and
+  Excel tender documents) is asked for in its own pull request and waits for the owner's approval.
 - **`pubspec.lock` is not committed with changes.** After any `flutter` command run
   `git checkout -- pubspec.lock`.
 - No request that changes data is sent to the live site from a test, a script or a screenshot.
