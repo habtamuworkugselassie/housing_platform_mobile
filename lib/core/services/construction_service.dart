@@ -76,6 +76,17 @@ class ConstructionService {
   /// Takes the person off the team; the server unassigns their unfinished tasks.
   Future<void> removeTeamMember(String projectId, String memberId) async => _api.delete('/construction-projects/$projectId/team/$memberId');
 
+  /// Invites someone from outside the company by the email of their account on the platform.
+  Future<void> inviteToTeam(String projectId, {required String email, required String role, String? notes}) async =>
+      _api.post('/construction-projects/$projectId/team/invitations', data: {'email': email, 'role': role, 'notes': notes});
+
+  /// The signed-in person's invitations: waiting for an answer, and the projects joined.
+  Future<List<ProjectInvitation>> myInvitations() async =>
+      _list((await _api.get('/construction-invitations/mine')).data, ProjectInvitation.fromJson);
+
+  Future<void> answerInvitation(String id, {required bool accept}) async =>
+      _api.post('/construction-invitations/$id/${accept ? 'accept' : 'decline'}');
+
   Future<List<ProjectTask>> tasks(String projectId) async => _list((await _api.get('/construction-projects/$projectId/tasks')).data, ProjectTask.fromJson);
 
   /// Every status, type and role the project's forms offer, from the server's enums.

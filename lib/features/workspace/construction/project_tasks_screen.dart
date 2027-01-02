@@ -88,7 +88,7 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final readOnly = ref.watch(membershipReadOnlyProvider);
+    final readOnly = (ref.watch(membershipReadOnlyProvider) || !widget.project.viewerCanChange);
     final tasks = _tasks;
     final shown = [
       for (final t in tasks ?? const <ProjectTask>[])
@@ -385,8 +385,8 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final readOnly = ref.watch(membershipReadOnlyProvider);
-    final people = [for (final m in widget.team) (id: m.userId, name: m.name)];
+    final readOnly = (ref.watch(membershipReadOnlyProvider) || !widget.project.viewerCanChange);
+    final people = [for (final m in widget.team) if (!m.invited) (id: m.userId, name: m.name)];
     // Someone who left the team stays on their finished task.
     if (_t?.assignedTo != null && !people.any((p) => p.id == _t!.assignedTo)) people.add((id: _t!.assignedTo!, name: _t!.assigneeName ?? '—'));
     return Scaffold(
@@ -578,7 +578,7 @@ class _ProjectTeamScreenState extends ConsumerState<ProjectTeamScreen> {
       builder: (_) => _MemberSheet(
         member: member,
         candidates: _candidates,
-        roles: _choices.teamRoles,
+        roles: member?.outside == true ? _choices.outsideTeamRoles : _choices.teamRoles,
         defaultRole: _choices.defaults['teamRole'],
         submit: (userId, role) =>
             member == null ? s.addTeamMember(_projectId, userId: userId!, role: role) : s.changeTeamMember(_projectId, member, role: role),
@@ -590,13 +590,34 @@ class _ProjectTeamScreenState extends ConsumerState<ProjectTeamScreen> {
     }
   }
 
+  Future<void> _invite() async {
+    final s = ref.read(constructionServiceProvider);
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: AppTheme.surfaceColor,
+      builder: (_) => _MemberSheet(
+        invite: true,
+        candidates: const [],
+        roles: _choices.outsideTeamRoles,
+        defaultRole: '',
+        submit: (email, role) => s.inviteToTeam(_projectId, email: email!, role: role),
+      ),
+    );
+    if (saved == true && mounted) {
+      setState(() => _notice = tr('Invitation sent. They join once they accept.'));
+      _load();
+    }
+  }
+
   Future<void> _remove(TeamMember m) async {
     final done = await showActionSheet<bool>(
       context,
       key: const Key('member-remove-sheet'),
-      title: 'Take this person off the team?',
-      help: tr('{1} leaves the team. Their unfinished tasks become unassigned.').replaceAll('{1}', m.name),
-      submitLabel: 'Remove',
+      title: m.invited ? 'Cancel the invitation?' : 'Take this person off the team?',
+      help: m.invited ? m.name : tr('{1} leaves the team. Their unfinished tasks become unassigned.').replaceAll('{1}', m.name),
+      submitLabel: m.invited ? 'Cancel invitation' : 'Remove',
       danger: true,
       submit: (_) async {
         await ref.read(constructionServiceProvider).removeTeamMember(_projectId, m.id);
@@ -611,7 +632,7 @@ class _ProjectTeamScreenState extends ConsumerState<ProjectTeamScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final readOnly = ref.watch(membershipReadOnlyProvider);
+    final readOnly = (ref.watch(membershipReadOnlyProvider) || !widget.project.viewerCanChange);
     final team = _team;
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
@@ -623,7 +644,8 @@ class _ProjectTeamScreenState extends ConsumerState<ProjectTeamScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                 children: [
-                  const Text('People of your company working on this project. Tasks are given to them.', style: TextStyle(color: AppTheme.textSecondary)),
+                  const Text("People working on this project: your company's and those invited from outside. Tasks are given to them.",
+                      style: TextStyle(color: AppTheme.textSecondary)),
                   const SizedBox(height: 12),
                   if (_error != null) ...[InlineError(_error!), const SizedBox(height: 10)],
                   if (_notice != null) ...[InlineNotice(_notice!), const SizedBox(height: 10)],
@@ -639,13 +661,22 @@ class _ProjectTeamScreenState extends ConsumerState<ProjectTeamScreen> {
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(m.name, style: const TextStyle(fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
                           const SizedBox(height: 2),
-                          Text([tr(enumLabel(m.role)), if (m.email != null) m.email!].join(' · '), style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                          Text([tr(enumLabel(m.role)), if (m.organizationName != null) m.organizationName!, if (m.email != null) m.email!].join(' · '),
+                              style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                          if (m.invited) ...[const SizedBox(height: 6), TagChip('Invited', key: Key('member-invited-${m.id}'))],
                           if (!readOnly) ...[
                             const SizedBox(height: 10),
                             Row(children: [
-                              Expanded(child: SecondaryAction(key: Key('member-edit-${m.id}'), label: 'Change role', icon: LucideIcons.userCog, onPressed: () => _member(m))),
-                              const SizedBox(width: 10),
-                              Expanded(child: SecondaryAction(key: Key('member-remove-${m.id}'), label: 'Remove', icon: LucideIcons.userMinus, onPressed: () => _remove(m))),
+                              if (!m.invited) ...[
+                                Expanded(child: SecondaryAction(key: Key('member-edit-${m.id}'), label: 'Change role', icon: LucideIcons.userCog, onPressed: () => _member(m))),
+                                const SizedBox(width: 10),
+                              ],
+                              Expanded(
+                                  child: SecondaryAction(
+                                      key: Key('member-remove-${m.id}'),
+                                      label: m.invited ? 'Cancel invitation' : 'Remove',
+                                      icon: LucideIcons.userMinus,
+                                      onPressed: () => _remove(m))),
                             ]),
                           ],
                         ]),
@@ -659,6 +690,7 @@ class _ProjectTeamScreenState extends ConsumerState<ProjectTeamScreen> {
           ? null
           : BottomActionBar(children: [
               PrimaryAction(key: const Key('team-add'), label: 'Add a person', icon: LucideIcons.userPlus, onPressed: _candidates.isEmpty ? null : () => _member()),
+              SecondaryAction(key: const Key('team-invite'), label: 'Invite from outside', icon: LucideIcons.send, onPressed: _invite),
             ]),
     );
   }
@@ -672,8 +704,10 @@ class _MemberSheet extends StatefulWidget {
 
   /// The role a new member starts at: the server's.
   final String? defaultRole;
+  /// Inviting someone from outside: their account's email is typed, and [submit] gets it.
+  final bool invite;
   final Future<void> Function(String? userId, String role) submit;
-  const _MemberSheet({this.member, required this.candidates, required this.roles, this.defaultRole, required this.submit});
+  const _MemberSheet({this.member, required this.candidates, required this.roles, this.defaultRole, this.invite = false, required this.submit});
 
   @override
   State<_MemberSheet> createState() => _MemberSheetState();
@@ -682,7 +716,14 @@ class _MemberSheet extends StatefulWidget {
 class _MemberSheetState extends State<_MemberSheet> {
   late String? _userId = widget.candidates.length == 1 ? widget.candidates.first.userId : null;
   late String _role = widget.member?.role ?? widget.defaultRole ?? '';
+  final _email = TextEditingController();
   bool _busy = false;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    super.dispose();
+  }
   String? _error;
 
   Future<void> _go() async {
@@ -691,7 +732,7 @@ class _MemberSheetState extends State<_MemberSheet> {
       _error = null;
     });
     try {
-      await widget.submit(_userId, _role);
+      await widget.submit(widget.invite ? _email.text.trim() : _userId, _role);
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       if (mounted) setState(() => _error = failureText(e, 'Could not save. Please try again.'));
@@ -702,13 +743,29 @@ class _MemberSheetState extends State<_MemberSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final adding = widget.member == null;
+    final adding = widget.member == null && !widget.invite;
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(adding ? 'Add a person to the team' : 'Change the role', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
-          if (!adding) ...[const SizedBox(height: 4), Text(widget.member!.name, style: const TextStyle(color: AppTheme.textSecondary))],
+          Text(widget.invite ? 'Invite from outside' : (adding ? 'Add a person to the team' : 'Change the role'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+          if (widget.member != null) ...[const SizedBox(height: 4), Text(widget.member!.name, style: const TextStyle(color: AppTheme.textSecondary))],
+          if (widget.invite) ...[
+            const SizedBox(height: 4),
+            const Text(
+                'A subcontractor, a consultant or the client, by the email of their account on the platform. They are told in their notifications and join once they accept.',
+                style: TextStyle(color: AppTheme.textSecondary)),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('member-email'),
+              controller: _email,
+              enabled: !_busy,
+              keyboardType: TextInputType.emailAddress,
+              autocorrect: false,
+              decoration: orderField('Email of their account *'),
+              onChanged: (_) => setState(() {}),
+            ),
+          ],
           const SizedBox(height: 14),
           if (adding) ...[
             DropdownButtonFormField<String>(
@@ -735,9 +792,9 @@ class _MemberSheetState extends State<_MemberSheet> {
           const SizedBox(height: 14),
           PrimaryAction(
             key: const Key('member-submit'),
-            label: adding ? 'Add to the team' : 'Save the role',
+            label: widget.invite ? 'Send the invitation' : (adding ? 'Add to the team' : 'Save the role'),
             loading: _busy,
-            onPressed: adding && _userId == null ? null : _go,
+            onPressed: (adding && _userId == null) || (widget.invite && (_email.text.trim().isEmpty || _role.isEmpty)) ? null : _go,
           ),
         ]),
       ),

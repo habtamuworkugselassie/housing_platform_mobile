@@ -168,6 +168,12 @@
   ]
  },
  {
+  "text": "A subcontractor, a consultant or the client, by the email of their account on the platform. They are told in their notifications and join once they accept.",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
   "text": "A tour holds at most 30 scenes.",
   "files": [
    "lib/features/workspace/properties/property_tour_editor.dart"
@@ -191,6 +197,12 @@
   "text": "About your company",
   "files": [
    "lib/features/workspace/screens/enquiries_screen.dart"
+  ]
+ },
+ {
+  "text": "Accept",
+  "files": [
+   "lib/features/workspace/construction/my_invitations_screen.dart"
   ]
  },
  {
@@ -1696,6 +1708,12 @@
   ]
  },
  {
+  "text": "Cancel invitation",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
   "text": "Cancel order",
   "files": [
    "lib/features/orders/screens/product_order_detail_screen.dart",
@@ -1724,6 +1742,12 @@
   "text": "Cancel tender",
   "files": [
    "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Cancel the invitation?",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {
@@ -2382,6 +2406,12 @@
   ]
  },
  {
+  "text": "Construction projects of other companies you are invited to, as a subcontractor, a consultant or the client. Accept to take part; what you can do there depends on your role.",
+  "files": [
+   "lib/features/workspace/construction/my_invitations_screen.dart"
+  ]
+ },
+ {
   "text": "Construction projects, their phases and progress.",
   "files": [
    "lib/features/workspace/workspace_groups.dart"
@@ -3001,6 +3031,7 @@
   "files": [
    "lib/features/bids/screens/my_bids_screen.dart",
    "lib/features/workspace/company/company_members_screen.dart",
+   "lib/features/workspace/construction/my_invitations_screen.dart",
    "lib/features/workspace/screens/seller_quotes_screen.dart"
   ]
  },
@@ -3008,6 +3039,12 @@
   "text": "Decline order",
   "files": [
    "lib/features/workspace/screens/seller_order_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Decline the invitation?",
+  "files": [
+   "lib/features/workspace/construction/my_invitations_screen.dart"
   ]
  },
  {
@@ -3701,6 +3738,12 @@
   "text": "Email is required",
   "files": [
    "lib/features/profile/screens/edit_profile_screen.dart"
+  ]
+ },
+ {
+  "text": "Email of their account *",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {
@@ -4987,6 +5030,18 @@
   ]
  },
  {
+  "text": "Invitation declined.",
+  "files": [
+   "lib/features/workspace/construction/my_invitations_screen.dart"
+  ]
+ },
+ {
+  "text": "Invitation sent. They join once they accept.",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
   "text": "Invitations",
   "files": [
    "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
@@ -4996,6 +5051,12 @@
   "text": "Invite",
   "files": [
    "lib/features/workspace/tenders/developer_tender_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Invite from outside",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {
@@ -5015,6 +5076,7 @@
   "files": [
    "lib/features/marketplace/screens/tender_detail_screen.dart",
    "lib/features/marketplace/widgets/tender_card.dart",
+   "lib/features/workspace/construction/project_tasks_screen.dart",
    "lib/features/workspace/tenders/developer_tender_detail_screen.dart",
    "lib/features/workspace/tenders/developer_tenders_screen.dart"
   ]
@@ -5023,6 +5085,12 @@
   "text": "Invited by you",
   "files": [
    "lib/core/models/developer_tender_model.dart"
+  ]
+ },
+ {
+  "text": "Invited by {1}",
+  "files": [
+   "lib/features/workspace/construction/my_invitations_screen.dart"
   ]
  },
  {
@@ -6332,6 +6400,12 @@
   ]
  },
  {
+  "text": "No one has invited you to a project.",
+  "files": [
+   "lib/features/workspace/construction/my_invitations_screen.dart"
+  ]
+ },
+ {
   "text": "No one is on the team yet.",
   "files": [
    "lib/features/workspace/construction/project_tasks_screen.dart"
@@ -7579,7 +7653,7 @@
   ]
  },
  {
-  "text": "People of your company working on this project. Tasks are given to them.",
+  "text": "People working on this project: your company's and those invited from outside. Tasks are given to them.",
   "files": [
    "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
@@ -8202,6 +8276,19 @@
   "text": "Projects",
   "files": [
    "lib/features/workspace/construction/projects_screen.dart",
+   "lib/features/workspace/workspace_groups.dart"
+  ]
+ },
+ {
+  "text": "Projects of other companies you are invited to.",
+  "files": [
+   "lib/features/workspace/workspace_groups.dart"
+  ]
+ },
+ {
+  "text": "Projects shared with me",
+  "files": [
+   "lib/features/workspace/construction/my_invitations_screen.dart",
    "lib/features/workspace/workspace_groups.dart"
   ]
  },
@@ -9847,6 +9934,12 @@
   ]
  },
  {
+  "text": "Send the invitation",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
   "text": "Send the quote",
   "files": [
    "lib/features/workspace/screens/seller_quotes_screen.dart"
@@ -10551,6 +10644,12 @@
   "text": "Take this person off the team?",
   "files": [
    "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
+  "text": "Taking part",
+  "files": [
+   "lib/features/workspace/construction/my_invitations_screen.dart"
   ]
  },
  {
@@ -11947,6 +12046,12 @@
   ]
  },
  {
+  "text": "Waiting for your answer",
+  "files": [
+   "lib/features/workspace/construction/my_invitations_screen.dart"
+  ]
+ },
+ {
   "text": "Waiting for your approval",
   "files": [
    "lib/features/workspace/construction/project_boq_screens.dart"
@@ -12561,6 +12666,18 @@
   "text": "You paid",
   "files": [
    "lib/features/orders/widgets/order_aftercare.dart"
+  ]
+ },
+ {
+  "text": "You take part as",
+  "files": [
+   "lib/features/workspace/construction/project_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "You take part in {1} now.",
+  "files": [
+   "lib/features/workspace/construction/my_invitations_screen.dart"
   ]
  },
  {

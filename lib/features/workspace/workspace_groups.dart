@@ -11,6 +11,7 @@ import 'company/company_members_screen.dart';
 import 'company/company_profile_screen.dart';
 import 'construction/inventory_screen.dart';
 import 'construction/material_orders_screen.dart';
+import 'construction/my_invitations_screen.dart';
 import 'construction/my_tasks_screen.dart';
 import 'construction/projects_screen.dart';
 import 'properties/agent_messages_screen.dart';
@@ -184,7 +185,9 @@ final List<WorkspaceGroup> workspaceGroups = [
     id: 'construction',
     title: (_) => 'Construction',
     icon: LucideIcons.hardHat,
-    visible: (a) => a.showConstruction,
+    // Anyone may be invited to another company's project (a subcontractor, a consultant, the
+    // client), so the group is there for every account; the builder's own entries are not.
+    visible: (a) => !a.isAdmin,
     // Not built yet: the construction dashboard (visible: realtor), bill of quantities, material usage.
     items: [
       WorkspaceItem(
@@ -192,6 +195,7 @@ final List<WorkspaceGroup> workspaceGroups = [
         title: 'Projects',
         description: 'Construction projects, their phases and progress.',
         icon: LucideIcons.hardHat,
+        visible: (a) => a.showConstruction,
         builder: (_) => const ConstructionProjectsScreen(),
       ),
       WorkspaceItem(
@@ -202,11 +206,18 @@ final List<WorkspaceGroup> workspaceGroups = [
         builder: (_) => const MyTasksScreen(),
       ),
       WorkspaceItem(
+        id: 'constructionInvitations',
+        title: 'Projects shared with me',
+        description: 'Projects of other companies you are invited to.',
+        icon: LucideIcons.share2,
+        builder: (_) => const MyInvitationsScreen(),
+      ),
+      WorkspaceItem(
         id: 'materialOrders',
         title: 'Material orders',
         description: 'Orders for building materials and their delivery.',
         icon: LucideIcons.truck,
-        visible: (a) => a.realtor || a.supplier,
+        visible: (a) => a.showConstruction && (a.realtor || a.supplier),
         builder: (_) => const MaterialOrdersScreen(),
       ),
       WorkspaceItem(
@@ -214,7 +225,7 @@ final List<WorkspaceGroup> workspaceGroups = [
         title: 'Inventory',
         description: 'Materials in stock, with low stock highlighted.',
         icon: LucideIcons.boxes,
-        visible: (a) => a.realtor || a.supplier,
+        visible: (a) => a.showConstruction && (a.realtor || a.supplier),
         builder: (_) => const MaterialInventoryScreen(),
       ),
     ],

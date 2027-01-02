@@ -64,7 +64,7 @@ class _ProjectDailyLogScreenState extends ConsumerState<ProjectDailyLogScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final readOnly = ref.watch(membershipReadOnlyProvider);
+    final readOnly = (ref.watch(membershipReadOnlyProvider) || !widget.project.viewerCanChange);
     return _RecordList(
       title: 'Site log',
       loaded: _rows != null,
@@ -165,7 +165,7 @@ class _DailyLogFormScreenState extends ConsumerState<DailyLogFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final readOnly = ref.watch(membershipReadOnlyProvider) || widget.readOnly;
+    final readOnly = (ref.watch(membershipReadOnlyProvider) || !widget.project.viewerCanChange) || widget.readOnly;
     final on = !_saving && !readOnly;
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
@@ -309,7 +309,7 @@ class _ProjectChangeOrdersScreenState extends ConsumerState<ProjectChangeOrdersS
 
   @override
   Widget build(BuildContext context) {
-    final readOnly = ref.watch(membershipReadOnlyProvider);
+    final readOnly = (ref.watch(membershipReadOnlyProvider) || !widget.project.viewerCanChange);
     final currency = widget.project.currency;
     return _RecordList(
       title: 'Change orders',
@@ -431,7 +431,7 @@ class _ChangeOrderFormScreenState extends ConsumerState<ChangeOrderFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final readOnly = ref.watch(membershipReadOnlyProvider);
+    final readOnly = (ref.watch(membershipReadOnlyProvider) || !widget.project.viewerCanChange);
     final on = !_saving;
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,

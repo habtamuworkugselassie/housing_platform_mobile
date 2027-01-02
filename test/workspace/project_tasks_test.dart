@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:housing_platform_mobile/core/models/construction_model.dart';
 import 'package:housing_platform_mobile/core/services/join_request_service.dart';
 import 'package:housing_platform_mobile/features/workspace/construction/project_detail_screen.dart';
 import 'package:housing_platform_mobile/features/workspace/construction/project_tasks_screen.dart';
@@ -143,5 +144,41 @@ void main() {
     for (final key in ['team-add', 'member-edit-m1', 'member-remove-m1']) {
       expect(find.byKey(Key(key)), findsNothing, reason: key);
     }
+  });
+
+  testWidgets('invites someone from outside by their email; an invited person shows as invited and gets no task', (tester) async {
+    final c = FakeConstructionService()
+      ..teamRows = [
+        ...FakeConstructionService().teamRows,
+        TeamMember.fromJson({'id': 'm2', 'userId': 'u9', 'name': 'Sami Electric', 'role': 'SUBCONTRACTOR', 'status': 'INVITED', 'outside': true, 'organizationName': 'Sami PLC'}),
+      ];
+    await pumpConstruction(tester, ProjectTeamScreen(project: sampleProject()), c);
+    expect(find.byKey(const Key('member-invited-m2')), findsOneWidget);
+    expect(find.byKey(const Key('member-edit-m2')), findsNothing);
+    await tapKey(tester, 'team-invite');
+    await tester.enterText(find.byKey(const Key('member-email')), 'client@example.com');
+    await pick(tester, 'member-role', 'Client');
+    await tapKey(tester, 'member-submit');
+    expect(c.calls.last, 'invite:client@example.com:CLIENT');
+    expect(find.text('Invitation sent. They join once they accept.'), findsOneWidget);
+
+    await pumpConstruction(tester, ProjectTasksScreen(project: sampleProject()), c);
+    await tapKey(tester, 'task-add');
+    await tapKey(tester, 'task-assignee');
+    expect(find.text('Sami Electric'), findsNothing);
+  });
+
+  testWidgets('someone from outside sees no money and changes nothing on the project page', (tester) async {
+    final c = FakeConstructionService()
+      ..projectRows = [
+        sampleProject(viewer: {'viewerOutsideRole': 'SUBCONTRACTOR', 'viewerCanChange': false, 'viewerCanSeeMoney': false}),
+      ];
+    await pumpConstruction(tester, const ProjectDetailScreen(projectId: 'pr1'), c);
+    expect(find.text('You take part as'), findsOneWidget);
+    for (final key in ['project-budget', 'project-bills', 'project-change-orders', 'project-orders', 'project-status', 'phase-add']) {
+      expect(find.byKey(Key(key)), findsNothing, reason: key);
+    }
+    await tapKey(tester, 'project-team');
+    expect(find.byKey(const Key('team-invite')), findsNothing);
   });
 }

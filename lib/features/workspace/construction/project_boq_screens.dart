@@ -45,7 +45,7 @@ class _ProjectBillsScreenState extends ConsumerState<ProjectBillsScreen> {
   @override
   Widget build(BuildContext context) {
     final c = widget.project.currency;
-    final readOnly = ref.watch(membershipReadOnlyProvider);
+    final readOnly = (ref.watch(membershipReadOnlyProvider) || !widget.project.viewerCanChange);
     return _RecordList(
       title: 'Bills of quantities',
       loaded: _rows != null,
@@ -184,7 +184,7 @@ class _BillDetailScreenState extends ConsumerState<BillDetailScreen> {
   Widget _body(BillOfQuantities b) {
     final c = widget.project.currency;
     final s = b.summary;
-    final readOnly = ref.watch(membershipReadOnlyProvider);
+    final readOnly = (ref.watch(membershipReadOnlyProvider) || !widget.project.viewerCanChange);
     String pct(double? p) => p == null ? '' : ' (${p % 1 == 0 ? p.toInt() : p}%)';
     double? sectionTotal(String? name) => s.bySection.where((x) => x.key == name).firstOrNull?.amount;
     // The lines under their sections, in the order the sections first appear.
