@@ -91,7 +91,9 @@ void main() {
 
   test('groups with nothing built yet are left out; built ones keep the website order', () {
     final supplier = WorkspaceAccess(roles: ['SUPPLIER', 'BUYER'], hasOrganization: true, orgType: 'SUPPLIER');
-    expect(groupIds(supplier), ['sell', 'tenders', 'supply', 'buy', 'company']);
+    expect(groupIds(supplier), ['sell', 'tenders', 'construction', 'supply', 'buy', 'company']);
+    // Anyone may be invited to another company's project; the builder's own entries stay the builder's.
+    expect(itemIds(supplier, 'construction'), ['myTasks', 'constructionInvitations']);
     expect(itemIds(supplier, 'buy'), ['myOrders', 'myEnquiries', 'myQuotes', 'purchases']);
     // Purchase orders are a buyer's.
     final noBuyerRole = WorkspaceAccess(roles: ['SUPPLIER'], hasOrganization: true, orgType: 'SUPPLIER');
