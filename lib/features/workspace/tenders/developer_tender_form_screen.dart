@@ -234,8 +234,8 @@ class _DeveloperTenderFormScreenState extends ConsumerState<DeveloperTenderFormS
 
   /// The kinds the server keeps for a tender that a phone holds as files: the terms and the bill of quantities.
   static Future<List<UploadFile>> _pickDocumentFiles() async {
-    final picked = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['pdf', 'xls', 'xlsx'], allowMultiple: true, withData: true);
-    return [for (final f in picked?.files ?? const <PlatformFile>[]) if (f.bytes != null) (bytes: f.bytes!, name: f.name)];
+    final picked = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['pdf', 'xls', 'xlsx']);
+    return [for (final f in picked) (bytes: await f.readAsBytes(), name: f.name)];
   }
 
   Future<void> _addDocuments(Future<List<UploadFile>> Function() pick) async {
