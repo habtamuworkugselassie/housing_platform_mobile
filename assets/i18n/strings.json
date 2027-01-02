@@ -296,12 +296,6 @@
   ]
  },
  {
-  "text": "Add PDF or Excel",
-  "files": [
-   "lib/features/workspace/tenders/developer_tender_form_screen.dart"
-  ]
- },
- {
   "text": "Add a 360° photo",
   "files": [
    "lib/features/workspace/properties/property_tour_editor.dart"
@@ -7123,6 +7117,12 @@
   ]
  },
  {
+  "text": "PDF, Office, drawing and ZIP files are added on the website.",
+  "files": [
+   "lib/features/workspace/tenders/developer_tender_form_screen.dart"
+  ]
+ },
+ {
   "text": "Package price",
   "files": [
    "lib/features/exhibition/screens/reservation_status_screen.dart"
@@ -9443,7 +9443,7 @@
   ]
  },
  {
-  "text": "Save the draft first, then attach the terms, the bill of quantities or pictures of drawings.",
+  "text": "Save the draft first, then attach pictures of drawings or terms.",
   "files": [
    "lib/features/workspace/tenders/developer_tender_form_screen.dart"
   ]
@@ -12315,12 +12315,6 @@
   "text": "Without one you sign in with a code sent by SMS and email.",
   "files": [
    "lib/features/purchase/widgets/purchase_account_step.dart"
-  ]
- },
- {
-  "text": "Word, drawing and ZIP files are added on the website.",
-  "files": [
-   "lib/features/workspace/tenders/developer_tender_form_screen.dart"
   ]
  },
  {

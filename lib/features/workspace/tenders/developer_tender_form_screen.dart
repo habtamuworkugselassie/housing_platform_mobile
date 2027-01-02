@@ -2,7 +2,6 @@ import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -34,10 +33,7 @@ class DeveloperTenderFormScreen extends ConsumerStatefulWidget {
 
   /// Picks pictures from the gallery; replaced in tests.
   final Future<List<XFile>> Function()? pickImages;
-
-  /// Picks PDF and Excel files; replaced in tests.
-  final Future<List<UploadFile>> Function()? pickFiles;
-  const DeveloperTenderFormScreen({super.key, this.tenderId, this.pickImages, this.pickFiles});
+  const DeveloperTenderFormScreen({super.key, this.tenderId, this.pickImages});
 
   @override
   ConsumerState<DeveloperTenderFormScreen> createState() => _DeveloperTenderFormScreenState();
@@ -227,26 +223,16 @@ class _DeveloperTenderFormScreenState extends ConsumerState<DeveloperTenderFormS
     }
   }
 
-  Future<List<UploadFile>> _pickPictures() async {
+  Future<void> _addDocuments() async {
     final picked = await (widget.pickImages ?? () => ImagePicker().pickMultiImage(imageQuality: 85, maxWidth: 2400))();
-    return [for (final f in picked) (bytes: await f.readAsBytes(), name: f.name.isEmpty ? 'document.jpg' : f.name)];
-  }
-
-  /// The kinds the server keeps for a tender that a phone holds as files: the terms and the bill of quantities.
-  static Future<List<UploadFile>> _pickDocumentFiles() async {
-    final picked = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['pdf', 'xls', 'xlsx']);
-    return [for (final f in picked) (bytes: await f.readAsBytes(), name: f.name)];
-  }
-
-  Future<void> _addDocuments(Future<List<UploadFile>> Function() pick) async {
-    final files = await pick();
-    if (files.isEmpty || _existing == null) return;
+    if (picked.isEmpty || _existing == null) return;
     setState(() {
       _uploading = true;
       _error = null;
       _notice = null;
     });
     try {
+      final files = <UploadFile>[for (final f in picked) (bytes: await f.readAsBytes(), name: f.name.isEmpty ? 'document.jpg' : f.name)];
       final updated = await ref.read(developerTenderServiceProvider).addDocuments(_existing!.id, files);
       if (mounted) {
         setState(() {
@@ -532,7 +518,7 @@ class _DeveloperTenderFormScreenState extends ConsumerState<DeveloperTenderFormS
   Widget _documents() {
     final t = _existing;
     if (t == null) {
-      return const Text('Save the draft first, then attach the terms, the bill of quantities or pictures of drawings.',
+      return const Text('Save the draft first, then attach pictures of drawings or terms.',
           key: Key('tender-docs-after-save'), style: TextStyle(fontSize: 12, color: AppTheme.textSecondary));
     }
     return Column(
@@ -559,21 +545,14 @@ class _DeveloperTenderFormScreenState extends ConsumerState<DeveloperTenderFormS
         if (t.editable && !_readOnly) ...[
           const SizedBox(height: 8),
           SecondaryAction(
-            key: const Key('tender-add-files'),
-            label: _uploading ? 'Uploading…' : 'Add PDF or Excel',
-            icon: LucideIcons.filePlus,
-            onPressed: _uploading ? null : () => _addDocuments(widget.pickFiles ?? _pickDocumentFiles),
-          ),
-          const SizedBox(height: 8),
-          SecondaryAction(
             key: const Key('tender-add-docs'),
             label: _uploading ? 'Uploading…' : 'Add pictures',
             icon: LucideIcons.imagePlus,
-            onPressed: _uploading ? null : () => _addDocuments(_pickPictures),
+            onPressed: _uploading ? null : _addDocuments,
           ),
         ],
         const SizedBox(height: 6),
-        const Text('Word, drawing and ZIP files are added on the website.', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+        const Text('PDF, Office, drawing and ZIP files are added on the website.', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
       ],
     );
   }

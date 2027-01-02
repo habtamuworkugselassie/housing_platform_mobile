@@ -208,21 +208,6 @@ void main() {
       expect(tenders.calls.last, 'removeDoc:t1:d1');
       expect(find.text('Document removed.'), findsOneWidget);
     });
-
-    testWidgets('PDF and Excel files are added as documents', (tester) async {
-      final tenders = FakeDeveloperTenderService();
-      await pumpWorkspaceScreen(
-        tester,
-        DeveloperTenderFormScreen(
-          tenderId: 't1',
-          pickFiles: () async => [(bytes: [1], name: 'terms.pdf'), (bytes: [2], name: 'boq.xlsx')],
-        ),
-        tenders: tenders,
-      );
-      await tap(tester, 'tender-add-files');
-      expect(tenders.calls, ['docs:t1:terms.pdf,boq.xlsx']);
-      expect(find.text('Documents added.'), findsOneWidget);
-    });
   });
 
   group('tender detail', () {

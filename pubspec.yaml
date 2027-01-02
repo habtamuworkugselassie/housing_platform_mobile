@@ -44,8 +44,6 @@ dependencies:
   cached_network_image: ^3.3.1
   share_plus: ^12.0.2
   image_picker: ^1.1.1
-  # PDF and Excel tender documents (the owner approved it, 2027-01-02).
-  file_picker: ^13.6.3
 
   # "Sign in with Google" (ID token verified by the backend, see lib/core/config/google_config.dart).
   google_sign_in: ^6.2.2
