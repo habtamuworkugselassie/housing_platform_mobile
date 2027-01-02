@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:housing_platform_mobile/core/i18n/text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -33,7 +36,10 @@ class DeveloperTenderFormScreen extends ConsumerStatefulWidget {
 
   /// Picks pictures from the gallery; replaced in tests.
   final Future<List<XFile>> Function()? pickImages;
-  const DeveloperTenderFormScreen({super.key, this.tenderId, this.pickImages});
+
+  /// Picks PDF and Excel files; replaced in tests.
+  final Future<List<UploadFile>> Function()? pickFiles;
+  const DeveloperTenderFormScreen({super.key, this.tenderId, this.pickImages, this.pickFiles});
 
   @override
   ConsumerState<DeveloperTenderFormScreen> createState() => _DeveloperTenderFormScreenState();
@@ -223,21 +229,63 @@ class _DeveloperTenderFormScreenState extends ConsumerState<DeveloperTenderFormS
     }
   }
 
-  Future<void> _addDocuments() async {
+  // The server's limits for a tender's documents (TenderServiceImpl): checked here before a file is read.
+  static const _maxBytes = 50 * 1024 * 1024;
+  static const _maxDocuments = 20;
+
+  /// Reads at most [room] pictures: the rest are named, not read.
+  Future<_Picked> _pickPictures(int room) async {
     final picked = await (widget.pickImages ?? () => ImagePicker().pickMultiImage(imageQuality: 85, maxWidth: 2400))();
-    if (picked.isEmpty || _existing == null) return;
+    return (
+      files: [for (final f in picked.take(room)) (bytes: await f.readAsBytes(), name: f.name.isEmpty ? 'document.jpg' : f.name)],
+      skipped: [for (final f in picked.skip(room)) f.name],
+    );
+  }
+
+  /// The kinds the server keeps for a tender that a phone holds as files: the terms and the bill of quantities.
+  /// A file over the limit, one the phone cannot hand over, or one past the [room] the tender has
+  /// left, is named instead of read: nothing is held in memory only to be thrown away.
+  Future<_Picked> _pickDocumentFiles(int room) async {
+    if (widget.pickFiles != null) {
+      final given = await widget.pickFiles!();
+      return (files: given.take(room).toList(), skipped: [for (final f in given.skip(room)) f.name]);
+    }
+    final picked = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['pdf', 'xls', 'xlsx'], allowMultiple: true);
+    final files = <UploadFile>[];
+    final skipped = <String>[];
+    for (final f in picked?.files ?? const <PlatformFile>[]) {
+      if (f.size > _maxBytes || f.path == null || files.length >= room) {
+        skipped.add(f.name);
+      } else {
+        files.add((bytes: await File(f.path!).readAsBytes(), name: f.name));
+      }
+    }
+    return (files: files, skipped: skipped);
+  }
+
+  Future<void> _addDocuments(Future<_Picked> Function(int room) pick) async {
+    if (_existing == null) return;
+    // Busy from the moment the picker opens, so a second tap does not open another.
     setState(() {
       _uploading = true;
       _error = null;
       _notice = null;
     });
     try {
-      final files = <UploadFile>[for (final f in picked) (bytes: await f.readAsBytes(), name: f.name.isEmpty ? 'document.jpg' : f.name)];
-      final updated = await ref.read(developerTenderServiceProvider).addDocuments(_existing!.id, files);
+      final left = _maxDocuments - _existing!.documents.length;
+      final picked = await pick(left < 0 ? 0 : left);
+      final files = picked.files;
+      final skipped = picked.skipped;
+      final updated = files.isEmpty ? null : await ref.read(developerTenderServiceProvider).addDocuments(_existing!.id, files);
       if (mounted) {
         setState(() {
-          _existing = updated;
-          _notice = 'Documents added.';
+          if (updated != null) {
+            _existing = updated;
+            _notice = 'Documents added.';
+          }
+          if (skipped.isNotEmpty) {
+            _error = tr('Not added: {1}. A tender takes up to 20 documents of at most 50 MB each.').replaceAll('{1}', skipped.join(', '));
+          }
         });
       }
     } catch (e) {
@@ -518,7 +566,7 @@ class _DeveloperTenderFormScreenState extends ConsumerState<DeveloperTenderFormS
   Widget _documents() {
     final t = _existing;
     if (t == null) {
-      return const Text('Save the draft first, then attach pictures of drawings or terms.',
+      return const Text('Save the draft first, then attach the terms, the bill of quantities or pictures of drawings.',
           key: Key('tender-docs-after-save'), style: TextStyle(fontSize: 12, color: AppTheme.textSecondary));
     }
     return Column(
@@ -545,14 +593,21 @@ class _DeveloperTenderFormScreenState extends ConsumerState<DeveloperTenderFormS
         if (t.editable && !_readOnly) ...[
           const SizedBox(height: 8),
           SecondaryAction(
+            key: const Key('tender-add-files'),
+            label: _uploading ? 'Uploading…' : 'Add PDF or Excel',
+            icon: LucideIcons.filePlus,
+            onPressed: _uploading ? null : () => _addDocuments(_pickDocumentFiles),
+          ),
+          const SizedBox(height: 8),
+          SecondaryAction(
             key: const Key('tender-add-docs'),
             label: _uploading ? 'Uploading…' : 'Add pictures',
             icon: LucideIcons.imagePlus,
-            onPressed: _uploading ? null : _addDocuments,
+            onPressed: _uploading ? null : () => _addDocuments(_pickPictures),
           ),
         ],
         const SizedBox(height: 6),
-        const Text('PDF, Office, drawing and ZIP files are added on the website.', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+        const Text('Word, drawing and ZIP files are added on the website.', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
       ],
     );
   }
@@ -607,3 +662,6 @@ class _DeveloperTenderFormScreenState extends ConsumerState<DeveloperTenderFormS
     );
   }
 }
+
+/// Files picked for a tender: the ones to send, and the names left out (too large, or unreadable).
+typedef _Picked = ({List<UploadFile> files, List<String> skipped});
