@@ -217,13 +217,26 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
               onPressed: _full ? () => _open(ProjectIssuesScreen(project: p)) : null,
             ),
           ),
-          const SizedBox(width: 10),
+        ]),
+        // Two buttons a row: three left each label too narrow on a small phone, in Amharic above all.
+        const SizedBox(height: 10),
+        Row(children: [
           Expanded(
             child: SecondaryAction(
               key: const Key('project-documents'),
               label: 'Documents',
               icon: LucideIcons.fileText,
               onPressed: _full ? () => _open(ProjectDocumentsScreen(project: p)) : null,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: SecondaryAction(
+              key: const Key('project-bills'),
+              label: 'Bill of quantities',
+              icon: LucideIcons.receiptText,
+              // An approved bill sets the phases' budgets: read the project again on the way back.
+              onPressed: _full ? () => _open(ProjectBillsScreen(project: p), reload: true) : null,
             ),
           ),
         ]),
@@ -269,14 +282,6 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
             ),
           ),
         ]),
-        const SizedBox(height: 10),
-        SecondaryAction(
-          key: const Key('project-bills'),
-          label: 'Bill of quantities',
-          icon: LucideIcons.receiptText,
-          // An approved bill sets the phases' budgets: read the project again on the way back.
-          onPressed: _full ? () => _open(ProjectBillsScreen(project: p), reload: true) : null,
-        ),
         SectionTitle('Phases (${p.phases.length})'),
         if (!_full)
           const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator()))
@@ -326,11 +331,19 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
           if (!_readOnly) ...[
             const SizedBox(height: 10),
             Row(children: [
-              Expanded(
-                  child: SecondaryAction(key: Key('phase-progress-${ph.id}'), label: 'Progress', icon: LucideIcons.gauge, onPressed: () => _progress(ph))),
-              const SizedBox(width: 10),
+              // A phase with tasks takes its % from them: a typed one would be overwritten.
+              if (!ph.progressFromTasks) ...[
+                Expanded(
+                    child: SecondaryAction(key: Key('phase-progress-${ph.id}'), label: 'Progress', icon: LucideIcons.gauge, onPressed: () => _progress(ph))),
+                const SizedBox(width: 10),
+              ],
               Expanded(child: SecondaryAction(key: Key('phase-edit-${ph.id}'), label: 'Edit', icon: LucideIcons.pencil, onPressed: () => _phaseForm(ph))),
             ]),
+            if (ph.progressFromTasks)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text('Progress follows its tasks.', key: Key('phase-progress-tasks-${ph.id}'), style: const TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+              ),
           ],
         ],
       ),

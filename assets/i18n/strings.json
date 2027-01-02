@@ -52,7 +52,6 @@
  {
   "text": ", tr(",
   "files": [
-   "lib/features/workspace/construction/project_control_screens.dart",
    "lib/features/workspace/construction/project_records_screens.dart"
   ]
  },
@@ -820,15 +819,15 @@
   ]
  },
  {
-  "text": "Approved changes",
+  "text": "Approved by {1} on {2}",
   "files": [
-   "lib/features/workspace/construction/project_control_screens.dart"
+   "lib/features/workspace/construction/project_boq_screens.dart"
   ]
  },
  {
-  "text": "Approved on {1}",
+  "text": "Approved changes",
   "files": [
-   "lib/features/workspace/construction/project_boq_screens.dart"
+   "lib/features/workspace/construction/project_control_screens.dart"
   ]
  },
  {
@@ -1352,6 +1351,7 @@
  {
   "text": "Bill of quantities",
   "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart",
    "lib/features/workspace/construction/project_detail_screen.dart"
   ]
  },
@@ -2080,7 +2080,9 @@
  {
   "text": "Clear",
   "files": [
-   "lib/features/marketplace/widgets/compare_tray.dart"
+   "lib/features/marketplace/widgets/compare_tray.dart",
+   "lib/features/workspace/construction/project_records_screens.dart",
+   "lib/features/workspace/construction/project_tasks_screen.dart"
   ]
  },
  {
@@ -3088,7 +3090,6 @@
    "lib/features/profile/screens/profile_screen.dart",
    "lib/features/workspace/banking/credit_products_screen.dart",
    "lib/features/workspace/banking/financing_offers_screen.dart",
-   "lib/features/workspace/construction/project_control_screens.dart",
    "lib/features/workspace/construction/project_records_screens.dart",
    "lib/features/workspace/construction/project_tasks_screen.dart",
    "lib/features/workspace/properties/company_buildings_screen.dart",
@@ -5073,7 +5074,7 @@
   ]
  },
  {
-  "text": "It can no longer be changed, and its lines set the budgets of their phases.",
+  "text": "It can no longer be changed.",
   "files": [
    "lib/features/workspace/construction/project_boq_screens.dart"
   ]
@@ -5100,6 +5101,12 @@
   "text": "It is taken off your profile.",
   "files": [
    "lib/features/workspace/company/company_profile_screen.dart"
+  ]
+ },
+ {
+  "text": "It replaces \"{1}\", which is kept.",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
   ]
  },
  {
@@ -5658,6 +5665,12 @@
   "text": "Maximum financing",
   "files": [
    "lib/features/purchase/widgets/purchase_form_steps.dart"
+  ]
+ },
+ {
+  "text": "Measured from {1} (version {2})",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
   ]
  },
  {
@@ -7916,6 +7929,12 @@
   ]
  },
  {
+  "text": "Prepared by {1}",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
+  ]
+ },
+ {
   "text": "Preselected when you pay",
   "files": [
    "lib/features/profile/screens/profile_screen.dart"
@@ -8132,6 +8151,12 @@
   "text": "Progress",
   "files": [
    "lib/features/property/screens/property_detail_screen.dart",
+   "lib/features/workspace/construction/project_detail_screen.dart"
+  ]
+ },
+ {
+  "text": "Progress follows its tasks.",
+  "files": [
    "lib/features/workspace/construction/project_detail_screen.dart"
   ]
  },
@@ -10142,12 +10167,6 @@
   ]
  },
  {
-  "text": "Site log deleted.",
-  "files": [
-   "lib/features/workspace/construction/project_control_screens.dart"
-  ]
- },
- {
   "text": "Site log saved.",
   "files": [
    "lib/features/workspace/construction/project_control_screens.dart"
@@ -11126,12 +11145,6 @@
   ]
  },
  {
-  "text": "The site log of {1} is deleted. This cannot be undone.",
-  "files": [
-   "lib/features/workspace/construction/project_control_screens.dart"
-  ]
- },
- {
   "text": "The tasks given to you in every project.",
   "files": [
    "lib/features/workspace/workspace_groups.dart"
@@ -11925,6 +11938,12 @@
   "text": "Waiting for the buyer's payment. Confirm it here to complete the sale.",
   "files": [
    "lib/core/models/property_workspace_model.dart"
+  ]
+ },
+ {
+  "text": "Waiting for the project's manager or a company admin who did not prepare it to approve.",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
   ]
  },
  {
@@ -13241,6 +13260,12 @@
   ]
  },
  {
+  "text": "{1} names no phase and is in no budget.",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
+  ]
+ },
+ {
   "text": "{1} new orders to accept",
   "files": [
    "lib/features/workspace/screens/workspace_screen.dart"
@@ -13384,6 +13409,12 @@
   "text": "{1} – {2} months",
   "files": [
    "lib/features/workspace/banking/credit_products_screen.dart"
+  ]
+ },
+ {
+  "text": "{1}: {2} becomes {3}",
+  "files": [
+   "lib/features/workspace/construction/project_boq_screens.dart"
   ]
  },
  {

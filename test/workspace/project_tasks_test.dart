@@ -74,6 +74,14 @@ void main() {
     expect(c.bodies.last['status'], 'BLOCKED');
     expect(c.bodies.last['phaseId'], 'ph2');
     expect(c.bodies.last['assignedTo'], 'u1');
+    // The % was not touched here, so it is not sent over what a colleague may have set.
+    expect(c.bodies.last.containsKey('completionPercentage'), isFalse);
+
+    // An edit that leaves the status alone does not send it either.
+    await tapKey(tester, 'task-t1');
+    await tester.enterText(find.byKey(const Key('task-name')), 'Raise the columns again');
+    await tapKey(tester, 'task-save');
+    expect(c.bodies.last.containsKey('status'), isFalse);
 
     await tapKey(tester, 'task-t1');
     await tapKey(tester, 'task-delete');
@@ -87,7 +95,8 @@ void main() {
     final c = FakeConstructionService();
     await pumpConstruction(tester, ProjectTasksScreen(project: sampleProject()), c);
     await tapKey(tester, 'task-t1');
-    await tester.enterText(find.byKey(const Key('task-actual')), '3,5h');
+    // A decimal comma is refused: it would be read as 35.
+    await tester.enterText(find.byKey(const Key('task-actual')), '3,5');
     await tester.enterText(find.byKey(const Key('task-estimated')), '-2');
     await tapKey(tester, 'task-save');
     expect(find.text('Enter a number of hours.'), findsNWidgets(2));

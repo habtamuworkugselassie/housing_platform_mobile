@@ -110,7 +110,7 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen> {
                       tr('{1} open · {2} overdue · {3} done')
                           .replaceAll('{1}', '${tasks.where((t) => t.open).length}')
                           .replaceAll('{2}', '${tasks.where((t) => t.overdue).length}')
-                          .replaceAll('{3}', '${tasks.where((t) => t.status == 'COMPLETED').length}'),
+                          .replaceAll('{3}', '${tasks.where((t) => !t.open).length}'),
                       key: const Key('tasks-summary'),
                       style: const TextStyle(color: AppTheme.textSecondary),
                     ),
@@ -132,7 +132,14 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen> {
                         const Padding(padding: EdgeInsets.symmetric(vertical: 24), child: Text('No tasks here.', textAlign: TextAlign.center, style: TextStyle(color: AppTheme.textSecondary)))
                       else
                         for (final t in shown)
-                          TaskCard(task: t, readOnly: readOnly, busy: _busy, onTap: () => _form(t), onStatus: (st) => _setStatus(t, st)),
+                          TaskCard(
+                              task: t,
+                              readOnly: readOnly,
+                              busy: _busy,
+                              onTap: () => _form(t),
+                              onStatus: (st) => _setStatus(t, st),
+                              startedStatus: _choices.defaults['taskStartedStatus'],
+                              doneStatus: _choices.defaults['taskDoneStatus']),
                     ]),
                   ),
                 ],
@@ -163,16 +170,30 @@ class TaskCard extends StatelessWidget {
   final VoidCallback? onTap;
   final ValueChanged<String> onStatus;
 
+  /// The statuses "Start work" and "Mark done" set: the server's (its /choices defaults).
+  final String? startedStatus;
+  final String? doneStatus;
+
   /// My tasks come from every project: they say which.
   final bool showProject;
-  const TaskCard({super.key, required this.task, required this.readOnly, required this.busy, this.onTap, required this.onStatus, this.showProject = false});
+  const TaskCard(
+      {super.key,
+      required this.task,
+      required this.readOnly,
+      required this.busy,
+      this.onTap,
+      required this.onStatus,
+      this.startedStatus,
+      this.doneStatus,
+      this.showProject = false});
 
   @override
   Widget build(BuildContext context) {
     final t = task;
     return InkWell(
       key: Key('task-${t.id}'),
-      onTap: readOnly ? null : onTap,
+      // Reading is not a change: a member who cannot change anything still opens it.
+      onTap: onTap,
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
@@ -204,16 +225,16 @@ class TaskCard extends StatelessWidget {
           ],
           const SizedBox(height: 8),
           ProgressLine(t.completionPercentage),
-          if (!readOnly && t.open) ...[
+          if (!readOnly && t.open && doneStatus != null) ...[
             const SizedBox(height: 10),
             Row(children: [
-              if (t.status == 'TODO' || t.status == 'BLOCKED') ...[
+              if (t.canStart && startedStatus != null) ...[
                 Expanded(
-                    child: SecondaryAction(key: Key('task-start-${t.id}'), label: 'Start work', icon: LucideIcons.play, onPressed: busy ? null : () => onStatus('IN_PROGRESS'))),
+                    child: SecondaryAction(key: Key('task-start-${t.id}'), label: 'Start work', icon: LucideIcons.play, onPressed: busy ? null : () => onStatus(startedStatus!))),
                 const SizedBox(width: 10),
               ],
               Expanded(
-                  child: PrimaryAction(key: Key('task-done-${t.id}'), label: 'Mark done', icon: LucideIcons.check, onPressed: busy ? null : () => onStatus('COMPLETED'))),
+                  child: PrimaryAction(key: Key('task-done-${t.id}'), label: 'Mark done', icon: LucideIcons.check, onPressed: busy ? null : () => onStatus(doneStatus!))),
             ]),
           ],
         ]),
@@ -248,11 +269,11 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
   late String? _phaseId = _t?.phaseId ?? (widget.project.phases.length == 1 ? widget.project.phases.first.id : null);
   late String? _assignee = _t?.assignedTo;
   late String? _parent = _t?.parentTaskId;
-  late String _priority = _t?.priority ?? 'MEDIUM';
-  late String _status = _t?.status ?? 'TODO';
+  late String _priority = _t?.priority ?? widget.choices.defaults['priority'] ?? '';
+  late String _status = _t?.status ?? widget.choices.defaults['taskStatus'] ?? '';
   late double _done = (_t?.completionPercentage ?? 0).clamp(0, 100).toDouble();
-  late DateTime? _start = _t?.startDate == null ? null : DateTime.tryParse(_t!.startDate!);
-  late DateTime? _due = _t?.dueDate == null ? null : DateTime.tryParse(_t!.dueDate!);
+  late DateTime? _start = _day(_t?.startDate);
+  late DateTime? _due = _day(_t?.dueDate);
   bool _saving = false;
   String? _error;
   String? _nameError;
@@ -263,7 +284,8 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
   /// The tasks this one can be part of: top-level ones other than itself.
   List<ProjectTask> get _mains => [for (final x in widget.tasks) if (x.parentTaskId == null && x.id != _t?.id) x];
 
-  static bool _badHours(String text, double? parsed) => text.trim().isNotEmpty && (parsed == null || parsed < 0);
+  // A comma is refused: parseAmount drops it, so "2,5" would be saved as 25 hours.
+  static bool _badHours(String text, double? parsed) => text.trim().isNotEmpty && (text.contains(',') || parsed == null || parsed < 0);
 
   static String _num(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
@@ -298,7 +320,13 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
       'dueDate': _due == null ? null : isoDay(_due!),
       'estimatedHours': estimated,
       'parentTaskId': _parent,
-      if (_t != null) ...{'status': _status, 'completionPercentage': _done.round(), 'actualHours': actual, 'notes': text(_notes)},
+      if (_t != null) ...{
+        // Sent only when changed here: a colleague may have moved them since this screen was read.
+        if (_status != _t!.status) 'status': _status,
+        if (_done.round() != _t!.completionPercentage) 'completionPercentage': _done.round(),
+        'actualHours': actual,
+        'notes': text(_notes),
+      },
     };
     setState(() => _saving = true);
     try {
@@ -342,11 +370,18 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
               if (d != null) set(d);
             },
       child: InputDecorator(
-        decoration: orderField(label),
+        // A date tapped by mistake can be taken away again.
+        decoration: orderField(label).copyWith(
+          suffixIcon: value != null && !_saving
+              ? IconButton(key: Key('$key-clear'), tooltip: trn('Clear'), icon: const Icon(LucideIcons.x, size: 18), onPressed: () => set(null))
+              : null,
+        ),
         child: Text(value == null ? 'Choose a date' : shortDay(value), style: TextStyle(color: value == null ? AppTheme.textMuted : AppTheme.textPrimary)),
       ),
     );
   }
+
+  static DateTime? _day(String? isoDate) => isoDate == null ? null : DateTime.tryParse(isoDate);
 
   @override
   Widget build(BuildContext context) {
@@ -544,6 +579,7 @@ class _ProjectTeamScreenState extends ConsumerState<ProjectTeamScreen> {
         member: member,
         candidates: _candidates,
         roles: _choices.teamRoles,
+        defaultRole: _choices.defaults['teamRole'],
         submit: (userId, role) =>
             member == null ? s.addTeamMember(_projectId, userId: userId!, role: role) : s.changeTeamMember(_projectId, member, role: role),
       ),
@@ -633,8 +669,11 @@ class _MemberSheet extends StatefulWidget {
   final TeamMember? member;
   final List<TeamCandidate> candidates;
   final List<String> roles;
+
+  /// The role a new member starts at: the server's.
+  final String? defaultRole;
   final Future<void> Function(String? userId, String role) submit;
-  const _MemberSheet({this.member, required this.candidates, required this.roles, required this.submit});
+  const _MemberSheet({this.member, required this.candidates, required this.roles, this.defaultRole, required this.submit});
 
   @override
   State<_MemberSheet> createState() => _MemberSheetState();
@@ -642,7 +681,7 @@ class _MemberSheet extends StatefulWidget {
 
 class _MemberSheetState extends State<_MemberSheet> {
   late String? _userId = widget.candidates.length == 1 ? widget.candidates.first.userId : null;
-  late String _role = widget.member?.role ?? 'TEAM_MEMBER';
+  late String _role = widget.member?.role ?? widget.defaultRole ?? '';
   bool _busy = false;
   String? _error;
 

@@ -150,6 +150,22 @@ void main() {
     expect(c.bodies.last['assignedTo'], 'u1');
   });
 
+  testWidgets('documents: a photo picker that fails is shown, not thrown', (tester) async {
+    final c = FakeConstructionService();
+    await pumpConstruction(tester, ProjectDocumentsScreen(project: sampleProject(), pickFile: () async => throw Exception('no permission')), c);
+    await tapKey(tester, 'document-add');
+    expect(find.text('Could not read the photo.'), findsOneWidget);
+    expect(c.calls.where((x) => x == 'uploadDocument'), isEmpty);
+  });
+
+  testWidgets('issues: the issue priorities and the server\'s open flag', (tester) async {
+    final c = FakeConstructionService();
+    await pumpConstruction(tester, ProjectIssuesScreen(project: sampleProject()), c);
+    await tapKey(tester, 'issue-add');
+    await tapKey(tester, 'issue-priority');
+    expect(find.text('Urgent'), findsWidgets);
+  });
+
   testWidgets('documents: every version, a photo uploaded with its kind, a failed open shown, one deleted', (tester) async {
     final c = FakeConstructionService();
     await pumpConstruction(

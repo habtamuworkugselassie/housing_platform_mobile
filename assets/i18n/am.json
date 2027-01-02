@@ -2283,5 +2283,20 @@
  "Not broken down": "ያልተዘረዘረ",
  "Measured": "የተለካ",
  "Provisional sum": "ጊዜያዊ ድምር",
- "Prime cost": "ዋና ወጪ"
+ "Prime cost": "ዋና ወጪ",
+ "Measured from {1} (version {2})": "ከ{1} (ቅጂ {2}) የተለካ",
+ "A newer version of the design was uploaded after this bill was made.": "ይህ ዝርዝር ከተዘጋጀ በኋላ የንድፉ አዲስ ቅጂ ተጭኗል።",
+ "Could not open the design.": "ንድፉን መክፈት አልተቻለም።",
+ "Model": "ሞዴል",
+ "Approved by {1} on {2}": "በ{2} በ{1} ጸድቋል",
+ "It can no longer be changed.": "ከዚህ በኋላ ሊቀየር አይችልም።",
+ "It replaces \"{1}\", which is kept.": "«{1}»ን ይተካል፤ እሱም ተጠብቆ ይቆያል።",
+ "Prepared by {1}": "ያዘጋጀው፦ {1}",
+ "Progress follows its tasks.": "ሂደቱ ተግባሮቹን ይከተላል።",
+ "Waiting for the project's manager or a company admin who did not prepare it to approve.": "ያላዘጋጀው የፕሮጀክቱ ሥራ አስኪያጅ ወይም የድርጅቱ አስተዳዳሪ እንዲያጸድቅ በመጠበቅ ላይ።",
+ "{1} names no phase and is in no budget.": "{1} ደረጃ አልተሰጠውም፤ በማንኛውም በጀት ውስጥ የለም።",
+ "{1}: {2} becomes {3}": "{1}፦ {2} ወደ {3} ይቀየራል",
+ "Could not read the photo.": "ፎቶውን ማንበብ አልተቻለም።",
+ "Could not read what approving does.": "ማጽደቁ የሚያደርገውን ማንበብ አልተቻለም።",
+ "Could not load the bill of quantities.": "የመጠን ዝርዝሩን መጫን አልተቻለም።"
 }

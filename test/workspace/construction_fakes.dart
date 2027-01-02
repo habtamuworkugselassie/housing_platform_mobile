@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -131,8 +133,8 @@ class FakeConstructionService extends ConstructionService {
   Future<List<ProductOrder>> projectOrders(String projectId) async => projectOrderRows;
 
   List<ProjectTask> taskRows = [
-    ProjectTask.fromJson({'id': 't1', 'phaseId': 'ph2', 'phaseName': 'Framing', 'name': 'Raise the columns', 'status': 'TODO', 'priority': 'HIGH', 'assignedTo': 'u1', 'assigneeName': 'Abebe Kebede', 'dueDate': '2026-12-20', 'overdue': true}),
-    ProjectTask.fromJson({'id': 't2', 'phaseId': 'ph1', 'phaseName': 'Foundation', 'name': 'Pour the slab', 'status': 'COMPLETED', 'priority': 'MEDIUM', 'completionPercentage': 100}),
+    ProjectTask.fromJson({'id': 't1', 'phaseId': 'ph2', 'phaseName': 'Framing', 'name': 'Raise the columns', 'status': 'TODO', 'priority': 'HIGH', 'assignedTo': 'u1', 'assigneeName': 'Abebe Kebede', 'dueDate': '2026-12-20', 'overdue': true, 'open': true, 'canStart': true}),
+    ProjectTask.fromJson({'id': 't2', 'phaseId': 'ph1', 'phaseName': 'Foundation', 'name': 'Pour the slab', 'status': 'COMPLETED', 'priority': 'MEDIUM', 'completionPercentage': 100, 'open': false}),
   ];
   List<TeamMember> teamRows = [TeamMember.fromJson({'id': 'm1', 'userId': 'u1', 'name': 'Abebe Kebede', 'email': 'abebe@example.com', 'role': 'FOREMAN'})];
   List<TeamCandidate> candidateRows = [TeamCandidate.fromJson({'userId': 'u2', 'name': 'Sara Bekele', 'email': 'sara@example.com'})];
@@ -155,10 +157,23 @@ class FakeConstructionService extends ConstructionService {
         issueTypes: ['ISSUE', 'RISK'],
         issueSeverities: ['LOW', 'MEDIUM', 'HIGH'],
         issueStatuses: ['OPEN', 'RESOLVED'],
-        documentTypes: ['PERMIT', 'PHOTO', 'OTHER'],
+        documentTypes: ['PLAN', 'DRAWING', 'MODEL', 'PERMIT', 'PHOTO', 'OTHER'],
         weatherConditions: ['SUNNY', 'RAINY'],
         changeOrderStatuses: ['PROPOSED', 'APPROVED', 'REJECTED', 'CANCELLED'],
         changeOrderReasons: ['CLIENT_REQUEST', 'DESIGN_CHANGE'],
+        issuePriorities: ['LOW', 'MEDIUM', 'URGENT'],
+        defaults: {
+          'taskStatus': 'TODO',
+          'priority': 'MEDIUM',
+          'teamRole': 'TEAM_MEMBER',
+          'taskStartedStatus': 'IN_PROGRESS',
+          'taskDoneStatus': 'COMPLETED',
+          'issueType': 'ISSUE',
+          'issueSeverity': 'MEDIUM',
+          'issuePriority': 'MEDIUM',
+          'documentType': 'OTHER',
+          'photoDocumentType': 'PHOTO',
+        },
       );
 
   @override
@@ -181,14 +196,14 @@ class FakeConstructionService extends ConstructionService {
   }
 
   List<ProjectTask> myTaskRows = [
-    ProjectTask.fromJson({'id': 'mt1', 'projectId': 'pr1', 'projectName': 'Bole Heights', 'phaseId': 'ph2', 'phaseName': 'Framing', 'name': 'Raise the columns', 'status': 'TODO', 'dueDate': '2026-12-20', 'overdue': true}),
-    ProjectTask.fromJson({'id': 'mt2', 'projectId': 'pr1', 'projectName': 'Bole Heights', 'phaseId': 'ph1', 'name': 'Pour the slab', 'status': 'COMPLETED', 'completionPercentage': 100}),
+    ProjectTask.fromJson({'id': 'mt1', 'projectId': 'pr1', 'projectName': 'Bole Heights', 'phaseId': 'ph2', 'phaseName': 'Framing', 'name': 'Raise the columns', 'status': 'TODO', 'dueDate': '2026-12-20', 'overdue': true, 'open': true, 'canStart': true}),
+    ProjectTask.fromJson({'id': 'mt2', 'projectId': 'pr1', 'projectName': 'Bole Heights', 'phaseId': 'ph1', 'name': 'Pour the slab', 'status': 'COMPLETED', 'completionPercentage': 100, 'open': false}),
   ];
   List<ProjectMilestone> milestoneRows = [
     ProjectMilestone.fromJson({'id': 'ms1', 'name': 'Foundation done', 'targetDate': '2026-12-01', 'status': 'PENDING', 'critical': true, 'overdue': true}),
   ];
   List<ProjectIssue> issueRows = [
-    ProjectIssue.fromJson({'id': 'is1', 'title': 'Cement late', 'description': 'The supplier moved the date', 'type': 'RISK', 'severity': 'HIGH', 'status': 'OPEN', 'assignedTo': 'u1', 'assigneeName': 'Abebe Kebede', 'overdue': true}),
+    ProjectIssue.fromJson({'id': 'is1', 'title': 'Cement late', 'description': 'The supplier moved the date', 'type': 'RISK', 'severity': 'HIGH', 'status': 'OPEN', 'assignedTo': 'u1', 'assigneeName': 'Abebe Kebede', 'overdue': true, 'open': true}),
     ProjectIssue.fromJson({'id': 'is2', 'title': 'Crack in wall', 'description': 'Fixed', 'status': 'RESOLVED'}),
   ];
   List<ProjectDocument> documentRows = [
@@ -201,11 +216,11 @@ class FakeConstructionService extends ConstructionService {
   Future<List<ProjectTask>> myTasks() async => [...myTaskRows];
 
   List<DailyLog> logRows = [
-    DailyLog.fromJson({'id': 'l1', 'logDate': '2026-12-30', 'weather': 'RAINY', 'workersOnSite': 18, 'workDone': 'Poured the slab', 'incidents': 'A worker slipped', 'authorName': 'Abebe Kebede'}),
+    DailyLog.fromJson({'id': 'l1', 'logDate': '2026-12-30', 'weather': 'RAINY', 'workersOnSite': 18, 'workDone': 'Poured the slab', 'incidents': 'A worker slipped', 'authorName': 'Abebe Kebede', 'canEdit': true}),
   ];
   List<ChangeOrder> changeOrderRows = [
-    ChangeOrder.fromJson({'id': 'co2', 'number': 2, 'title': 'Cheaper tiles', 'description': 'Local tiles', 'costImpact': -20000, 'status': 'PROPOSED', 'canDecide': false}),
-    ChangeOrder.fromJson({'id': 'co1', 'number': 1, 'title': 'Extra floor', 'description': 'Parking', 'costImpact': 250000, 'timeImpactDays': 30, 'status': 'PROPOSED', 'canDecide': true, 'requesterName': 'Sara Bekele'}),
+    ChangeOrder.fromJson({'id': 'co2', 'number': 2, 'title': 'Cheaper tiles', 'description': 'Local tiles', 'costImpact': -20000, 'status': 'PROPOSED', 'canDecide': false, 'canEdit': true}),
+    ChangeOrder.fromJson({'id': 'co1', 'number': 1, 'title': 'Extra floor', 'description': 'Parking', 'costImpact': 250000, 'timeImpactDays': 30, 'status': 'PROPOSED', 'canDecide': true, 'canEdit': false, 'requesterName': 'Sara Bekele'}),
   ];
   ProjectBudget budgetRow = ProjectBudget.fromJson({
     'currency': 'ETB',
@@ -236,11 +251,6 @@ class FakeConstructionService extends ConstructionService {
     bodies.add(body);
   }
 
-  @override
-  Future<void> deleteDailyLog(String projectId, String id) async {
-    _guard();
-    calls.add('deleteDailyLog:$id');
-  }
 
   @override
   Future<List<ChangeOrder>> changeOrders(String projectId) async => [...changeOrderRows];
@@ -274,9 +284,16 @@ class FakeConstructionService extends ConstructionService {
       'status': 'DRAFT',
       'canApprove': true,
       'overheadPercent': 10,
+      'version': 4,
+      'preparedByName': 'Sara Bekele',
+      'designDocumentId': 'd1',
+      'designDocumentName': 'Ground floor plan',
+      'designDocumentVersion': 1,
+      'designDocumentLatest': false,
       'summary': {
         'measured': 75000, 'provisionalSums': 0, 'primeCost': 0, 'daywork': 0, 'lines': 75000,
         'overhead': 7500, 'profit': 0, 'contingency': 0, 'total': 82500,
+        'bySection': [{'key': 'Substructure', 'label': 'Substructure', 'amount': 75000}],
         'byPhase': [{'key': 'ph1', 'label': 'Foundation', 'amount': 75000}],
         'byCost': [{'key': 'MATERIAL', 'amount': 70000}, {'key': 'LABOUR', 'amount': 5000}],
       },
@@ -297,9 +314,24 @@ class FakeConstructionService extends ConstructionService {
   Future<List<BillOfQuantities>> bills(String projectId) async => billRows;
 
   @override
-  Future<BillOfQuantities> approveBill(String id) async {
+  Future<BillOfQuantities> bill(String id) async => billRows.firstWhere((b) => b.id == id);
+
+  @override
+  Future<BoqApprovalPreview> approvalPreview(String id) async => BoqApprovalPreview.fromJson({
+        'phases': [
+          {'phaseId': 'ph1', 'phaseName': 'Foundation', 'currentBudget': 5, 'newBudget': 82500},
+        ],
+        'unallocated': 0,
+      });
+
+  /// Set to make the server refuse the approval.
+  String? approveRefusal;
+
+  @override
+  Future<BillOfQuantities> approveBill(String id, {int? version}) async {
     _guard();
-    calls.add('approveBill:$id');
+    calls.add('approveBill:$id:$version');
+    if (approveRefusal != null) throw ValidationException(approveRefusal!);
     return billRows.first;
   }
 
@@ -347,6 +379,12 @@ class FakeConstructionService extends ConstructionService {
 
   @override
   Future<List<int>> documentFile(String projectId, String id) async {
+    calls.add('documentFile:$id');
+    throw const ValidationException('The file is not there');
+  }
+
+  @override
+  Future<File> documentToFile(String projectId, String id, String fileName) async {
     calls.add('documentFile:$id');
     throw const ValidationException('The file is not there');
   }

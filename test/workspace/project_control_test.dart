@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:housing_platform_mobile/core/models/construction_model.dart';
 import 'package:housing_platform_mobile/core/services/join_request_service.dart';
 import 'package:housing_platform_mobile/features/workspace/construction/project_detail_screen.dart';
 import 'package:housing_platform_mobile/features/workspace/construction/project_records_screens.dart';
@@ -63,6 +64,16 @@ void main() {
     expect(find.text('Site log saved.'), findsOneWidget);
   });
 
+  testWidgets('site log: someone else\'s day opens to read, with no Save and no Delete', (tester) async {
+    final c = FakeConstructionService();
+    c.logRows = [DailyLog.fromJson({'id': 'l9', 'logDate': '2026-12-29', 'workDone': 'Formwork', 'authorName': 'Sara Bekele', 'canEdit': false})];
+    await pumpConstruction(tester, ProjectDailyLogScreen(project: sampleProject()), c);
+    await tapKey(tester, 'log-l9');
+    expect(find.text('Site log'), findsWidgets);
+    expect(find.byKey(const Key('log-save')), findsNothing);
+    expect(find.byKey(const Key('log-delete')), findsNothing);
+  });
+
   testWidgets('change orders: approved with a note by who may decide, withdrawn by who asked, and proposed', (tester) async {
     final c = FakeConstructionService();
     await pumpConstruction(tester, ProjectChangeOrdersScreen(project: sampleProject()), c);
@@ -70,7 +81,10 @@ void main() {
     expect(find.textContaining('+ETB 250,000'), findsOneWidget);
     // The server says who may decide: not the person who asked.
     expect(find.byKey(const Key('co-approve-co2')), findsNothing);
+    // Who may withdraw is the server's canEdit: the one who asked.
     expect(find.byKey(const Key('co-cancel-co1')), findsNothing);
+    // The description is there to read before anyone approves.
+    expect(find.byKey(const Key('co-description-co1')), findsOneWidget);
 
     await tapKey(tester, 'co-approve-co1');
     await tester.enterText(find.byType(TextField).last, 'Agreed with the client');
@@ -120,17 +134,44 @@ void main() {
     expect(find.byKey(const Key('bill-by-phase')), findsOneWidget);
     expect(find.text('Substructure'), findsOneWidget);
     expect(find.textContaining('Cement'), findsOneWidget);
+    expect(find.text('Measured from Ground floor plan (version 1)'), findsOneWidget);
+    expect(find.byKey(const Key('bill-design-newer')), findsOneWidget);
+    await tapKey(tester, 'bill-design');
+    expect(c.calls, contains('documentFile:d1'));
+    expect(find.text('The file is not there'), findsOneWidget);
+
+    expect(find.byKey(const Key('bill-section-total-Substructure')), findsOneWidget);
+    expect(find.text('Prepared by Sara Bekele'), findsOneWidget);
 
     await tapKey(tester, 'bill-approve');
+    // The sheet says what each phase's budget becomes.
+    expect(find.textContaining('Foundation: ETB 5 becomes ETB 82,500'), findsOneWidget);
     await tapKey(tester, 'action-sheet-submit');
-    expect(c.calls, contains('approveBill:b1'));
+    // Sent with the version read, so a bill changed meanwhile is refused.
+    expect(c.calls, contains('approveBill:b1:4'));
     expect(find.byType(BillDetailScreen), findsNothing);
     expect(find.text('The bill of quantities is approved.'), findsOneWidget);
   });
 
+  testWidgets('bill of quantities: the server refusing an approval is shown and the sheet stays', (tester) async {
+    final c = FakeConstructionService()..approveRefusal = 'This bill of quantities changed since you opened it. Read it again before approving.';
+    await pumpConstruction(tester, BillDetailScreen(project: sampleProject(), billId: 'b1'), c);
+    await tapKey(tester, 'bill-approve');
+    await tapKey(tester, 'action-sheet-submit');
+    expect(find.textContaining('changed since you opened it'), findsOneWidget);
+    expect(find.byKey(const Key('bill-approve-sheet')), findsOneWidget);
+  });
+
+  testWidgets('bill of quantities the reader cannot approve says why, with no button', (tester) async {
+    final c = FakeConstructionService();
+    c.billRows = [BillOfQuantities.fromJson({'id': 'b2', 'name': 'Mine', 'status': 'DRAFT', 'canApprove': false, 'items': []})];
+    await pumpConstruction(tester, BillDetailScreen(project: sampleProject(), billId: 'b2'), c);
+    expect(find.byKey(const Key('bill-approve')), findsNothing);
+    expect(find.byKey(const Key('bill-waiting')), findsOneWidget);
+  });
+
   testWidgets('bill of quantities while the join request waits: read, not approved', (tester) async {
-    await pumpConstruction(tester, BillDetailScreen(project: sampleProject(), bill: FakeConstructionService().billRows.first), FakeConstructionService(),
-        pendingJoin: _pending);
+    await pumpConstruction(tester, BillDetailScreen(project: sampleProject(), billId: 'b1'), FakeConstructionService(), pendingJoin: _pending);
     expect(find.textContaining('Footing concrete'), findsOneWidget);
     expect(find.byKey(const Key('bill-approve')), findsNothing);
   });

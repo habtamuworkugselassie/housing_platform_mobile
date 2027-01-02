@@ -60,6 +60,12 @@ class ConstructionPhase {
   final String? plannedEndDate;
   final String? notes;
 
+  /// The server's answer: not done and past its planned end.
+  final bool overdue;
+
+  /// The server's answer: it has tasks, so its % follows them and a typed one is overwritten.
+  final bool progressFromTasks;
+
   const ConstructionPhase({
     required this.id,
     required this.name,
@@ -73,6 +79,8 @@ class ConstructionPhase {
     this.startDate,
     this.plannedEndDate,
     this.notes,
+    this.overdue = false,
+    this.progressFromTasks = false,
   });
 
   factory ConstructionPhase.fromJson(Map<String, dynamic> j) => ConstructionPhase(
@@ -88,6 +96,8 @@ class ConstructionPhase {
         startDate: _s(j['startDate']),
         plannedEndDate: _s(j['plannedEndDate']),
         notes: _s(j['notes']),
+        overdue: j['overdue'] == true,
+        progressFromTasks: j['progressFromTasks'] == true,
       );
 }
 
@@ -434,6 +444,12 @@ class ProjectTask {
   /// Decided by the server: past its due date and neither completed nor cancelled.
   final bool overdue;
 
+  /// The server's answer: not completed or cancelled. No list of statuses in the app.
+  final bool open;
+
+  /// The server's answer: not started yet, so "Start" is offered.
+  final bool canStart;
+
   const ProjectTask({
     required this.id,
     this.projectId,
@@ -455,9 +471,9 @@ class ProjectTask {
     this.parentTaskId,
     this.parentTaskName,
     this.overdue = false,
+    this.open = true,
+    this.canStart = false,
   });
-
-  bool get open => status != 'COMPLETED' && status != 'CANCELLED';
 
   factory ProjectTask.fromJson(Map<String, dynamic> j) => ProjectTask(
         id: j['id'].toString(),
@@ -480,6 +496,8 @@ class ProjectTask {
         parentTaskId: _s(j['parentTaskId']),
         parentTaskName: _s(j['parentTaskName']),
         overdue: j['overdue'] == true,
+        open: j['open'] == true,
+        canStart: j['canStart'] == true,
       );
 }
 
@@ -497,6 +515,10 @@ class WorkChoices {
   final List<String> weatherConditions;
   final List<String> changeOrderStatuses;
   final List<String> changeOrderReasons;
+  final List<String> issuePriorities;
+
+  /// The value each list starts at in a new record (taskStatus, priority, teamRole, taskStartedStatus...).
+  final Map<String, String> defaults;
   const WorkChoices({
     this.taskStatuses = const [],
     this.priorities = const [],
@@ -509,6 +531,8 @@ class WorkChoices {
     this.weatherConditions = const [],
     this.changeOrderStatuses = const [],
     this.changeOrderReasons = const [],
+    this.issuePriorities = const [],
+    this.defaults = const {},
   });
 
   factory WorkChoices.fromJson(Map<String, dynamic> j) {
@@ -525,6 +549,8 @@ class WorkChoices {
       weatherConditions: l('weatherConditions'),
       changeOrderStatuses: l('changeOrderStatuses'),
       changeOrderReasons: l('changeOrderReasons'),
+      issuePriorities: l('issuePriorities'),
+      defaults: j['defaults'] is Map ? {for (final e in (j['defaults'] as Map).entries) e.key.toString(): e.value.toString()} : const {},
     );
   }
 }
@@ -600,6 +626,9 @@ class ProjectIssue {
   /// Decided by the server: past its due date and still open.
   final bool overdue;
 
+  /// The server's answer: not resolved, closed or cancelled.
+  final bool open;
+
   const ProjectIssue({
     required this.id,
     required this.title,
@@ -619,6 +648,7 @@ class ProjectIssue {
     this.impact,
     this.mitigationPlan,
     this.overdue = false,
+    this.open = true,
   });
 
   factory ProjectIssue.fromJson(Map<String, dynamic> j) => ProjectIssue(
@@ -640,6 +670,7 @@ class ProjectIssue {
         impact: _s(j['impact']),
         mitigationPlan: _s(j['mitigationPlan']),
         overdue: j['overdue'] == true,
+        open: j['open'] == true,
       );
 }
 
@@ -703,6 +734,9 @@ class DailyLog {
   final String? notes;
   final String? authorName;
 
+  /// The server's answer: the reader wrote it (or is an admin). Nobody deletes an entry.
+  final bool canEdit;
+
   const DailyLog({
     required this.id,
     required this.logDate,
@@ -714,6 +748,7 @@ class DailyLog {
     this.visitors,
     this.notes,
     this.authorName,
+    this.canEdit = false,
   });
 
   factory DailyLog.fromJson(Map<String, dynamic> j) => DailyLog(
@@ -727,6 +762,7 @@ class DailyLog {
         visitors: _s(j['visitors']),
         notes: _s(j['notes']),
         authorName: _s(j['authorName']),
+        canEdit: j['canEdit'] == true,
       );
 }
 
@@ -750,6 +786,9 @@ class ChangeOrder {
   /// The server says whether the signed-in person may approve or reject it.
   final bool canDecide;
 
+  /// The server says whether they may change or withdraw it: they asked for it (or are an admin).
+  final bool canEdit;
+
   const ChangeOrder({
     required this.id,
     required this.number,
@@ -766,9 +805,8 @@ class ChangeOrder {
     this.decidedAt,
     this.decisionNote,
     this.canDecide = false,
+    this.canEdit = false,
   });
-
-  bool get proposed => status == 'PROPOSED';
 
   factory ChangeOrder.fromJson(Map<String, dynamic> j) => ChangeOrder(
         id: j['id'].toString(),
@@ -786,6 +824,7 @@ class ChangeOrder {
         decidedAt: _t(j['decidedAt']),
         decisionNote: _s(j['decisionNote']),
         canDecide: j['canDecide'] == true,
+        canEdit: j['canEdit'] == true,
       );
 }
 
@@ -954,6 +993,7 @@ class BoqSummary {
   final double profit;
   final double contingency;
   final double total;
+  final List<BoqCostPart> bySection;
   final List<BoqCostPart> byPhase;
   final List<BoqCostPart> byCost;
   const BoqSummary({
@@ -966,6 +1006,7 @@ class BoqSummary {
     this.profit = 0,
     this.contingency = 0,
     this.total = 0,
+    this.bySection = const [],
     this.byPhase = const [],
     this.byCost = const [],
   });
@@ -982,6 +1023,7 @@ class BoqSummary {
       profit: _d(j['profit']) ?? 0,
       contingency: _d(j['contingency']) ?? 0,
       total: _d(j['total']) ?? 0,
+      bySection: parts('bySection'),
       byPhase: parts('byPhase'),
       byCost: parts('byCost'),
     );
@@ -994,12 +1036,24 @@ class BillOfQuantities {
   final String name;
   final String? description;
   final String status;
+  final int? version;
+  final String? markupMethod;
+  final String? preparedByName;
+  final String? approvedByName;
   final double? overheadPercent;
   final double? profitPercent;
   final double? contingencyPercent;
   /// When it was approved, on the phone's clock.
   final DateTime? approvedAt;
   final bool canApprove;
+
+  /// The plan, drawing or model (a version of it) the bill was measured from.
+  final String? designDocumentId;
+  final String? designDocumentName;
+  final int? designDocumentVersion;
+
+  /// False once a newer version of the design was uploaded after the bill was made from it.
+  final bool designDocumentLatest;
   final BoqSummary summary;
   final List<BoqLine> items;
   const BillOfQuantities({
@@ -1007,11 +1061,19 @@ class BillOfQuantities {
     required this.name,
     this.description,
     this.status = 'DRAFT',
+    this.version,
+    this.markupMethod,
+    this.preparedByName,
+    this.approvedByName,
     this.overheadPercent,
     this.profitPercent,
     this.contingencyPercent,
     this.approvedAt,
     this.canApprove = false,
+    this.designDocumentId,
+    this.designDocumentName,
+    this.designDocumentVersion,
+    this.designDocumentLatest = true,
     this.summary = const BoqSummary(),
     this.items = const [],
   });
@@ -1021,12 +1083,46 @@ class BillOfQuantities {
         name: _s(j['name']) ?? '',
         description: _s(j['description']),
         status: _s(j['status']) ?? 'DRAFT',
+        version: _i(j['version']),
+        markupMethod: _s(j['markupMethod']),
+        preparedByName: _s(j['preparedByName']),
+        approvedByName: _s(j['approvedByName']),
         overheadPercent: _d(j['overheadPercent']),
         profitPercent: _d(j['profitPercent']),
         contingencyPercent: _d(j['contingencyPercent']),
         approvedAt: _t(j['approvedAt']),
         canApprove: j['canApprove'] == true,
+        designDocumentId: _s(j['designDocumentId']),
+        designDocumentName: _s(j['designDocumentName']),
+        designDocumentVersion: _i(j['designDocumentVersion']),
+        designDocumentLatest: j['designDocumentLatest'] != false,
         summary: j['summary'] is Map ? BoqSummary.fromJson(_m(j['summary'])) : const BoqSummary(),
         items: j['items'] is List ? [for (final i in j['items'] as List) BoqLine.fromJson(_m(i))] : const [],
+      );
+}
+
+/// What approving a bill does, shown before the person agrees (`approval-preview`).
+class BoqApprovalPreview {
+  final List<({String phaseId, String phaseName, double? currentBudget, double? newBudget})> phases;
+  final String? replacesName;
+
+  /// The amount of lines that name no phase: in no budget.
+  final double unallocated;
+  const BoqApprovalPreview({this.phases = const [], this.replacesName, this.unallocated = 0});
+
+  factory BoqApprovalPreview.fromJson(Map<String, dynamic> j) => BoqApprovalPreview(
+        phases: j['phases'] is List
+            ? [
+                for (final p in j['phases'] as List)
+                  (
+                    phaseId: _s(_m(p)['phaseId']) ?? '',
+                    phaseName: _s(_m(p)['phaseName']) ?? '',
+                    currentBudget: _d(_m(p)['currentBudget']),
+                    newBudget: _d(_m(p)['newBudget']),
+                  ),
+              ]
+            : const [],
+        replacesName: _s(j['replacesName']),
+        unallocated: _d(j['unallocated']) ?? 0,
       );
 }

@@ -46,9 +46,16 @@ class _ProjectDailyLogScreenState extends ConsumerState<ProjectDailyLogScreen> {
     }
   }
 
-  Future<void> _form([DailyLog? l]) async {
+  /// One entry a day: when today has one, it is opened instead of a second one the server refuses.
+  void _writeToday() {
+    final today = isoDay(DateTime.now());
+    final existing = (_rows ?? const <DailyLog>[]).where((l) => l.logDate == today).firstOrNull;
+    _form(log: existing, readOnly: existing != null && !existing.canEdit);
+  }
+
+  Future<void> _form({DailyLog? log, bool readOnly = false}) async {
     final saved = await Navigator.push<String>(
-        context, MaterialPageRoute(builder: (_) => DailyLogFormScreen(project: widget.project, choices: _choices, log: l)));
+        context, MaterialPageRoute(builder: (_) => DailyLogFormScreen(project: widget.project, choices: _choices, log: log, readOnly: readOnly)));
     if (saved != null && mounted) {
       setState(() => _notice = saved);
       _load();
@@ -80,20 +87,25 @@ class _ProjectDailyLogScreenState extends ConsumerState<ProjectDailyLogScreen> {
               if (l.delays != null) TagChip('Delay', background: const Color(0xFFFEF3C7), foreground: AppTheme.goldText),
             ],
             footer: Text(l.workDone, style: const TextStyle(fontSize: 13, color: AppTheme.textPrimary, height: 1.4)),
-            onTap: readOnly ? null : () => _form(l),
+            // Everyone may read a day in full; only its author (the server's canEdit) changes it.
+            onTap: () => _form(log: l, readOnly: readOnly || !l.canEdit),
           ),
       ],
-      addButton: readOnly ? null : PrimaryAction(key: const Key('log-add'), label: "Write today's log", icon: LucideIcons.plus, onPressed: () => _form()),
+      addButton: readOnly ? null : PrimaryAction(key: const Key('log-add'), label: "Write today's log", icon: LucideIcons.plus, onPressed: _writeToday),
     );
   }
 }
 
-/// Writes or edits a day of the site log. Returns the notice to show when it saved or deleted.
+/// Writes or edits a day of the site log, or shows it to read. Returns the notice to show when it
+/// saved. An entry is never deleted: it is the record a company relies on.
 class DailyLogFormScreen extends ConsumerStatefulWidget {
   final ConstructionProject project;
   final WorkChoices choices;
   final DailyLog? log;
-  const DailyLogFormScreen({super.key, required this.project, required this.choices, this.log});
+
+  /// Shown, not changed: someone else's entry, or a member still waiting for the company's admin.
+  final bool readOnly;
+  const DailyLogFormScreen({super.key, required this.project, required this.choices, this.log, this.readOnly = false});
 
   @override
   ConsumerState<DailyLogFormScreen> createState() => _DailyLogFormScreenState();
@@ -151,33 +163,24 @@ class _DailyLogFormScreenState extends ConsumerState<DailyLogFormScreen> {
     }
   }
 
-  Future<void> _delete() async {
-    final l = _l!;
-    final deleted = await _confirmDelete(context, 'log-delete-sheet', 'Delete this day?', tr('The site log of {1} is deleted. This cannot be undone.').replaceAll('{1}', dayText(l.logDate)),
-        () => ref.read(constructionServiceProvider).deleteDailyLog(widget.project.id, l.id));
-    if (deleted && mounted) Navigator.pop(context, tr('Site log deleted.'));
-  }
-
   @override
   Widget build(BuildContext context) {
-    final readOnly = ref.watch(membershipReadOnlyProvider);
-    final on = !_saving;
+    final readOnly = ref.watch(membershipReadOnlyProvider) || widget.readOnly;
+    final on = !_saving && !readOnly;
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
       appBar: AppBar(
         leading: const CustomBackButton(),
-        title: Text(_l == null ? 'New site log' : 'Edit site log'),
+        title: Text(_l == null ? 'New site log' : (readOnly ? 'Site log' : 'Edit site log')),
         backgroundColor: AppTheme.scaffoldBackgroundColor,
         elevation: 0,
-        actions: [
-          if (_l != null && !readOnly) IconButton(key: const Key('log-delete'), tooltip: trn('Delete'), icon: const Icon(LucideIcons.trash2), onPressed: on ? _delete : null),
-        ],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           Row(children: [
-            Expanded(child: _dateField(context, 'log-date', 'Day *', _date, on, (d) => setState(() => _date = d))),
+            // A day that has happened: the server refuses one to come.
+            Expanded(child: _dateField(context, 'log-date', 'Day *', _date, on, (d) => setState(() => _date = d), last: DateTime.now())),
             const SizedBox(width: 10),
             Expanded(child: _choice('log-weather', 'Weather', _weather, widget.choices.weatherConditions, on, (v) => setState(() => _weather = v))),
           ]),
@@ -203,9 +206,10 @@ class _DailyLogFormScreenState extends ConsumerState<DailyLogFormScreen> {
       ),
       bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, children: [
         if (_error != null) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: InlineError(_error!)),
-        BottomActionBar(children: [
-          PrimaryAction(key: const Key('log-save'), label: 'Save', loading: _saving, onPressed: readOnly ? null : _save),
-        ]),
+        if (!readOnly)
+          BottomActionBar(children: [
+            PrimaryAction(key: const Key('log-save'), label: 'Save', loading: _saving, onPressed: _save),
+          ]),
       ]),
     );
   }
@@ -327,17 +331,31 @@ class _ProjectChangeOrdersScreenState extends ConsumerState<ProjectChangeOrdersS
               if (c.requesterName != null) tr('Asked by {1}').replaceAll('{1}', c.requesterName!),
               if (c.deciderName != null) tr('Decided by {1}').replaceAll('{1}', c.deciderName!),
             ].join(' · '),
-            onTap: readOnly || !c.proposed ? null : () => _form(c),
-            footer: readOnly || !c.proposed
-                ? (c.decisionNote == null ? null : Text(c.decisionNote!, style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary)))
-                : Row(children: [
-                    if (c.canDecide) ...[
-                      Expanded(child: PrimaryAction(key: Key('co-approve-${c.id}'), label: 'Approve', icon: LucideIcons.check, onPressed: () => _decide(c, true))),
-                      const SizedBox(width: 10),
-                      Expanded(child: SecondaryAction(key: Key('co-reject-${c.id}'), label: 'Reject', icon: LucideIcons.x, danger: true, onPressed: () => _decide(c, false))),
-                    ] else
-                      Expanded(child: SecondaryAction(key: Key('co-cancel-${c.id}'), label: 'Withdraw', icon: LucideIcons.undo2, onPressed: () => _withdraw(c))),
-                  ]),
+            // Only who asked changes it (the server's canEdit).
+            onTap: readOnly || !c.canEdit ? null : () => _form(c),
+            // The description is always there to read, so nothing is approved unseen.
+            footer: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(c.description, key: Key('co-description-${c.id}'), style: const TextStyle(fontSize: 13, color: AppTheme.textPrimary, height: 1.4)),
+              if (c.decisionNote != null) ...[
+                const SizedBox(height: 6),
+                Text(c.decisionNote!, style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
+              ],
+              if (!readOnly && (c.canDecide || c.canEdit)) ...[
+                const SizedBox(height: 10),
+                Row(children: [
+                  if (c.canDecide) ...[
+                    Expanded(child: PrimaryAction(key: Key('co-approve-${c.id}'), label: 'Approve', icon: LucideIcons.check, onPressed: () => _decide(c, true))),
+                    const SizedBox(width: 10),
+                    Expanded(child: SecondaryAction(key: Key('co-reject-${c.id}'), label: 'Reject', icon: LucideIcons.x, danger: true, onPressed: () => _decide(c, false))),
+                  ],
+                  // An admin who asked may both decide and withdraw.
+                  if (c.canEdit) ...[
+                    if (c.canDecide) const SizedBox(width: 10),
+                    Expanded(child: SecondaryAction(key: Key('co-cancel-${c.id}'), label: 'Withdraw', icon: LucideIcons.undo2, onPressed: () => _withdraw(c))),
+                  ],
+                ]),
+              ],
+            ]),
           ),
       ],
       addButton: readOnly ? null : PrimaryAction(key: const Key('co-add'), label: 'Propose a change', icon: LucideIcons.plus, onPressed: () => _form()),
@@ -635,15 +653,15 @@ class _ProjectScheduleScreenState extends ConsumerState<ProjectScheduleScreen> {
           label: '${p.sequence}. ${p.name}',
           start: _day(p.startDate),
           end: _day(p.plannedEndDate),
-          // The server gives no late flag for a phase: past its planned end and not finished.
-          late: p.status != 'COMPLETED' && p.status != 'CANCELLED' && (_day(p.plannedEndDate)?.isBefore(today) ?? false),
-          done: p.status == 'COMPLETED',
+          // The server says when a phase is late, as it does for tasks and milestones.
+          late: p.overdue,
+          done: p.completionPercentage >= 100,
           milestone: false,
         ),
     ];
     final taskSpans = <_Span>[
       for (final t in tasks)
-        (key: 'task-${t.id}', label: t.name, start: _day(t.startDate), end: _day(t.dueDate), late: t.overdue, done: t.status == 'COMPLETED', milestone: false),
+        (key: 'task-${t.id}', label: t.name, start: _day(t.startDate), end: _day(t.dueDate), late: t.overdue, done: !t.open, milestone: false),
     ];
     final milestoneSpans = <_Span>[
       for (final m in _milestones)

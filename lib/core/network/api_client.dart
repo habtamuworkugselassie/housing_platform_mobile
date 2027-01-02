@@ -301,6 +301,16 @@ class ApiClient {
     }
   }
 
+  /// Streams a file that needs the signed-in user's token straight to [savePath], so a large
+  /// document is never held whole in memory.
+  Future<void> downloadTo(String path, String savePath) async {
+    try {
+      await _dio.download(path, savePath);
+    } on DioException catch (e) {
+      throw e.error ?? e;
+    }
+  }
+
   Future<Response> put(String path, {dynamic data}) async {
     try {
       return await _dio.put(path, data: data);

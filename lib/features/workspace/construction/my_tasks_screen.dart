@@ -25,6 +25,9 @@ class MyTasksScreen extends ConsumerStatefulWidget {
 
 class _MyTasksScreenState extends ConsumerState<MyTasksScreen> {
   List<ProjectTask>? _tasks;
+
+  /// The statuses "Start work" and "Mark done" set: the server's, read through a project's choices.
+  Map<String, String> _defaults = const {};
   bool _showDone = false;
   bool _busy = false;
   String? _error;
@@ -39,7 +42,10 @@ class _MyTasksScreenState extends ConsumerState<MyTasksScreen> {
   Future<void> _load() async {
     setState(() => _error = null);
     try {
-      final tasks = await ref.read(constructionServiceProvider).myTasks();
+      final s = ref.read(constructionServiceProvider);
+      final tasks = await s.myTasks();
+      final withProject = tasks.where((t) => t.projectId != null);
+      if (_defaults.isEmpty && withProject.isNotEmpty) _defaults = (await s.workChoices(withProject.first.projectId!)).defaults;
       if (mounted) setState(() => _tasks = tasks);
     } catch (e) {
       if (mounted) setState(() => _error = failureText(e, 'Could not load your tasks.'));
@@ -109,6 +115,8 @@ class _MyTasksScreenState extends ConsumerState<MyTasksScreen> {
                                     if (mounted) _load();
                                   },
                             onStatus: (s) => _setStatus(t, s),
+                            startedStatus: _defaults['taskStartedStatus'],
+                            doneStatus: _defaults['taskDoneStatus'],
                           ),
                     ]),
                   ),

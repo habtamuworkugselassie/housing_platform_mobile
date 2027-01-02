@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart' show FormData;
 
 import '../models/construction_model.dart';
@@ -122,7 +124,6 @@ class ConstructionService {
       ? _api.post('/construction-projects/$projectId/daily-logs', data: body)
       : _api.put('/construction-projects/$projectId/daily-logs/$id', data: body);
 
-  Future<void> deleteDailyLog(String projectId, String id) async => _api.delete('/construction-projects/$projectId/daily-logs/$id');
 
   Future<List<ChangeOrder>> changeOrders(String projectId) async =>
       _list((await _api.get('/construction-projects/$projectId/change-orders')).data, ChangeOrder.fromJson);
@@ -142,8 +143,17 @@ class ConstructionService {
   Future<List<BillOfQuantities>> bills(String projectId) async =>
       _list((await _api.get('/bills-of-quantities', queryParameters: {'projectId': projectId})).data, BillOfQuantities.fromJson);
 
-  /// Someone other than who prepared the bill approves it; the server says who may (`canApprove`).
-  Future<BillOfQuantities> approveBill(String id) async => BillOfQuantities.fromJson(_json((await _api.post('/bills-of-quantities/$id/approve')).data));
+  /// One bill as it is now: read again before approving, so a changed bill is not approved unseen.
+  Future<BillOfQuantities> bill(String id) async => BillOfQuantities.fromJson(_json((await _api.get('/bills-of-quantities/$id')).data));
+
+  /// What approving does to each phase's budget, and the amount in no phase.
+  Future<BoqApprovalPreview> approvalPreview(String id) async =>
+      BoqApprovalPreview.fromJson(_json((await _api.get('/bills-of-quantities/$id/approval-preview')).data));
+
+  /// The project's manager or a company admin who did not prepare it approves it (`canApprove`);
+  /// [version] refuses a bill that changed since it was read.
+  Future<BillOfQuantities> approveBill(String id, {int? version}) async => BillOfQuantities.fromJson(
+      _json((await _api.post('/bills-of-quantities/$id/approve', queryParameters: version == null ? null : {'version': version})).data));
 
   Future<ProjectBudget> budget(String projectId) async => ProjectBudget.fromJson(_json((await _api.get('/construction-projects/$projectId/budget')).data));
 
@@ -163,6 +173,21 @@ class ConstructionService {
 
   /// The document's file, read with the signed-in person's token (project documents are private).
   Future<List<int>> documentFile(String projectId, String id) => _api.getBytes('/construction-projects/$projectId/documents/$id/file');
+
+  /// A private document streamed into a new folder of the phone's temporary storage. Whoever opens
+  /// it deletes the folder ([File.parent]) when done, so private files do not stay in the cache.
+  Future<File> documentToFile(String projectId, String id, String fileName) async {
+    final dir = await Directory.systemTemp.createTemp('ebc-doc');
+    final safe = fileName.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+    final file = File('${dir.path}/${safe.isEmpty ? 'document' : safe}');
+    try {
+      await _api.downloadTo('/construction-projects/$projectId/documents/$id/file', file.path);
+    } catch (_) {
+      await dir.delete(recursive: true);
+      rethrow;
+    }
+    return file;
+  }
 
   Future<void> deleteDocument(String projectId, String id) async => _api.delete('/construction-projects/$projectId/documents/$id');
 

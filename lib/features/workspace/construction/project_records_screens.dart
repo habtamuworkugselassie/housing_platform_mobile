@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart' hide Text;
 import 'package:housing_platform_mobile/core/i18n/i18n.dart';
 import 'package:housing_platform_mobile/core/i18n/text.dart';
@@ -18,7 +20,7 @@ import '../../../core/widgets/record_sections.dart' show SectionTitle;
 import '../../marketplace/screens/listing_detail_screen.dart' show FactRows;
 import '../../orders/screens/product_order_detail_screen.dart' show marketMoneyQty;
 import '../../orders/widgets/order_widgets.dart';
-import '../../purchase/widgets/purchase_payment_widgets.dart' show openFileBytes;
+import '../../purchase/widgets/purchase_payment_widgets.dart' show openFileAt;
 import '../widgets/workspace_widgets.dart';
 import 'construction_widgets.dart';
 
@@ -31,18 +33,27 @@ part 'project_boq_screens.dart';
 
 const _overdueBg = Color(0xFFFEF2F2);
 
-Widget _dateField(BuildContext context, String key, String label, DateTime? value, bool enabled, ValueChanged<DateTime> set) {
+/// A date picked from a calendar. [last] is the last day offered (today for a day that has
+/// happened); with [onClear] a date once set can be taken away again.
+Widget _dateField(BuildContext context, String key, String label, DateTime? value, bool enabled, ValueChanged<DateTime> set,
+    {DateTime? last, VoidCallback? onClear}) {
   return InkWell(
     key: Key(key),
     onTap: !enabled
         ? null
         : () async {
             final now = DateTime.now();
-            final d = await showDatePicker(context: context, initialDate: value ?? now, firstDate: DateTime(now.year - 5), lastDate: DateTime(now.year + 15));
+            final end = last ?? DateTime(now.year + 15);
+            final start = value != null && value.isAfter(end) ? end : (value ?? (now.isAfter(end) ? end : now));
+            final d = await showDatePicker(context: context, initialDate: start, firstDate: DateTime(now.year - 5), lastDate: end);
             if (d != null) set(d);
           },
     child: InputDecorator(
-      decoration: orderField(label),
+      decoration: orderField(label).copyWith(
+        suffixIcon: value != null && onClear != null && enabled
+            ? IconButton(key: Key('$key-clear'), tooltip: trn('Clear'), icon: const Icon(LucideIcons.x, size: 18), onPressed: onClear)
+            : null,
+      ),
       child: Text(value == null ? 'Choose a date' : shortDay(value), style: TextStyle(color: value == null ? AppTheme.textMuted : AppTheme.textPrimary)),
     ),
   );
@@ -249,7 +260,8 @@ class _ProjectMilestonesScreenState extends ConsumerState<ProjectMilestonesScree
               if (m.critical) TagChip('Critical', key: Key('milestone-critical-${m.id}'), background: const Color(0xFFFEF3C7), foreground: AppTheme.goldText),
               if (m.overdue) TagChip('Overdue', key: Key('milestone-overdue-${m.id}'), background: _overdueBg, foreground: AppTheme.error),
             ],
-            onTap: readOnly ? null : () => _form(m),
+            // Reading is not a change: the form opens with its fields locked for a read-only member.
+            onTap: () => _form(m),
           ),
       ],
       addButton: readOnly ? null : PrimaryAction(key: const Key('milestone-add'), label: 'Add a milestone', icon: LucideIcons.plus, onPressed: () => _form()),
@@ -329,7 +341,7 @@ class _MilestoneFormScreenState extends ConsumerState<MilestoneFormScreen> {
   @override
   Widget build(BuildContext context) {
     final readOnly = ref.watch(membershipReadOnlyProvider);
-    final on = !_saving;
+    final on = !_saving && !readOnly;
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackgroundColor,
       appBar: AppBar(
@@ -354,7 +366,10 @@ class _MilestoneFormScreenState extends ConsumerState<MilestoneFormScreen> {
               ]),
             ),
             const SizedBox(width: 10),
-            Expanded(child: _dateField(context, 'milestone-actual', 'Reached on', _actual, on, (d) => setState(() => _actual = d))),
+            // A day that has happened, and one that can be taken away again.
+            Expanded(
+                child: _dateField(context, 'milestone-actual', 'Reached on', _actual, on, (d) => setState(() => _actual = d),
+                    last: DateTime.now(), onClear: () => setState(() => _actual = null))),
           ]),
           const SizedBox(height: 12),
           _choice('milestone-status', 'Status', _status, widget.choices.milestoneStatuses, on, (v) => setState(() => _status = v)),
@@ -402,7 +417,6 @@ class _ProjectIssuesScreenState extends ConsumerState<ProjectIssuesScreen> {
   String? _error;
   String? _notice;
 
-  static bool _open(ProjectIssue i) => i.status == 'OPEN' || i.status == 'IN_PROGRESS';
 
   @override
   void initState() {
@@ -440,7 +454,7 @@ class _ProjectIssuesScreenState extends ConsumerState<ProjectIssuesScreen> {
   @override
   Widget build(BuildContext context) {
     final readOnly = ref.watch(membershipReadOnlyProvider);
-    final rows = [for (final i in _rows ?? const <ProjectIssue>[]) if (!_openOnly || _open(i)) i];
+    final rows = [for (final i in _rows ?? const <ProjectIssue>[]) if (!_openOnly || i.open) i];
     return _RecordList(
       title: 'Issues and risks',
       loaded: _rows != null,
@@ -471,7 +485,7 @@ class _ProjectIssuesScreenState extends ConsumerState<ProjectIssuesScreen> {
             tags: [
               if (i.overdue) TagChip('Overdue', key: Key('issue-overdue-${i.id}'), background: _overdueBg, foreground: AppTheme.error),
             ],
-            onTap: readOnly ? null : () => _form(i),
+            onTap: () => _form(i),
           ),
       ],
       addButton: readOnly ? null : PrimaryAction(key: const Key('issue-add'), label: 'Report an issue', icon: LucideIcons.plus, onPressed: () => _form()),
@@ -498,9 +512,9 @@ class _IssueFormScreenState extends ConsumerState<IssueFormScreen> {
   late final _impact = TextEditingController(text: _i?.impact ?? '');
   late final _mitigation = TextEditingController(text: _i?.mitigationPlan ?? '');
   late final _resolution = TextEditingController(text: _i?.resolution ?? '');
-  late String? _type = _i?.type;
-  late String? _severity = _i?.severity;
-  late String? _priority = _i?.priority;
+  late String? _type = _i?.type ?? widget.choices.defaults['issueType'];
+  late String? _severity = _i?.severity ?? widget.choices.defaults['issueSeverity'];
+  late String? _priority = _i?.priority ?? widget.choices.defaults['issuePriority'];
   late String? _status = _i?.status;
   late String? _phaseId = _i?.phaseId;
   late String? _assignee = _i?.assignedTo;
@@ -560,7 +574,7 @@ class _IssueFormScreenState extends ConsumerState<IssueFormScreen> {
   @override
   Widget build(BuildContext context) {
     final readOnly = ref.watch(membershipReadOnlyProvider);
-    final on = !_saving;
+    final on = !_saving && !readOnly;
     final people = [for (final m in widget.team) (id: m.userId, name: m.name)];
     // Someone who left the team stays on the issue they had.
     if (_i?.assignedTo != null && !people.any((p) => p.id == _i!.assignedTo)) people.add((id: _i!.assignedTo!, name: _i!.assigneeName ?? '—'));
@@ -590,7 +604,7 @@ class _IssueFormScreenState extends ConsumerState<IssueFormScreen> {
           ]),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: _choice('issue-priority', 'Priority', _priority, widget.choices.priorities, on, (v) => setState(() => _priority = v))),
+            Expanded(child: _choice('issue-priority', 'Priority', _priority, widget.choices.issuePriorities, on, (v) => setState(() => _priority = v))),
             if (_i != null) ...[
               const SizedBox(width: 10),
               Expanded(child: _choice('issue-status', 'Status', _status, widget.choices.issueStatuses, on, (v) => setState(() => _status = v))),
@@ -611,7 +625,7 @@ class _IssueFormScreenState extends ConsumerState<IssueFormScreen> {
           const SizedBox(height: 12),
           _phaseChoice(widget.project, _phaseId, on, (v) => setState(() => _phaseId = v)),
           const SizedBox(height: 12),
-          _dateField(context, 'issue-due', 'Due date', _due, on, (d) => setState(() => _due = d)),
+          _dateField(context, 'issue-due', 'Due date', _due, on, (d) => setState(() => _due = d), onClear: () => setState(() => _due = null)),
           const SizedBox(height: 12),
           TextField(controller: _impact, enabled: on, minLines: 2, maxLines: 4, decoration: orderField('Impact')),
           const SizedBox(height: 12),
@@ -653,6 +667,18 @@ class _ProjectDocumentsScreenState extends ConsumerState<ProjectDocumentsScreen>
   String? _error;
   String? _notice;
   String? _opening;
+  bool _picking = false;
+
+  /// The folders private documents were opened from: deleted when the screen closes.
+  final _downloaded = <Directory>[];
+
+  @override
+  void dispose() {
+    for (final d in _downloaded) {
+      d.delete(recursive: true).ignore();
+    }
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -677,11 +703,24 @@ class _ProjectDocumentsScreenState extends ConsumerState<ProjectDocumentsScreen>
   }
 
   Future<void> _upload() async {
-    // shortcut: the app picks photos only (no file picker package); PDFs and Office files are uploaded on the website.
-    final picked = await (widget.pickFile ?? () => ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 90, maxWidth: 2400))();
-    if (picked == null || !mounted) return;
-    final UploadFile file = (bytes: await picked.readAsBytes(), name: picked.name.isEmpty ? 'photo.jpg' : picked.name);
-    if (!mounted) return;
+    // Photos only: other files (PDF, drawings, Office) are uploaded on the website.
+    if (_picking) return;
+    setState(() {
+      _picking = true;
+      _error = null;
+    });
+    UploadFile? file;
+    try {
+      final picked = await (widget.pickFile ?? () => ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 90, maxWidth: 2400))();
+      if (picked != null) file = (bytes: await picked.readAsBytes(), name: picked.name.isEmpty ? 'photo.jpg' : picked.name);
+    } catch (e) {
+      // A refused permission or an unreadable photo is said, not thrown.
+      if (mounted) setState(() => _error = failureText(e, 'Could not read the photo.'));
+    } finally {
+      if (mounted) setState(() => _picking = false);
+    }
+    if (file == null || !mounted) return;
+    final UploadFile chosen = file;
     final s = ref.read(constructionServiceProvider);
     final done = await showModalBottomSheet<bool>(
       context: context,
@@ -691,9 +730,10 @@ class _ProjectDocumentsScreenState extends ConsumerState<ProjectDocumentsScreen>
       builder: (_) => _UploadSheet(
         project: widget.project,
         types: _choices.documentTypes,
-        fileName: file.name,
+        fileName: chosen.name,
+        defaultType: _choices.defaults['photoDocumentType'],
         submit: (name, type, phaseId, description) =>
-            s.uploadDocument(widget.project.id, file, name: name, documentType: type, phaseId: phaseId, description: description),
+            s.uploadDocument(widget.project.id, chosen, name: name, documentType: type, phaseId: phaseId, description: description),
       ),
     );
     if (done == true && mounted) {
@@ -708,8 +748,10 @@ class _ProjectDocumentsScreenState extends ConsumerState<ProjectDocumentsScreen>
       _error = null;
     });
     try {
-      final bytes = await ref.read(constructionServiceProvider).documentFile(widget.project.id, d.id);
-      if (mounted) await openFileBytes(context, bytes, d.fileName, isImage: (d.contentType ?? '').startsWith('image/'));
+      // Streamed to a file, not read into memory; the folder is deleted when this screen closes.
+      final file = await ref.read(constructionServiceProvider).documentToFile(widget.project.id, d.id, d.fileName);
+      _downloaded.add(file.parent);
+      if (mounted) await openFileAt(context, file, isImage: (d.contentType ?? '').startsWith('image/'));
     } catch (e) {
       if (mounted) setState(() => _error = failureText(e, 'Could not open the document.'));
     } finally {
@@ -766,7 +808,7 @@ class _ProjectDocumentsScreenState extends ConsumerState<ProjectDocumentsScreen>
             ]),
           ),
       ],
-      addButton: readOnly ? null : PrimaryAction(key: const Key('document-add'), label: 'Upload a photo', icon: LucideIcons.upload, onPressed: _upload),
+      addButton: readOnly ? null : PrimaryAction(key: const Key('document-add'), label: 'Upload a photo', icon: LucideIcons.upload, onPressed: _picking ? null : _upload),
     );
   }
 }
@@ -776,8 +818,11 @@ class _UploadSheet extends StatefulWidget {
   final ConstructionProject project;
   final List<String> types;
   final String fileName;
+
+  /// The type a photo starts at: the server's (`photoDocumentType`).
+  final String? defaultType;
   final Future<void> Function(String name, String type, String? phaseId, String? description) submit;
-  const _UploadSheet({required this.project, required this.types, required this.fileName, required this.submit});
+  const _UploadSheet({required this.project, required this.types, required this.fileName, this.defaultType, required this.submit});
 
   @override
   State<_UploadSheet> createState() => _UploadSheetState();
@@ -786,7 +831,7 @@ class _UploadSheet extends StatefulWidget {
 class _UploadSheetState extends State<_UploadSheet> {
   late final _name = TextEditingController(text: widget.fileName);
   final _description = TextEditingController();
-  late String? _type = widget.types.contains('PHOTO') ? 'PHOTO' : null;
+  late String? _type = widget.types.contains(widget.defaultType) ? widget.defaultType : null;
   String? _phaseId;
   bool _busy = false;
   String? _error;
