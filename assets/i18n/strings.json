@@ -3732,6 +3732,12 @@
   ]
  },
  {
+  "text": "Enter a number of hours.",
+  "files": [
+   "lib/features/workspace/construction/project_tasks_screen.dart"
+  ]
+ },
+ {
   "text": "Enter a number.",
   "files": [
    "lib/features/workspace/construction/project_control_screens.dart"

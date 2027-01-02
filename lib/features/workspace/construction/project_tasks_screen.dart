@@ -257,9 +257,13 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
   String? _error;
   String? _nameError;
   String? _phaseError;
+  String? _estimatedError;
+  String? _actualError;
 
   /// The tasks this one can be part of: top-level ones other than itself.
   List<ProjectTask> get _mains => [for (final x in widget.tasks) if (x.parentTaskId == null && x.id != _t?.id) x];
+
+  static bool _badHours(String text, double? parsed) => text.trim().isNotEmpty && (parsed == null || parsed < 0);
 
   static String _num(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
@@ -277,7 +281,10 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     setState(() {
       _nameError = _name.text.trim().isEmpty ? 'Enter a name.' : null;
       _phaseError = _phaseId == null ? 'Choose a phase.' : null;
-      _error = _nameError != null || _phaseError != null ? 'Please check the fields marked in red.' : null;
+      // A typed value that is not a number is refused, not sent as blank (which would clear it).
+      _estimatedError = _badHours(_estimated.text, estimated) ? 'Enter a number of hours.' : null;
+      _actualError = _badHours(_actual.text, actual) ? 'Enter a number of hours.' : null;
+      _error = [_nameError, _phaseError, _estimatedError, _actualError].any((e) => e != null) ? 'Please check the fields marked in red.' : null;
     });
     if (_error != null) return;
     String? text(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
@@ -448,7 +455,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
                 controller: _estimated,
                 enabled: !_saving,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: orderField('Estimated hours'),
+                decoration: orderField('Estimated hours', error: _estimatedError),
               ),
             ),
             if (_t != null) ...[
@@ -459,7 +466,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
                   controller: _actual,
                   enabled: !_saving,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: orderField('Actual hours'),
+                  decoration: orderField('Actual hours', error: _actualError),
                 ),
               ),
             ],

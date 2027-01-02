@@ -83,6 +83,24 @@ void main() {
     expect(find.text('Task deleted.'), findsOneWidget);
   });
 
+  testWidgets('hours that are not a number are refused, not sent as blank; a blank box is allowed', (tester) async {
+    final c = FakeConstructionService();
+    await pumpConstruction(tester, ProjectTasksScreen(project: sampleProject()), c);
+    await tapKey(tester, 'task-t1');
+    await tester.enterText(find.byKey(const Key('task-actual')), '3,5h');
+    await tester.enterText(find.byKey(const Key('task-estimated')), '-2');
+    await tapKey(tester, 'task-save');
+    expect(find.text('Enter a number of hours.'), findsNWidgets(2));
+    expect(c.calls.where((x) => x.startsWith('saveTask')), isEmpty);
+
+    await tester.enterText(find.byKey(const Key('task-actual')), '');
+    await tester.enterText(find.byKey(const Key('task-estimated')), '12.5');
+    await tapKey(tester, 'task-save');
+    expect(c.calls.last, 'saveTask:pr1:t1');
+    expect(c.bodies.last['estimatedHours'], 12.5);
+    expect(c.bodies.last['actualHours'], isNull);
+  });
+
   testWidgets('adds a person of the company to the team and takes someone off it', (tester) async {
     final c = FakeConstructionService();
     await pumpConstruction(tester, ProjectTeamScreen(project: sampleProject()), c);
