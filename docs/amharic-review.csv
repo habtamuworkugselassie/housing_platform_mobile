@@ -2047,3 +2047,4 @@ Offer mortgages and financing to home buyers.,ለቤት ገዢዎች ብድር�
 "Type your email address above, then tap Forgot Password? again.","ከላይ የኢሜይል አድራሻዎን ይጻፉ፣ ከዚያ «የይለፍ ቃል ረሳኽሁ?» የሚለውን እንደገና ይጫኑ።","new: translated for the app","","features/auth/screens","",""
 "Send a password reset link to {{email}}? Check that this is your email address.","የይለፍ ቃል ማስተካከያ አገናኝ ወደ {{email}} ይላክ? ይህ የእርስዎ ኢሜይል አድራሻ መሆኑን ያረጋግጡ።","new: translated for the app","{{email}} is the address typed; keep it","features/auth/screens","",""
 Add PDF or Excel,PDF ወይም Excel ጨምር,new: translated for the app,,features/workspace/tenders/developer_tender_form_screen,,
+"Not added: {1}. A tender takes up to 20 documents of at most 50 MB each.","አልተጨመሩም፦ {1}። አንድ ጨረታ እስከ 20 ሰነዶች፣ እያንዳንዱ እስከ 50 MB ይቀበላል።","new: translated for the app","{1} is a list of file names; keep it","features/workspace/tenders/developer_tender_form_screen","",""

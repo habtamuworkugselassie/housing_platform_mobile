@@ -223,6 +223,18 @@ void main() {
       expect(tenders.calls, ['docs:t1:terms.pdf,boq.xlsx']);
       expect(find.text('Documents added.'), findsOneWidget);
     });
+
+    testWidgets('a picker that fails is shown, not thrown', (tester) async {
+      final tenders = FakeDeveloperTenderService();
+      await pumpWorkspaceScreen(
+        tester,
+        DeveloperTenderFormScreen(tenderId: 't1', pickFiles: () async => throw Exception('no permission')),
+        tenders: tenders,
+      );
+      await tap(tester, 'tender-add-files');
+      expect(tenders.calls, isEmpty);
+      expect(find.text('Could not add the documents.'), findsOneWidget);
+    });
   });
 
   group('tender detail', () {

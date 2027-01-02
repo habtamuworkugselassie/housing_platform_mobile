@@ -2034,5 +2034,6 @@
  "· compared per {1}": "· በአንድ {1} ይነጻጸራል",
  "· due {1}": "· እስከ {1}",
  "· signed {1}": "· {1} ተፈርሟል",
- "· version {1}": "· ቅጂ {1}"
+ "· version {1}": "· ቅጂ {1}",
+ "Not added: {1}. A tender takes up to 20 documents of at most 50 MB each.": "አልተጨመሩም፦ {1}። አንድ ጨረታ እስከ 20 ሰነዶች፣ እያንዳንዱ እስከ 50 MB ይቀበላል።"
 }

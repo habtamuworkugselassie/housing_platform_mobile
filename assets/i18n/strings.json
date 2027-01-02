@@ -5887,6 +5887,12 @@
   ]
  },
  {
+  "text": "Not added: {1}. A tender takes up to 20 documents of at most 50 MB each.",
+  "files": [
+   "lib/features/workspace/tenders/developer_tender_form_screen.dart"
+  ]
+ },
+ {
   "text": "Not approved",
   "files": [
    "lib/core/models/company_profile_model.dart"

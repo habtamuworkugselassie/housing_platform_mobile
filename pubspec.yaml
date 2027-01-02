@@ -44,8 +44,8 @@ dependencies:
   cached_network_image: ^3.3.1
   share_plus: ^12.0.2
   image_picker: ^1.1.1
-  # PDF and Excel tender documents (the owner approved it, 2027-01-02). 12 and later need win32 6,
-  # which share_plus 12 does not allow.
+  # PDF and Excel tender documents; asked for in this pull request, waiting for the owner's approval.
+  # 12 and later need win32 6, which share_plus 12 does not allow.
   file_picker: ^11.0.3
 
   # "Sign in with Google" (ID token verified by the backend, see lib/core/config/google_config.dart).
